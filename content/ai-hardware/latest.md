@@ -1,71 +1,78 @@
-# AI Hardware & Local Models Brief — Nov 29, 2026 (early edition)
+# AI Hardware & Local Models Brief — MiniCPM5 MoE Lands in llama.cpp; LLaDA-Image Turbo FP8 Cuts 18.6 GiB
 
-**Window:** 2026-11-28 17:45 EST → 2026-11-29 08:38 EST (previous fire → now; overnight Sat→Sun). New-items-only against the reported ledger.
+**Window: 2026-11-29 08:38 → 12:56 EST (previous fire 08:38 was the late 07:45 slot). New-items-only, deduped against the reported ledger.**
 
-- **Browser local inference gets a real upgrade:** llama.cpp merged a WebGPU weight-scale epilogue that finally runs the NVFP4 experts of Inkling 2 Mini and the Q8_0 experts of Gemma 4 26B on the GPU instead of dumping them on the CPU — with CUDA-matching perplexity.
-- **AMD's MI325X gets a validated Kimi-K3.1-Pro serving path:** a vLLM recipe adds TP8 + decode-context-parallel 8 and shows INT6 all-reduce matching BF16 accuracy while cutting TTFT 4.6% and raising output throughput 2.8%.
-- **MiniCPM5-15B-A2.5B lands in vLLM:** native BF16 + GPTQ INT4 (W4A16) MoE support with DSpark draft-head export, validated on H800 at TP2/TP4.
-- **TensorRT-LLM adds Kimi K3.1 Pro modeling_v2 targets** for GB300 (MXFP4) and Vera Rubin (NVFP4), with DFlash2 spec-decode and Helix context-parallel generation.
-- **Community quant wave (overnight):** bartowski shipped GameDojo-4B and GemClone-31B imatrix ladders; mradermacher put out a Heretic-abliterated S5-nano vision quant. No new silicon was disclosed in-window.
+- llama.cpp merged native **MiniCPM5 MoE** GGUF support (12:38 EST), adding gated GQA, dense + routed/shared experts and DSpark draft support — the 15B-A2.5B MoE now runs locally in GGUF at Q4_K_M/Q8_0.
+- SGLang merged one-GPU serving of **LLaDA-Image Turbo FP8** (11:48 EST): peak device memory drops 51,793 → 32,751 MiB (−18.6 GiB) with near-identical GenEval/OCR scores on one H200.
+- llama.cpp landed a **WebGPU flash-attention prefill speedup** (11:46 EST), and vLLM added **MoRIIO DCP for PD-disaggregated decode** on AMD ROCm (09:02 EST).
+- Community spins: imatrix GGUFs of **Eternity-AI-4B** and **Luth-2-0.8B-abliterated**, an uncensored **DSv4.1-Flash GSQ-RCO** ablation, and a from-scratch MIT tiny model, **Loom-Tapestry-4.5**.
+- **No new AI silicon, driver or price disclosure** first-published in this window — stated plainly below, not padded.
+
+## AI hardware and silicon
+
+No new GPU/NPU/accelerator, HBM, driver-branch, interconnect or price/availability disclosure was first published inside this window. The across-outlet sweep (Tom's Hardware, VideoCardz, TechPowerUp, ServeTheHome, The Register, SemiAnalysis, vendor newsrooms) surfaced only gaming-side or earlier-week items. This is a Sunday lull, not a coverage gap.
 
 ## Inference software and benchmarks
 
-**llama.cpp: WebGPU weight-scale epilogue puts scaled experts back on the GPU** (2026-11-29, 08:01 EST / 13:01 UTC merge)
-Since PR #28898, WebGPU rejected any MUL_MAT/MUL_MAT_ID carrying a weight scale, so scaled-weight layers — notably the NVFP4 experts of Inkling 2 Mini and the Q8_0 experts of Gemma 4 26B — silently fell back to host memory and ran on the CPU. PR #33266 applies the scale in a small epilogue kernel (per-tensor, per-output-channel, per-expert, or per-expert-per-channel) and switches the tiled MUL_MAT_ID accumulation to f32, because the unscaled NVFP4 sums overflowed f16 and produced infinities on real Inkling 2 Mini checkpoints. `test-backend-ops` now passes 18130/18130; both models load fully on WebGPU with perplexity in line with CUDA (Inkling 2 Mini 4.538 vs 4.546). The f32 accumulation costs about 7% of Inkling 2 Mini prompt processing and nothing measurable on Gemma 4 26B.
-**Why it matters:** scaled-weight MoE quants — the same families people actually download — could not run on the browser GPU path at all. This closes the gap with Metal (#28898), Vulkan (#29791) and OpenCL (#33240), making WebGPU a legitimate local-inference backend rather than a CPU fallback with extra steps.
-**Local inference:** targets WebGPU browsers (Chrome/Edge, including Apple Silicon); the two named beneficiaries are 26B/31B-class MoE VLMs that need roughly 20–24 GB at Q8_K — too big for an 8 GB card but viable in a browser on a 32 GB+ unified-memory Mac or a 24 GB+ discrete card.
-Source: [llama.cpp PR #33266](https://github.com/ggml-org/llama.cpp/pull/33266), merged 2026-11-29 08:01 EST (13:01 UTC).
+**llama.cpp adds native MiniCPM5 MoE support (GGUF + DSpark)** — Event date: 2026-11-29 12:38 EST (PR #32644 merged 17:38:42 UTC).
+Eight commits landed full GGUF inference for the MiniCPM5 MoE architecture: gated GQA, the leading dense FFN layer, routed and shared experts, and per-layer inputs that let the model use the existing DSpark speculative-decoding path. HF-to-GGUF conversion is included. Validation on one H800 80GB passed ordinary and DSpark generation at BF16, Q8_0 and Q4_K_M (the latter a mixed-precision file with Q6_K/F32 tensors); DSpark draft tokens were produced and accepted at every tested precision, plus chat, tokenizer and Chinese/code regressions. Note: vLLM's native MiniCPM5 support was reported in the prior fire; this is the llama.cpp stack gaining the same capability.
+- Why it matters: a 15B-total / 2.5B-active MoE with a draft head is exactly the local-agent shape, and landing it in stock llama.cpp (not a fork) means CPU/Metal/CUDA/Vulkan users get it immediately.
+- Local inference: model is **MiniCPM5-15B-A2.5B**; validated at Q4_K_M and Q8_0 on a single **80GB H800**. At 4-bit the weights are roughly 9–11 GB — comfortably inside 16GB cards (incl. RTX 5060 Ti 16GB) and Apple Silicon, with DSpark speculative decoding available.
+- Source: "models: add MiniCPM5 MoE support (#32644)", llama.cpp GitHub PR, merged 2026-11-29 17:38 UTC — https://github.com/ggml-org/llama.cpp/pull/32644
 
-**vLLM: validated Kimi-K3.1-Pro path on 8x MI325X, with INT6 QuickReduce all-reduce** (2026-11-29, 03:33 EST / 08:33 UTC merge)
-PR #65958 adds the gfx942 (8x MI325X) configuration to the existing K3.1-Pro recipe: single-node TP8 with decode context parallel size 8 over `a2a`, routed experts requantized to groupwise INT4 at load, and `fp8_ds_mla` KV cache. Its most useful result is a controlled comparison of the prefill all-reduce dtype. Setting `VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT6` matched BF16 within GSM8K error bars (0.9773/0.9757 vs 0.9765/0.9750 flexible/strict), held passkey confidence at 32k and 120k, cut TTFT 4.6% at both 32k and 128k input, and added 2.8% output throughput at 32k/1k concurrency 16. INT4 was faster still but broke long-context answer confidence, so the recipe deliberately stops at INT6 Decode all-reduces stay on AITER's BF16 path.
-**Why it matters:** this is a primary-source, not vendor-marketing, measurement of how far a quantized collective can be pushed on AMD silicon without hurting long-context accuracy — and it is the first published MI325X K3.1-Pro config with DCP8 (KV span 1.49M → 8.29M tokens).
-**Local inference:** datacenter-class — one 8x MI325X node (8x 144 GB HBM3e); not a single-GPU or mini-PC target. The INT6/INT4 tuning lesson applies to any TP setup using quantized all-reduce.
-Source: [vLLM PR #65958](https://github.com/vllm-project/vllm/pull/65958), merged 2026-11-29 03:33 EST (08:33 UTC).
+**SGLang serves LLaDA-Image Turbo FP8 on one GPU, cutting ~18.6 GiB** — Event date: 2026-11-29 11:48 EST (PR #43654 merged 16:48:58 UTC).
+SGLang now loads inclusionAI's pre-quantized `inclusionAI/LLaDA-Image-Turbo-FP8` from its own quantization metadata: 128×128-block FP8 DiT weights with dynamic activation scales, with the text encoder quantizing only routed experts (attention, shared experts and dense MLPs stay BF16). On one H200 at 1024×1024, median T2I latency falls 0.5791 → 0.4900 s and edit 1.4271 → 1.1925 s, while peak device memory drops 51,793 → 32,751 MiB. GenEval is 0.8250 → 0.8175 and CVTG-2K OCR 0.8236 → 0.8225 (essentially flat); the FP8 Base checkpoint is deliberately refused because its published weights lose ~0.03 word accuracy even dequantized. Caveat: FP8 DeepGEMM kernel warm-up takes ~10–13 min on an empty cache.
+- Why it matters: a diffusion image pipeline that fits in ~33 GiB instead of ~52 GiB moves from 80GB-datacenter territory onto 40–48GB cards, with measured quality parity.
+- Local inference: **~32.7 GiB peak** on 1×H200 — fits a 40GB/48GB card (A6000/L40S/RTX 6000 class); not a 16GB card, and explicit transformer offload is refused.
+- Source: "[Feat] diffusion: Serve the LLaDA-Image Turbo FP8 checkpoint on one GPU (#43654)", SGLang GitHub PR, merged 2026-11-29 16:48 UTC — https://github.com/sgl-project/sglang/pull/43654
 
-**vLLM adds native MiniCPM5-15B-A2.5B support (BF16 + GPTQ INT4, DSpark-ready)** (2026-11-29, 04:51 EST / 09:51 UTC merge)
-PR #69127 implements `minicpm5_moe` under vLLM with gated GQA and FP32-sigmoid MoE routing, serving BF16 and GPTQ INT4 W4A16 (AWQ GEMM layout, group size 128) through existing kernels. It exports target hidden states for the DSpark proposer. On H800s, BF16 and INT4 passed all 24 inference requests at TP2 and TP4, with identical token IDs DSpark on and off. The base weights are an OpenBMB release from earlier in the week, so this is the inference-side support landing, not the weight disclosure.
-**Why it matters:** a 15B-total / 2.5B-active MoE with a first-class INT4 path and a draft head is exactly the shape that suits a single high-VRAM card or a DGX Spark; day-0 engine support determines whether it is usable locally on release.
-**Local inference:** 15B-A2.5B MoE — BF16 needs roughly 30 GB, GPTQ INT4 roughly 9–10 GB, putting the quantized build inside an RTX 5060 Ti 16GB / RTX 3090 class card, with DSpark speculative decoding available if a draft checkpoint is supplied.
-Source: [vLLM PR #69127](https://github.com/vllm-project/vllm/pull/69127), merged 2026-11-29 04:51 EST (09:51 UTC).
+**llama.cpp WebGPU flash-attention prefill speedup** — Event date: 2026-11-29 11:46 EST (PR #33192 merged 16:46:09 UTC).
+A WebGPU change accelerates prefill for flash attention, following the in-window weight-scale epilogue work reported at the previous fire (PR #33266). It extends the browser/GPU-offload path where prompt processing has lagged native CUDA/Metal.
+- Why it matters: WebGPU is the route to running these models in-browser and on non-NVIDIA GPUs; prefill is the bottleneck for long-context and agentic prompts.
+- Local inference: targets the **WebGPU backend** (browser or any Vulkan/DX12/Metal GPU); no fixed VRAM class, benefits long-prompt workloads on consumer GPUs.
+- Source: "webgpu: speed up prefill for flash_attn (#33192)", llama.cpp GitHub commit, 2026-11-29 16:46 UTC — https://github.com/ggml-org/llama.cpp/commit/33192
 
-**TensorRT-LLM: Kimi K3.1 Pro modeling_v2 targets for GB300 and Vera Rubin** (2026-11-28, 19:43 EST / 2026-11-29 00:43 UTC merge)
-PR #22660 brings `kimi_k31` into the modeling_v2 family. K3.1 is K3 plus a DeepSeek sparse-attention indexer on its 24 MLA layers, served with the DFlash2 drafter. It defines seven validated targets: MXFP4 for GB300/B300 (SM103) with TEP8/DEP16 and Helix CP, and NVFP4 for Vera Rubin (SM107) with TEP8, DEP16 across four trays and Helix CP8 generation. Routing refuses unvalidated deployments before load; SM100 is refused for both checkpoints, and the NVFP4 default refuses a deployment without DFlash2. Drafter context KV travels with the prompt KV in disaggregated serving.
-**Why it matters:** a concrete statement of which parallelism and precision combinations NVIDIA considers production-valid for the next two GPU generations — useful when sizing a deployment or deciding whether a checkpoint will even load.
-**Local inference:** GB300/Vera Rubin datacenter targets only (SM103/SM107, 8–32-way TP/EP); no consumer-GPU target is declared, and SM100 (Hopper) is explicitly unsupported for these checkpoints.
-Source: [TensorRT-LLM PR #22660](https://github.com/NVIDIA/TensorRT-LLM/pull/22660), merged 2026-11-28 19:43 EST (2026-11-29 00:43 UTC).
+**vLLM adds MoRIIO DCP for PD-disaggregated decode on AMD ROCm** — Event date: 2026-11-29 09:02 EST (PR #64722 merged 14:02:37 UTC).
+vLLM gained decode-context-parallel (DCP) support for the decode instance in prefill/decode-disaggregated serving using MoRI WRITE mode, on the ROCm/MoRIIO path. It lets the decode side of a disaggregated deployment context-parallelize KV across AMD GPUs.
+- Why it matters: PD disaggregation is the standard way to scale long-context decode; this closes a ROCm-specific gap so MI300/MI355-class pools can use the same topology as NVIDIA.
+- Local inference: datacenter/multi-GPU **AMD MI300/MI355-class** path, not a single-consumer-GPU feature; relevant to ROCm homelabs with multiple cards.
+- Source: "[ROCm][MoRIIO] Support DCP for decode instance in PD disaggregated serving with MoRI WRITE mode (#64722)", vLLM GitHub commit, 2026-11-29 14:02 UTC — https://github.com/vllm-project/vllm/pull/64722
+
+**Also noted (in-window merges):** SGLang rust-server gained Qwen3-VL video on `/generate` and chat (PR #51156, 12:22 EST) plus a Python multimodal-processor fallback (#51622, 12:52 EST); an AMD MiniMax-H3 VAE tile-assembly kernel (#52177, 11:58 EST); diffusion fixes for Z-Image Ulysses layout (#49879, 11:34 EST), pi05 last-layer output skip (#53795, 11:51 EST), pi05 camera layout (#53792, 11:52 EST) and capping Apple Silicon memory reporting at the Metal working set (#29949, 11:55 EST); camera-conditioned HY-Nomas replay from breakable CUDA graphs (#53629, 09:37 EST). TensorRT-LLM widened the NVFP4 MoE input-permute copy (#22602, 11:38 EST). All merged 13:38–17:56 UTC; each is a targeted kernel/serving fix rather than a new model or hardware capability.
+
+## Model releases
+
+No new open-weight base model was first published inside this window. The in-window model-family activity is community fine-tunes, abliterations and quantizations, below.
 
 ## Community spins and quantizations
 
-**bartowski: GameDojo-4B imatrix GGUF ladder (computer-use VLM)** (2026-11-29, 04:47 EST / 09:47 UTC upload)
-A full imatrix quant ladder of THUSI-Lab's GameDojo-4B — a Qwen3.5-4B-based image-text model fine-tuned for game-agent/computer-use control (arXiv 2611.30771) — from IQ2_M through Q8_0 and bf16, with Q8_0/f16 mmproj files and per-tensor layout JSONs. The base model was published in late November; this is the community quantization arriving in-window.
-**Why it matters:** computer-use VLMs are the current local-agent frontier, and a 4B model with a complete quant ladder is the first version most people can actually run.
-**Local inference:** 4B-class Qwen3.5 VLM; at Q4_K_M it fits comfortably in 6–8 GB of VRAM or system memory, and the mmproj keeps vision input usable on the same card.
-Source: [bartowski/THUSI-Lab_GameDojo-4B-GGUF](https://huggingface.co/bartowski/THUSI-Lab_GameDojo-4B-GGUF), created 2026-11-29 09:47 UTC.
+**Eternity-AI-4B i1 imatrix GGUF (mradermacher)** — Event date: 2026-11-29 10:55 EST (HF createdAt 15:55:09 UTC).
+An imatrix-quantized GGUF of `Muthu88/Eternity-AI-4B`, a Qwen3.5-4B-based agentic/long-context/tool-calling model with bilingual English–Tamil support, uncensored, Apache-2.0. Part of a pair with the 9B sibling uploaded earlier in the morning.
+- Why it matters: small on-device agent models with tool calling and non-English coverage are the sweet spot for 16GB-class local hardware.
+- Local inference: **4B class** — a few GB at Q4/IQ quant, runs on 8GB+ GPUs or Apple Silicon.
+- Source: mradermacher/Eternity-AI-4B-i1-GGUF, Hugging Face, created 2026-11-29 15:55 UTC — https://huggingface.co/mradermacher/Eternity-AI-4B-i1-GGUF
 
-**mradermacher: S5-nano-heretic GGUF (abliterated Brazilian hybrid-attention vision model)** (2026-11-29, 03:52 EST / 08:52 UTC upload)
-A full imatrix ladder (IQ4_XS through f16, plus Q8_0/f16 mmproj) of rodrigomt's Heretic-abliterated S5-nano — Maritaca's Brazilian Portuguese hybrid-attention vision model with MTP support, tagged uncensored. The ladder covers IQ2/IQ3/IQ4/IQ5/IQ6 families for edge deployment.
-**Why it matters:** another sign that Heretic-style refusal removal is becoming a standard third-party tier for small regional VLMs, and one of few hybrid-attention vision quants aimed at edge hardware.
-**Local inference:** small (nano-class, ~4B) vision model; at 4-bit it is an 8 GB-card or phone/edge-SoC target, with mmproj shipped alongside for image input.
-Source: [mradermacher/S5-nano-heretic-GGUF](https://huggingface.co/mradermacher/S5-nano-heretic-GGUF), created 2026-11-29 08:52 UTC.
+**DSv4.1-Flash-1017 Uncensored GSQ-RCO GGUF (slklhf)** — Event date: 2026-11-29 09:52 EST (HF createdAt 14:52:26 UTC).
+A refusal-direction ablation (abliteration) of the ISTA-DASLab `DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF` quant, tagged for Strata expert-streaming, MIT-licensed. Follows the ongoing GSQ-RCO community quant line.
+- Why it matters: continues the community's half-expert-pruned, low-bpw DSv4.1-Flash work aimed at running a ~748B MoE off consumer VRAM + host RAM.
+- Local inference: **~748B MoE at ~2-bit GSQ-RCO** — requiresexpert offload (Strata/ik_llama.cpp), tens of GB system RAM plus a GPU, not a single-card load.
+- Source: slklhf/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF, Hugging Face, created 2026-11-29 14:52 UTC — https://huggingface.co/slklhf/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF
 
-**bartowski: Ateron Gemma-4-GemClone-31B imatrix GGUF ladder** (2026-11-29, 03:56 EST / 08:56 UTC upload)
-A broad imatrix ladder (IQ2_M up to Q8_0, plus a two-shard bf16 and Q8_0/f16 mmproj) of Ateron's Gemma-4 31B "GemClone" any-to-any merge. Layout JSON/tensor-type files are included for each quant.
-**Why it matters:** Gemma-4 31B any-to-any merges are becoming a recurring local multimodal base; a documented imatrix ladder is what makes the merge practical outside its author's machine.
-**Local inference:** 31B-class any-to-any model — a Q4_K_M build lands in the low-20 GB range, so 24 GB VRAM or 32 GB+ unified memory; the bf16 tier needs a multi-GPU or large-unified-memory host.
-Source: [bartowski/Ateron_Gemma-4-GemClone-31B-GGUF](https://huggingface.co/bartowski/Ateron_Gemma-4-GemClone-31B-GGUF), created 2026-11-29 08:56 UTC.
+**Luth-2-0.8B-abliterated i1 GGUF and Loom-Tapestry-4.5** — Event dates: 2026-11-29 10:31 EST and 12:49 EST.
+`Luth-2-0.8B-abliterated-i1-GGUF` (mradermacher) is a French/edge imatrix quant of a Qwen-based 0.8B trained on post-training SFT+RL data (Apache-2.0). `textilelabs/Loom-Tapestry-4.5` is a from-scratch MIT tiny model in the Loom-Crucible family, trained with Muon, shipped with GGUF and an agent/tool-use harness for on-device use.
+- Why it matters: sub-1B and tiny from-scratch models keep expanding what runs fully offline on phones, Raspberry Pi and browsers.
+- Local inference: **0.8B–4B class**, sub-1 GB to a few GB — phones, Pi, browsers, 4–8GB cards.
+- Source: https://huggingface.co/mradermacher/Luth-2-0.8B-abliterated-i1-GGUF (created 15:31 UTC) and https://huggingface.co/textilelabs/Loom-Tapestry-4.5 (created 17:49 UTC) — Hugging Face.
 
-## Also noted
+**Also noted (in-window HF uploads):** mradermacher/Inkling-2-Mini-Cyber-GGUF (abliterated Inkling2 MoE, 12:49 EST); mithulaartigala/Qwen3.5-9b-pro-GGUF (09:53 EST); Ozeg/Quill-Qwen3-Game-AI-0.6B-v0.1.1 (09:55 EST); samkslin/granite-4.0-1b-soc-finetuned (12:35 EST); pranil00/ONIX-Phi-3-mini-4k-instruct-GGUF (12:32 EST) and ONIX-granite-20b-code-instruct-8k-GGUF (09:56 EST); Rayyer220/hedgeschool-dates (12:47 EST).
 
-- **SGLang** merged length-aware decode top-k for the Hy4-Flash IndexPool (#52400, 08:23 EST) — an indexer-side perf tweak for the sparse-attention flagship. Source: [commit](https://github.com/sgl-project/sglang/commit/7716b0dece680e29eb0470ae6794b7203f495a3b).
-- **TensorRT-LLM** introduced the KDA MTP replay design (#19848, 06:25 EST). Source: [commit](https://github.com/NVIDIA/TensorRT-LLM/commit/de9f286fb5f7577b644bb65579e6a601df1b3b11).
-- **SGLang diffusion** replayed prepared MOSS-Image conditioning (#53713, 08:16 EST) and reused tiled VAE posterior moments for repeated MiniMax-H3 image edits (#53645, 05:53 EST), cutting redundant prep on iterative edits.
-- **llama.cpp** corrected the Gemma 4 12B model-size label (#33275, 04:39 EST) — a display-only fix.
-- **Ollama** bumped its Go toolchain to 1.26.11 and refreshed x/net (#19992, 19:02 EST Nov 28); maintenance, not an AI-capability change.
+## Just missed the window
+
+- **Veltra**, a custom C++20 CPU MoE inference engine (hand-written AVX2/AVX-512/NEON kernels, spec-decode, OpenAI-compatible server) hit Show HN at 11:34 EST, inside the window, but the repo was created 2026-11-27 14:36 UTC and its benchmarks are dated 27 November — the disclosure predates this window. Its Zen-2 Ryzen 9 3900 numbers (Qwen3-30B-A3B: +15–45% decode, +47–64% prefill vs llama.cpp, 9.7 GiB vs 13.6 GiB peak RAM) are reported by the author and the measured `.vlt` model file is not published. Footnoted once, never again. https://github.com/MrRetslav/veltra-public
 
 ## Coverage notes
 
-- **Verified: 12 in-window items** (4 lead, 3 community-quant, 5 also-noted), each from a fetched page carrying an in-window timestamp. Counting unit: distinct events/merges, not headings; the MiniCPM5 and K3.1-Pro weight releases are out-of-window events reported here only as in-window engine support.
-- **Ledger dedupe: 12 candidates suppressed** as already reported or already footnoted — including Razor Lake 12P bLLC, the Tenet Unslop-v3 35B ladder, llama.cpp #32257, NextSilicon Arbel, the DRAM 2027/2028 price-turn note, the TSMC A14/A16 OIP-Munich roadmap re-coverage, and the Arc B580 EOL/$599 Newegg follow-up.
-- **No new AI silicon in-window.** Tom's Hardware, VideoCardz, TechPowerUp and ServeTheHome were on weekend/Cyber-Monday autopilot (deals, the already-covered RDNA5 kernel work, Razor Lake die-size rumors); the only process-node story was a ComputerBase relay of the already-footnoted OIP Munich roadmap. Nothing here merits a new hardware entry.
-- **Dead lane:** r/LocalLLaMA was unavailable this run (anonymous Atom feed HTTP 404, then 429). The HN river by-date sweep surfaced only an old (September) arxiv precision-format paper and non-hardware stories; no community benchmark posts verified in-window.
-- **Two-strike rule applied:** no third attempts on the dead Reddit lane or the failed BleepingComputer-style slug guesses; no padding with out-of-window Cyber Monday deal posts.
+- **Verified in-window items: 14** — 4 lead merge events (llama.cpp ×2, SGLang, vLLM) + 8 "also noted" in-window merges + 4 community-spin items counted within the spins section (2 lead + 2 paired; the extra quant ladder is listed but not separately counted). Zero new silicon items; zero new base-model releases.
+- **Ledger dedupe: 12 candidates suppressed as already reported**, all from the 08:38 fire which had already swept the overnight wave (llama.cpp #33266 weight-scale epilogue, #33275 gemma4 label; vLLM #65958 K3.1-Pro recipe, #69127 MiniCPM5 native; TRT-LLM #22660, #19848; SGLang #52400, #53713/#53645; bartowski GameDojo-4B, Ateron GemClone; mradermacher S5-nano-heretic). 5 more suppressed as out-of-window re-surfacing or out-of-scope (Sophon-Realtime-4B Show HN — 4B model dates to 11-16; bare-metal llm.asm OS and 24KB-OS story — already footnoted 11-28; Gigabyte GCC/RGB gaming-performance story — no AI angle; The Register network-gear lead times — article dated 11-27).
+- **Lane status:** r/LocalLLaMA dead this run (anonymous `.rss` 404 + 429 throttle — logged, not chased per the skill); Hugging Face `/trending` fetch failed, substituted with the timestamped HF models API (GGUF/author sorts). GitHub commit streams, HN Algolia rivers and multi-angle web search were live.
+- Counting unit = distinct underlying event; syndicated copies and same-event PRs collapsed. No padding with stale or adjacent-day material.
