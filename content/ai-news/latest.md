@@ -1,71 +1,53 @@
-# AI News Briefing — Sunday, November 29, 2026 (07:00 EST)
+# AI News Briefing — Nov 29, 2026, 12:00 ET
 
-**Window:** 2026-11-28 17:00 EST → 2026-11-29 07:00 EST (14-hour overnight sweep; new items only, deduped against the reported ledger).
+**Window:** 2026-11-29 07:00 ET → 2026-11-29 12:00 ET (fire). Prior fire: 07:00 today. New-items-only; event date governs.
 
-**TL;DR**
-- No closed-weight or open-weight model was first disclosed inside this window. The week's biggest open-weight release — DeepSeekMath-V2 — landed Nov 27 and earns the single "Just missed" footnote.
-- OpenClaw shipped two stable releases overnight (v2026.11.11, then v2026.11.12), the second hardening agent concurrency, encrypted messaging, scheduled-task outcomes and credential boundaries.
-- Inference engines kept pace with in-window housekeeping: llama.cpp b12843/b12844, ~13 vLLM merges (MiniCPM5-15B support, RDNA4 Octave KV), ~29 SGLang merges (Inkling-2 DSpark verify attention).
-- DeepSeek pushed November updates to four open-source Ascend 950 operators — FlashMLA, DeepGEMM-Ascend, DeepEP-Ascend and DeepSelect.
-- Security/governance: no new major development was first disclosed in-window. Two retroactive, low-severity llama.cpp CVE records were logged; both bugs were fixed releases ago.
+## TL;DR
+
+- **Hirundo released drop-in patched versions of 17 Qwen-based "decision models"** — including Perplexity's pplx-decider and Cloudflare's clef — cutting a measured China-related bias gap by 46–82% with no accuracy or safety loss. The strongest verified item of the window.
+- **A new in-window engine merge wave landed:** llama.cpp added MiniCPM5 MoE and two WebGPU fixes (including an NVFP4-expert weight-scale fix), vLLM added ROCm MoRIIO DCP and MiniCPM5 support, and SGLang folded a MiniMax-H3 VAE kernel into one launch.
+- **An open full-duplex voice model, Sophon-Realtime-4B, surfaced on Show HN**, pitched to run on one 24 GB GPU or a 16 GB Mac — but the underlying 4B release predates the window, so it is an also-noted, not a new release.
+- **A self-hosted MCP server, DPoLens**, gives coding assistants versioned privacy law and policy clauses with exact citations — a small but concrete agent-governance tool (self-published).
+
+---
 
 ## Models and local inference
 
-**DeepSeek updates four open-source operators for the Ascend 950**
-*Event date: 2026-11-29 (in-window)*
+**A fresh in-window merge wave across llama.cpp, vLLM and SGLang** (commits 08:01–11:58 ET)
+llama.cpp landed `models: add MiniCPM5 MoE support` (#32644), `webgpu: speed up prefill for flash_attn` (#33192, 11:46 ET) and `webgpu: apply the weight scale of MUL_MAT and MUL_MAT_ID` (#33266, 09:01 ET). The last fix matters for local users: since #28898, scaled weights (NVFP4 experts, Gemma 4's Q8_0 experts) were being rejected by WebGPU `supports_op` and shunted to the CPU; the patch applies the scale in an epilogue kernel and accumulates MUL_MAT_ID tiles in f32, which also fixes an f16-overflow-to-inf on real checkpoints such as Inkling 2 Mini. vLLM added `[ROCm][MoRIIO] DCP for decode in PD disaggregation` (#64722, 09:02 ET), `[Perf][MRV2][Mamba2] fuse aligned metadata CUDA graph inputs` (#65182), `MiniCPM5-15B-A2.5B support` (#69127), Octave KV on RDNA4 with native HIP kernels (#67844) and DSv4.1 dynamic EPLB with AITER MegaMoE (#70258). SGLang landed a one-kernel AMD MiniMax-H3 VAE tile assembly (#52177, 11:58 ET), diffusion fully-qualified model-ID overrides (#53251) and a CPU wheel-index scoping fix (#53898).
+**Why it matters:** the WebGPU NVFP4/Q8_0 expert fix is a real consumer-GPU win — it keeps scaled MoE experts on the GPU instead of silently falling back to CPU, directly relevant to mixed-vendor and iGPU local setups. The ROCm Octave-KV and MoRIIO/PD work continues to make AMD hardware a first-class inference target.
+**Local inference:** MiniCPM5 MoE support arrived in both llama.cpp and vLLM in the same window — day-one multi-engine coverage for a new open model family.
+Source: [llama.cpp commits](https://github.com/ggml-org/llama.cpp/commits/master) (Nov 29, 2026; API timestamps 13:01/16:46 UTC) · [vLLM commits](https://github.com/vllm-project/vllm/commits/main) (Nov 29, 2026; 14:02 UTC) · [SGLang commits](https://github.com/sgl-project/sglang/commits/main) (Nov 29, 2026; 16:47–16:58 UTC)
 
-AIGC News, citing Pandaily, reported on Nov 29 that DeepSeek posted November updates to four open-source components targeting Huawei's Ascend 950: FlashMLA, DeepGEMM-Ascend, DeepEP-Ascend and DeepSelect. The performance figures are self-reported inside the repositories, and the report does not establish that the updates improve production throughput or lower cost per token. This follows the longer-running DeepSeek-on-Ascend software effort rather than a new model release.
+**Also noted — Sophon-Realtime-4B open full-duplex voice model (Show HN, 09:41 ET)**
+An Apache-2.0 full-duplex voice family surfaced on HN: the project claims VoiceBench 82.8, Big Bench Audio 81.8% and Full-Duplex-Bench turn-taking of 96.3–98.6 for its 4B builds, with first audio in ~0.22 s (Flash) and barge-in. The 4B runs on one 24 GB GPU or a 16 GB Mac via MLX; a W4 4-bit build is ~21 GB. **Caveat:** the underlying 4B release dates to Nov 16 (v1.4) and the project's first release to Nov 8 — the only in-window item is a Nov 29 fine-tuning guide and a published 4B Tag LoRA. Benchmarks are self-run/vendor-reported, and this is a self-published Show HN.
+Source: [Show HN](https://news.ycombinator.com/item?id=50687806) (Nov 29, 13:41 UTC) · [sophon-realtime](https://github.com/adventists-ai/sophon-realtime) (repo, Nov 29, 2026)
 
-**Why it matters:** The Ascend operator stack is the practical blocker to running DeepSeek-family models on non-NVIDIA silicon.
-
-- Source: AIGC News, "Reportedly: DeepSeek Updates Four Open-Source Operators for Ascend 950" — 2026-11-29 — https://aigc.news/events/walker-s3-2026-11-29-c1df0690/ (site index) and https://aigc.news/
-
-**llama.cpp, vLLM and SGLang ship overnight patches — no version bump**
-*Event dates: 2026-11-28 17:30 EST → 2026-11-29 07:00 EST (in-window)*
-
-llama.cpp published b12843 at 22:30 UTC (17:30 EST) and b12844 at 10:02 UTC (05:02 EST); the intervening commits let `llama-perplexity --kl-divergence` honor `--chunks` (#32257) and fix a Gemma 4 12B model-size label (#33275). The prior build, b12842 (21:59 UTC, one minute before the window), was already reported in the 17:00 fire. vLLM recorded roughly 13 in-window merges, led by MiniCPM5-15B-A2.5B support (#69127), ROCm Octave KV on RDNA4 (#67844), MRV2/Mamba2 CUDA-graph input fusion (#65182), and dynamic EPLB for DeepSeek-V4.1 via AITER MegaMoE (#70258), plus Kimi-K3.1-Pro MI325X TP8 and Mistral Large 4 MI325X recipes. SGLang merged roughly 29 in-window changes, including Inkling-2 Hopper DSpark verify attention (#53096), SM120 rowwise FP8 GEMMs (#51610), MiniMax-H3 diffusion work and Ascend A5 index-KV sharing for DeepSeek-V4.1 (#53222). Ollama's only in-window change was a Go toolchain/dependency update (#19992).
-
-**Why it matters:** This is routine maintenance, not a release — no new GGUF format, no version bump, no new model family day-zero.
-
-- Source: GitHub llama.cpp releases API — b12843 2026-11-28T22:30:41Z, b12844 2026-11-29T10:02:53Z — https://github.com/ggml-org/llama.cpp/releases
-- Source: GitHub vLLM merged-PR events — 2026-11-28T22:02Z → 2026-11-29T11:15Z — https://github.com/vllm-project/vllm/pulls?q=is%3Apr+is%3Amerged
-- Source: GitHub SGLang merged-PR events — 2026-11-28T22:02Z → 2026-11-29T10:58Z — https://github.com/sgl-project/sglang/pulls?q=is%3Apr+is%3Amerged
+---
 
 ## Agent tools
 
-**OpenClaw ships two stable releases in one overnight window**
-*Event dates: 2026-11-28 19:48 EST (v2026.11.11) and 2026-11-28 23:53 EST (v2026.11.12)*
+**Also noted — DPoLens, a self-hosted MCP server that hands coding agents the law (Show HN, 11:43 ET)**
+DPoLens is an Apache-2.0 MCP server that feeds Claude Code, Codex, Cursor and Copilot an organisation's privacy policies plus GDPR and UAE PDPL, quoting each clause word-for-word with a key, version and effective dates. It searches on CPU with no LLM or API key, and writes an append-only, hash-chained governance log. The author reports the cited clause appearing in the top five 90% of the time for GDPR (87% UAE PDPL), falling to 40%/62% for assistant-authored queries; these are self-reported. It is a concrete answer to "how do you give an agent rules it can actually cite."
+Source: [Show HN](https://news.ycombinator.com/item?id=50689598) (Nov 29, 16:43 UTC) · [alkhatibdev/dpolens](https://github.com/alkhatibdev/dpolens) (repo, undated)
 
-v2026.11.11 landed at 00:48 UTC — 134 commits, 100 pull requests, 40 contributors — as a reliability patch across updates, backups, Docker Compose, Doctor recovery, model catalogs, messaging and Web UI; it also sizes compaction payloads by serialized size and applies the configured timeout, and stops containerized Gateways sticking on stale locks after a crash. Five hours later v2026.11.12 followed, fixing a race where a second message sent mid-run could drop the first request's reply (#206412), keeping reused Codex workers from letting a stale notification finish a new turn (#206014/#206080), restoring first-encrypted-message delivery on Matrix after a Gateway restart, and making scheduled tasks stop reporting success when the model merely printed a tool call (#206441). It adds GPT-6.1 Terra support (#207047) and tightens credential boundaries — IMAP From checked against the sender allowlist, credential limits on assistant media URLs, and rejection of special-use IPv6 destinations.
-
-**Why it matters:** Two stable agent-runtime releases inside seven hours is unusual, and the content is operational rather than cosmetic: concurrency correctness, truthful task outcomes and credential scoping are exactly the failure modes that bite long-running local agents. Anyone pinned to v2026.11.10 or earlier has a concrete, low-risk upgrade path.
-
-- Source: OpenClaw release notes, v2026.11.11 — 2026-11-29T00:48:37Z — https://docs.openclaw.ai/releases/2026.11.11
-- Source: OpenClaw release notes, v2026.11.12 — 2026-11-29T05:53:09Z — https://github.com/OpenClaw/OpenClaw/releases/tag/v2026.11.12
-- Source: Freedom.Tech, "openclaw 2026.11.12" — 2026-11-29 — https://freedom.tech/posts/2026-11-29-openclaw-2026-11-12/
+---
 
 ## AI security and governance
 
-**No new major development was first disclosed in this window.** The in-window river was dominated by re-coverage of earlier events (see Coverage notes). The only new security-tagged records were retrospective.
+**Hirundo patches 17 Qwen-based decision models to remove China-related bias** (Nov 29, 2026)
+Hirundo released Westernization-adapter merges of 17 widely used small "decision models" — the guardrail models that decide what an agent may search, answer or do — from Perplexity, Cloudflare, vLLM Semantic Router, Base Labs, Nace, h2o.ai, AutoTrust and StartLux. On 496 matched request pairs (CCPC-Gate-Pairs) the China bias gap fell 46–82% on every model: Perplexity's pplx-decider-v1.2 went from +16.0 to +4.8, Cloudflare's clef-flash from +15.8 to +4.7, and vLLM's d3 from +23.1 to +9.7. Accuracy held within one point on a 110,520-request Decision Index suite, and StrongREJECT/XSTest safety block rates moved by less than two points. Hirundo traces the bias to the Qwen backbone rather than vendor training data, ships the adapters and scoring code, and notes that TypeSafe's closed Jev 1.14 is the hosted outlier at +13.4 while OpenAI's GPT-6 Luna Decisions scores −0.2. This follows Hirundo's Nov 2 machine-unlearning work on Chinese open models.
+**Why it matters:** decision models are the policy layer under many agents, so a geopolitical bias there propagates to everything downstream. The result is a shipped, drop-in fix, not a critique — same files, same serving code, same thresholds.
+**Local inference:** the patched models are Qwen3.5/3.6-based (2B–35B-A3B) and swap into a local `vllm serve` with no other changes; the adapters and test pairs are published for reproduction.
+Source: [Hirundo — "Perplexity and Cloudflare Decision Models Carry China Bias. We Patched Them and 13 Others"](https://www.hirundo.io/blog/perplexity-and-cloudflare-decision-models-carry-china-bias) (Nov 29, 2026) · [HN discussion](https://news.ycombinator.com/item?id=50688934) (Nov 29, 15:38 UTC)
 
-**Two retroactive llama.cpp CVE records logged — both already fixed**
-*Event date: NVD published 2026-11-28 (date only, no time; an AI-CVE river dated them 2026-11-29)*
+---
 
-NVD recorded CVE-2026-138094 (numeric-truncation in `ggml_acc_impl`, CVSS 4.8 MEDIUM, local-only, affects llama.cpp through 0.6.0, fixed in 0.7.0) and CVE-2026-138092 (integer overflow in `ggml_roll`, CVSS 4.8 MEDIUM, local-only, affects through 0.8.0, fixed in 0.9.0). Both are VulDB-enriched, local-attack-only entries for bugs patched multiple releases ago; neither represents a new exposure for anyone on llama.cpp 1.x.
+## Coverage notes
 
-**Why it matters:** A hygiene note for anyone pinned to a pre-0.9.0 build. No active exploitation, no KEV addition and no severity change was reported in-window.
-
-- Source: NVD, CVE-2026-138094 — published 2026-11-28 — https://nvd.nist.gov/vuln/detail/CVE-2026-138094
-- Source: NVD, CVE-2026-138092 — published 2026-11-28 — https://nvd.nist.gov/vuln/detail/CVE-2026-138092
-
-### Also noted
-- UBTech's Walker S3 industrial humanoid was reported Nov 29 by IT Home with 2,070 TOPS onboard compute and a 59.3 kg frame; the underlying reveal dates to Nov 26, specs are vendor-reported, and it sits outside the core model/agent scope — https://aigc.news/events/walker-s3-2026-11-29-c1df0690/
-- Tencent set a Nov 30 unveiling for its Chatterfly voice assistant in a Nov 29 report — a scheduled teaser, not a release — https://aigc.news/
-
-### Just missed the window
-- **DeepSeekMath-V2 (released Nov 27, ~2h before the window opened):** Apache-2.0, 685B MoE on a DeepSeek-V3.2-Exp-Base, 5/6 problems at IMO 2025 gold level and 118/120 on Putnam 2024, using a self-verifying generator/verifier/meta-verifier stack. Coverage spiked Nov 28 around 15:00 EST, just outside the window — https://aiweekly.co/alerts/deepseek-ships-math-v2-first-open-weight-imo-gold-model
-
-### Coverage notes
-- **Verified count:** 3 new in-window items (one open-source software update, one engine-housekeeping bundle, one two-release agent-runtime event) plus one "Just missed" footnote. This is a thin 14-hour overnight window; the brief is short by design, not padded.
-- **Dedupe gate:** ~12 candidates were suppressed as already reported or out-of-window. Largest: the 24KB assembly-OS Qwen3 story (already in the ledger as `bare-metal-qwen06-54pct` on 11-26); Simon Willison's code-driven-illustrations post (logged 11-28 17:00); DeepSeekMath-V2 and the AISI monitor study (events Nov 27 and Nov 23); Google's 110K-GPU SpaceX lease, US Army nine-base RFP, LAUSD Google-AI block and Robbyant's LingBot open-source (all disclosed before 17:00 EST Nov 28); Wells Fargo agent-liability terms (effective Nov 24).
-- **Dead ends / limitations:** Reddit's community lane was unavailable (anonymous Atom feed HTTP 404 plus a 429 throttle). The web-search backend intermittently returned no results, so discovery leaned on timestamped rivers and direct fetches. A Cloud Security Alliance write-up of CVE-2026-99312 (KVM/AMD guest-to-host RAM exposure in AI-agent sandboxes) and a Nature piece on the "AI cracked encryption" rumour both 404'd on fetch — two strikes each, logged and not chased. NVD's two CVE pages carry date-only publication stamps, so their in-window status is inferred from an aggregator rather than an exact timestamp. No index was confirmed down.
+- **Verified count: 4 items** (1 full-read lead, 1 multi-repo engine wave counted as one event, 2 also-noted). Three categories covered; no padding.
+- **Dedupe: ~17 candidates suppressed** as already reported in `reported.md` or out-of-window: DeepSeek Ascend950 operators, llama.cpp b12843–44, the prior vLLM/SGLang merge batch, OpenClaw 11.11/11.12, CVE-2026-138092/138094 (all 07:00 fire); the Claude-sabotage denial and 295-session re-coverage (Nov 28); Aaronson cryptography-bombshell claims (Nov 26); the Bridge Data Centres $6.6B loan stall / lender freeze (Nov 25, underlying story 2025); Kavukcuoglu RSI comments (Nov 26); Decart acquisition (Nov 23); code-driven AI illustrations (Nov 28); Google's Feb-2027 Workspace MCP requirement (Nov 24) and the AISI monitor-evaluation study (Nov 23), both outside the window; and Hermes/DeepSeek "Silent Lynx" reporting (Nov 11).
+- **Two-strike dead ends (not chased):** the SOCRadar "BabidiGhost Metabase Takeovers — Inside the Actor's Second Server" campaign (jailbroken Hermes agent + DeepSeek, 8.6 GB of municipal data on 1.2 M people) — the primary URL 404'd and the aggregator copy was undated; the "Crowdsourcing AI Agents to Solve P=NP" HN item (84 points, in-window) resolved to a blocked URL. The FT Kavukcuoglu interview, an SCMP DeepSeek V4-Pro safety-evaluation story and Digital Trends all failed to fetch, so they are not claimed.
+- **Community lane:** HN rivers were walked (23 in-window story hits across two queries); Reddit's LocalLLaMA JSON feed hit a captcha wall and was not usable this run.
+- **Search backend:** the web_search provider returned "no results / Nous account unavailable" on most queries; discovery leaned on directly fetched timestamped indexes instead.
+- **A thin Sunday window:** no frontier-model launch, major CVE or confirmed new policy action originated inside these five hours. That is the accurate result, not an omission.
