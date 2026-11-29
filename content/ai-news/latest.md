@@ -1,69 +1,71 @@
-# AI News Briefing — Saturday, November 28, 2026 (5:00 PM ET)
+# AI News Briefing — Sunday, November 29, 2026 (07:00 EST)
 
-**Window: 2026-11-28 12:00 ET → 17:00 ET (the five hours since the noon fire). New items only — an event is dated by its original disclosure, not by when a site re-covered it.**
+**Window:** 2026-11-28 17:00 EST → 2026-11-29 07:00 EST (14-hour overnight sweep; new items only, deduped against the reported ledger).
 
-- No new model release, closed- or open-weight, was first disclosed in this window. It was a quiet Saturday afternoon.
-- The genuine movement was in local-inference engines: llama.cpp, vLLM and SGLang all landed in-window commits, headlined by a Unicode tokenization speedup and a fresh llama.cpp prerelease (b12842).
-- vLLM fixed two serving bugs (DeepSeek-V4.1 special-token handling and a multimodal processor-cache leak across pauses); SGLang added batch-invariant ROCm kernels for GLM-5.3 and MiniMax.
-- On governance, Vitalik Buterin published "Contra Scott on SURA," rejecting accelerationist "plan C" and defending open-weights labs as the "Pirates" of AI.
-- Most high-profile stories circulating in the window were Nov-27-dated recaps or already in the reported ledger; they are excluded, not padded in.
+**TL;DR**
+- No closed-weight or open-weight model was first disclosed inside this window. The week's biggest open-weight release — DeepSeekMath-V2 — landed Nov 27 and earns the single "Just missed" footnote.
+- OpenClaw shipped two stable releases overnight (v2026.11.11, then v2026.11.12), the second hardening agent concurrency, encrypted messaging, scheduled-task outcomes and credential boundaries.
+- Inference engines kept pace with in-window housekeeping: llama.cpp b12843/b12844, ~13 vLLM merges (MiniCPM5-15B support, RDNA4 Octave KV), ~29 SGLang merges (Inkling-2 DSpark verify attention).
+- DeepSeek pushed November updates to four open-source Ascend 950 operators — FlashMLA, DeepGEMM-Ascend, DeepEP-Ascend and DeepSelect.
+- Security/governance: no new major development was first disclosed in-window. Two retroactive, low-severity llama.cpp CVE records were logged; both bugs were fixed releases ago.
 
 ## Models and local inference
 
-**llama.cpp ships b12842 prerelease and a Unicode tokenization speedup**
-Event date: 2026-11-28, 4:28–4:59 PM ET.
-Three in-window commits to ggml-org/llama.cpp culminated in prerelease b12842 (published 4:59 PM ET). The headline change, commit a43d06e at 4:28 PM ET, rewrites the byte-to-UTF-8 tokenizer map from a `std::unordered_map` to a fixed `std::array<...,256>` and returns strings by const reference instead of by value — a straightforward hot-path allocation win for tokenization. A companion commit updates vendored cpp-httplib to 0.68.0. No new model support landed in the window.
-**Why it matters:** Tokenization is on the critical path for every local prompt, so even a small allocation reduction compounds across long contexts and multi-agent loops. This is the kind of incremental engine work that quietly improves consumer-GPU inference without a version bump.
-**Local inference:** Directly relevant — llama.cpp is the default CPU/Apple-silicon and GGUF backend, and b12842 is the build local users will pick up next.
-Source: "unicode: speed up tokenization (#33164)" — llama.cpp commit a43d06e, 2026-11-28 21:28 UTC (4:28 PM ET), https://github.com/ggml-org/llama.cpp/commit/a43d06ef90598b075210208f4f21a2a6f00e05d4
-Source: llama.cpp release b12842 (prerelease), published 2026-11-28 21:59 UTC (4:59 PM ET), https://github.com/ggml-org/llama.cpp/releases/tag/b12842
+**DeepSeek updates four open-source operators for the Ascend 950**
+*Event date: 2026-11-29 (in-window)*
 
-**vLLM fixes DeepSeek-V4.1 special-token handling and a multimodal cache bug**
-Event date: 2026-11-28, 3:41–4:06 PM ET.
-Two in-window vLLM merges: #68468 (4:06 PM ET) makes DeepSeek-V4.1 treat special tokens as plain text when they appear inside a user message or content read, aligning with the `deepseek-recipe`; #70421 (3:41 PM ET) keeps the multimodal processor cache across a "keep pause." Both are bug fixes, not features, and both carry Claude/vllm-agent co-authorship.
-**Why it matters:** Special-token mishandling can corrupt chat-template fidelity for a widely served open-weight model, and a dropped multimodal processor cache forces needless reprocessing after a pause — both affect correctness and throughput in production serving.
-**Local inference:** Marginal — vLLM is server-class, but these fixes propagate to anyone serving DeepSeek-V4.1 or multimodal models on a single GPU.
-Source: "[Bugfix][DeepSeek v4.1] Align with deepseek-recipe (#68468)" — vLLM commit 6cddaa4, 2026-11-28 21:06 UTC (4:06 PM ET), https://github.com/vllm-project/vllm/commit/6cddaa4dd48c6494433765f318ff6efcbc5e9be0
-Source: "[Bugfix][Core] Keep the multimodal processor cache across a keep pause (#70421)" — vLLM commit f794b8a, 2026-11-28 20:41 UTC (3:41 PM ET), https://github.com/vllm-project/vllm/commit/f794b8ad7b22061c4bb40a9c0ca35b95b1a772b0
+AIGC News, citing Pandaily, reported on Nov 29 that DeepSeek posted November updates to four open-source components targeting Huawei's Ascend 950: FlashMLA, DeepGEMM-Ascend, DeepEP-Ascend and DeepSelect. The performance figures are self-reported inside the repositories, and the report does not establish that the updates improve production throughput or lower cost per token. This follows the longer-running DeepSeek-on-Ascend software effort rather than a new model release.
 
-**SGLang lands batch-invariant ROCm kernels for GLM-5.3 and MiniMax**
-Event date: 2026-11-28, 4:19–4:25 PM ET.
-Two in-window SGLang commits from AMD's Aarne Talman add batch-invariant "mHC pre" for GLM-5.3 on ROCm (#49812, 4:25 PM ET) and batch-invariant MiniMax sparse-attention decode (#46397, 4:19 PM ET). Batch invariance makes outputs independent of batch composition — a prerequisite for reproducible RL and deterministic serving.
-**Why it matters:** Deterministic, batch-invariant kernels are what let teams compare model versions and training runs without noise from scheduling — increasingly the gating issue for agent and RL evaluation on AMD hardware.
-Source: "[Fix][AMD] deterministic: Batch-invariant mHC pre for GLM-5.3 on ROCm (#49812)" — SGLang commit a8f2d96, 2026-11-28 21:25 UTC (4:25 PM ET), https://github.com/sgl-project/sglang/commit/a8f2d96a8f64946fa3842ed44ec163f8f0edd942
-Source: "[Fix][AMD] deterministic: Batch-invariant MiniMax sparse-attention decode (#46397)" — SGLang commit aa165bd, 2026-11-28 21:19 UTC (4:19 PM ET), https://github.com/sgl-project/sglang/commit/aa165bd3c8a29b30e338f85122441cc463e0024a
+**Why it matters:** The Ascend operator stack is the practical blocker to running DeepSeek-family models on non-NVIDIA silicon.
 
-**Simon Willison: code-driven illustrations beat dedicated image models for editable work**
-Event date: 2026-11-28 (essay published; surfaced on HN at 12:46 PM ET in-window).
-In a dated essay, Simon Willison argues that frontier text models (Gemini 4 Neon, Claude Opus 5.5, GPT-6 Astra) now produce SVG, HTML/CSS, canvas and Blender output that is more useful than bitmap image models for explanatory diagrams, posters and game assets, because everything stays editable. He notes dedicated image models still win on photorealism and cites Ideogram 4.0's bounding-box layout control as a counterpoint.
-**Why it matters:** It reframes "image generation" as a code-generation task — if true, it favors agentic coding models over specialist image stacks for a large slice of design work.
-Source: "Code-driven AI illustrations are more useful than images from dedicated image models" — Simon Willison's Weblog, 2026-11-28 5:45 PM, https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/
+- Source: AIGC News, "Reportedly: DeepSeek Updates Four Open-Source Operators for Ascend 950" — 2026-11-29 — https://aigc.news/events/walker-s3-2026-11-29-c1df0690/ (site index) and https://aigc.news/
+
+**llama.cpp, vLLM and SGLang ship overnight patches — no version bump**
+*Event dates: 2026-11-28 17:30 EST → 2026-11-29 07:00 EST (in-window)*
+
+llama.cpp published b12843 at 22:30 UTC (17:30 EST) and b12844 at 10:02 UTC (05:02 EST); the intervening commits let `llama-perplexity --kl-divergence` honor `--chunks` (#32257) and fix a Gemma 4 12B model-size label (#33275). The prior build, b12842 (21:59 UTC, one minute before the window), was already reported in the 17:00 fire. vLLM recorded roughly 13 in-window merges, led by MiniCPM5-15B-A2.5B support (#69127), ROCm Octave KV on RDNA4 (#67844), MRV2/Mamba2 CUDA-graph input fusion (#65182), and dynamic EPLB for DeepSeek-V4.1 via AITER MegaMoE (#70258), plus Kimi-K3.1-Pro MI325X TP8 and Mistral Large 4 MI325X recipes. SGLang merged roughly 29 in-window changes, including Inkling-2 Hopper DSpark verify attention (#53096), SM120 rowwise FP8 GEMMs (#51610), MiniMax-H3 diffusion work and Ascend A5 index-KV sharing for DeepSeek-V4.1 (#53222). Ollama's only in-window change was a Go toolchain/dependency update (#19992).
+
+**Why it matters:** This is routine maintenance, not a release — no new GGUF format, no version bump, no new model family day-zero.
+
+- Source: GitHub llama.cpp releases API — b12843 2026-11-28T22:30:41Z, b12844 2026-11-29T10:02:53Z — https://github.com/ggml-org/llama.cpp/releases
+- Source: GitHub vLLM merged-PR events — 2026-11-28T22:02Z → 2026-11-29T11:15Z — https://github.com/vllm-project/vllm/pulls?q=is%3Apr+is%3Amerged
+- Source: GitHub SGLang merged-PR events — 2026-11-28T22:02Z → 2026-11-29T10:58Z — https://github.com/sgl-project/sglang/pulls?q=is%3Apr+is%3Amerged
 
 ## Agent tools
 
-No new agent framework, tool or release was first disclosed inside this window. The in-window Show HN posts (a local skill scanner, a Modal-sandbox OpenCode launcher, a local-first "Bitterbot" agent) were self-published and traced to Nov-27 or earlier underlying work; they are noted under Coverage notes rather than presented as news.
+**OpenClaw ships two stable releases in one overnight window**
+*Event dates: 2026-11-28 19:48 EST (v2026.11.11) and 2026-11-28 23:53 EST (v2026.11.12)*
+
+v2026.11.11 landed at 00:48 UTC — 134 commits, 100 pull requests, 40 contributors — as a reliability patch across updates, backups, Docker Compose, Doctor recovery, model catalogs, messaging and Web UI; it also sizes compaction payloads by serialized size and applies the configured timeout, and stops containerized Gateways sticking on stale locks after a crash. Five hours later v2026.11.12 followed, fixing a race where a second message sent mid-run could drop the first request's reply (#206412), keeping reused Codex workers from letting a stale notification finish a new turn (#206014/#206080), restoring first-encrypted-message delivery on Matrix after a Gateway restart, and making scheduled tasks stop reporting success when the model merely printed a tool call (#206441). It adds GPT-6.1 Terra support (#207047) and tightens credential boundaries — IMAP From checked against the sender allowlist, credential limits on assistant media URLs, and rejection of special-use IPv6 destinations.
+
+**Why it matters:** Two stable agent-runtime releases inside seven hours is unusual, and the content is operational rather than cosmetic: concurrency correctness, truthful task outcomes and credential scoping are exactly the failure modes that bite long-running local agents. Anyone pinned to v2026.11.10 or earlier has a concrete, low-risk upgrade path.
+
+- Source: OpenClaw release notes, v2026.11.11 — 2026-11-29T00:48:37Z — https://docs.openclaw.ai/releases/2026.11.11
+- Source: OpenClaw release notes, v2026.11.12 — 2026-11-29T05:53:09Z — https://github.com/OpenClaw/OpenClaw/releases/tag/v2026.11.12
+- Source: Freedom.Tech, "openclaw 2026.11.12" — 2026-11-29 — https://freedom.tech/posts/2026-11-29-openclaw-2026-11-12/
 
 ## AI security and governance
 
-**Vitalik Buterin publishes "Contra Scott on SURA"**
-Event date: 2026-11-28 (essay dated Nov 28; surfaced on HN at 3:35 PM ET in-window).
-Buterin's essay takes on Scott Alexander's "Against SURA" and the accelerationist "plan C" — the idea that well-intentioned labs should race to build powerful AI early, then fix safety at the last moment. Buterin argues the two positions are functionally identical, rejects the "small-coalition" mindset he sees behind them, and explicitly defends open-weights labs in China and elsewhere as the "Pirates" of AI who let everyone stay on the same footing. He rates his confidence "medium" throughout.
-**Why it matters:** It is a prominent, in-window intervention in the open-weights-versus-closed-labs debate, landing the same week as US chip-export controls and anti-distillation pressure — the arguments here are the intellectual backdrop to policy, not just blog opinion.
-Source: "Contra Scott on SURA" — vitalik.eth.limo, 2026-11-28, https://vitalik.eth.limo/general/2026/11/28/contra_scott_on_sura.html
+**No new major development was first disclosed in this window.** The in-window river was dominated by re-coverage of earlier events (see Coverage notes). The only new security-tagged records were retrospective.
 
-## Also noted
+**Two retroactive llama.cpp CVE records logged — both already fixed**
+*Event date: NVD published 2026-11-28 (date only, no time; an AI-CVE river dated them 2026-11-29)*
 
-- Rust "Ramgod" MoE-offload engine Show HN (HN 11:02 AM ET) — pre-window by about an hour; self-reported 3–5x llama.cpp on an 8 GB Mac, unverified.
-- Preflight CLI, a local scanner for AI coding-agent skills/ hooks (underlying post dated Nov 27) — out-of-window; notes a USENIX study finding 157 malicious skills among 98,380 scanned.
+NVD recorded CVE-2026-138094 (numeric-truncation in `ggml_acc_impl`, CVSS 4.8 MEDIUM, local-only, affects llama.cpp through 0.6.0, fixed in 0.7.0) and CVE-2026-138092 (integer overflow in `ggml_roll`, CVSS 4.8 MEDIUM, local-only, affects through 0.8.0, fixed in 0.9.0). Both are VulDB-enriched, local-attack-only entries for bugs patched multiple releases ago; neither represents a new exposure for anyone on llama.cpp 1.x.
 
-## Just missed the window
+**Why it matters:** A hygiene note for anyone pinned to a pre-0.9.0 build. No active exploitation, no KEV addition and no severity change was reported in-window.
 
-(None — the one-footnote budget was not spent on a marginal self-published tool.)
+- Source: NVD, CVE-2026-138094 — published 2026-11-28 — https://nvd.nist.gov/vuln/detail/CVE-2026-138094
+- Source: NVD, CVE-2026-138092 — published 2026-11-28 — https://nvd.nist.gov/vuln/detail/CVE-2026-138092
 
-## Coverage notes
+### Also noted
+- UBTech's Walker S3 industrial humanoid was reported Nov 29 by IT Home with 2,070 TOPS onboard compute and a 59.3 kg frame; the underlying reveal dates to Nov 26, specs are vendor-reported, and it sits outside the core model/agent scope — https://aigc.news/events/walker-s3-2026-11-29-c1df0690/
+- Tencent set a Nov 30 unveiling for its Chatterfly voice assistant in a Nov 29 report — a scheduled teaser, not a release — https://aigc.news/
 
-- **Verified count: 5 items** — three engine-repo entries (llama.cpp, vLLM, SGLang), one essay on code-driven illustrations, one governance essay — across ≥6 distinct outlets/indexes: llama.cpp, vLLM and SGLang GitHub APIs, Hacker News (three by-date rivers), AI Weekly, The World of AI, Third Run Time, No Code MBA, plus direct page fetches.
-- **Ledger dedupe: ~15–20 candidates suppressed** as already reported or out-of-window — notably DeepSeekMath-V2 (a 2025 story being recirculated), the WSJ "China Has Matched Anthropic in Cybersecurity" piece (June 2026), the Claude-sabotage thread (reported at three prior fires), OpenAI–Apple countersuit, NY AI-toy ban, Rackspace Spot shutdown, Character.ai chat auction, Swiss AI-agent attacks, LA schools vs Google AI, and the GGUF-malware-on-HF item (footnoted once already).
-- **No new model release** — closed or open weight — was first disclosed in the window. No versioned GA release from Ollama (latest v0.40.19, published Nov 26) or llama.cpp (b12842 is a prerelease).
-- **Two-strike dead ends:** Nature's "Has AI just cracked Internet encryption?" piece (404 on fetch; underlying crypto rumor already reported), and the WSJ China/Anthropic piece (paywalled; dated June). Reddit LocalLLaMA JSON endpoint returned a captcha wall; HN rivers were used in its place.
-- A thin Saturday is a valid day. Nothing was padded in from Nov 27 or earlier.
+### Just missed the window
+- **DeepSeekMath-V2 (released Nov 27, ~2h before the window opened):** Apache-2.0, 685B MoE on a DeepSeek-V3.2-Exp-Base, 5/6 problems at IMO 2025 gold level and 118/120 on Putnam 2024, using a self-verifying generator/verifier/meta-verifier stack. Coverage spiked Nov 28 around 15:00 EST, just outside the window — https://aiweekly.co/alerts/deepseek-ships-math-v2-first-open-weight-imo-gold-model
+
+### Coverage notes
+- **Verified count:** 3 new in-window items (one open-source software update, one engine-housekeeping bundle, one two-release agent-runtime event) plus one "Just missed" footnote. This is a thin 14-hour overnight window; the brief is short by design, not padded.
+- **Dedupe gate:** ~12 candidates were suppressed as already reported or out-of-window. Largest: the 24KB assembly-OS Qwen3 story (already in the ledger as `bare-metal-qwen06-54pct` on 11-26); Simon Willison's code-driven-illustrations post (logged 11-28 17:00); DeepSeekMath-V2 and the AISI monitor study (events Nov 27 and Nov 23); Google's 110K-GPU SpaceX lease, US Army nine-base RFP, LAUSD Google-AI block and Robbyant's LingBot open-source (all disclosed before 17:00 EST Nov 28); Wells Fargo agent-liability terms (effective Nov 24).
+- **Dead ends / limitations:** Reddit's community lane was unavailable (anonymous Atom feed HTTP 404 plus a 429 throttle). The web-search backend intermittently returned no results, so discovery leaned on timestamped rivers and direct fetches. A Cloud Security Alliance write-up of CVE-2026-99312 (KVM/AMD guest-to-host RAM exposure in AI-agent sandboxes) and a Nature piece on the "AI cracked encryption" rumour both 404'd on fetch — two strikes each, logged and not chased. NVD's two CVE pages carry date-only publication stamps, so their in-window status is inferred from an aggregator rather than an exact timestamp. No index was confirmed down.
