@@ -1,74 +1,136 @@
-# AI Hardware & Local Models Brief — Nov 29, 2026 (Evening)
+# AI Hardware & Local Models Brief — Monday, November 30, 2026 (07:45 edition)
 
-**Window:** 2026-11-29 12:56 → 17:45 EST (the delayed midday fire → evening fire, 5 hours). New items only; the reported-ledger dedupe gate was applied.
+**Window:** 2026-11-29 17:45 EST → 2026-11-30 08:55 EST (previous fire → this fire; the 07:45 slot ran late). Times are ET unless tagged GMT/UTC.
 
 **TL;DR**
-- A quiet Cyber Monday afternoon: no new silicon, no new base-weight releases, and no major new community quants inside the window — the mainstream hardware outlets ran nothing but deal posts.
-- The real movement was in the inference stacks: SGLang fused the diffusion UMT5 text-encoder bias lookup, cutting text-encode time ~21% on one RTX PRO 6000 with byte-identical video output.
-- llama.cpp landed three local-relevant fixes in one window — a loud warning for per-channel FP8 weights silently dequantized at convert time, a Qwen3-Omni deepstack fix that finally allows combined audio+video, and a ROCm VMM hang fix for R9700-class cards.
-- TensorRT-LLM patched a Blackwell/Rubin SM107 split-K GEMM synchronization race in GLM-5.2 that could hand back TMEM before the epilogue read its accumulator.
-- The mradermacher imatrix ladder continued with six small-model GGUF tiers; the more interesting NVFP4/abliterated uploads all landed after the 17:45 wall and were excluded.
+- **nvdriver**, a clean-room Rust Linux driver for NVIDIA GPUs, broke onto the HN front page and landed its largest capability commit in-window: V100 HBM2 clocks unlocked to 1,041.7 GB/s (+26.2%), with llama.cpp pp512 +12.3% versus NVIDIA's proprietary 580.178.04.
+- AMD's next-generation mobile APU names leaked as **Ryzen AI 9 575 / Ryzen AI 7 555**, Zen 6 "Medusa Point" — evidence AMD keeps the Ryzen AI (NPU) brand rather than renaming it.
+- **No new base weights in-window.** GLM-5.4 (Nov 23), China Mobile's Xing4.1-Preview (Nov 22, and already reported here), and Samsung's 500-layer NAND (Nov 26) all predate the window; in-window articles about them are re-coverage.
+- The community-quant lane stayed busy: **53 in-window GGUF uploads from mradermacher**, highlighted by the looped-transformer **OFL-26B-Uncensored**, **Kimi-Linear-48B-A3B-Think**, and an MTP-head-preserving **Qwen3.8-27B** heretic spin.
+- Overnight inference-stack waves: ~16 in-window llama.cpp commits, ~40 vLLM, ~70 SGLang, ~30 TensorRT-LLM — mostly Blackwell/Rubin kernels, KV-cache and spec-decode plumbing.
 
-## Inference software and benchmarks
-
-**SGLang fuses UMT5 relative-bias lookup and masking for diffusion (RTX PRO 6000)**
-Event date: 2026-11-29 (merged 14:14 ET; commit f101650).
-SGLang PR #53917 computes the 2L−1 relative-position bucket indices once per UMT5 forward instead of rebuilding a padded attention bias for each of 24 layers, then uses one Triton launch per layer to look up the learned weights and write the masked bias straight into the layout attention consumes. On one RTX PRO 6000 Blackwell (SM120), Wan2.1-T2V-1.3B at 512×320/17 frames/12 steps: mean HTTP latency fell 1003.82→996.09 ms (~0.78%), text-encode time 34.49→27.22 ms (~21%), with byte-identical MP4 output across all eight measured videos. The 24-layer bias materialization kernel alone dropped from 3.251 ms to a 0.914 ms fused pass. The optimization is scoped to the unsharded, unquantized CUDA BF16 path; sharded encoder attention takes the fallback.
-**Why it matters:** UMT5 is the text encoder behind Wan2.1/2.2 local video generation; this is a measured, hardware-specific speedup that survives byte-identical output checks — a genuine win for single-GPU video workflows rather than a synthetic microbenchmark.
-**Local inference:** Targets one RTX PRO 6000 Blackwell Server Edition (96GB class, SM120); peak reserved memory ~16.4 GB in the tested config. Token-constrained encoder work, not a VRAM-footprint change.
-Source: SGLang PR #53917, "Fuse UMT5 relative bias lookup and masking" — merged 2026-11-29 19:14:56 UTC — https://github.com/sgl-project/sglang/pull/53917
-
-**llama.cpp now warns when FP8 weights are silently dequantized at convert time**
-Event date: 2026-11-29 (merged 13:36 ET; commit 6c83d2e).
-llama.cpp PR #33312 adds one warning per conversion when `--outtype auto` drops per-channel FP8 scales because the model class has no scale transform for them — reporting the count, the converter class, and the first affected weight (e.g. `model.layers.0.self_attn.q_proj.weight`). Previously this fallback was silent, so the unexpectedly larger GGUF was a surprise; 38 conversion tests pass and the updated test now fails without the change. The fallback behavior itself is unchanged, and unfused experts with per-channel scales get the same warning.
-**Why it matters:** FP8→GGUF conversion quietly inflating file size is a common source of "why won't this fit on my card?" confusion; surfacing it makes VRAM sizing predictable for 8-bit local models.
-**Local inference:** Affects anyone converting FP8 checkpoints to GGUF for 16–24 GB consumer cards or Apple Silicon; no runtime speed change — visibility into the on-disk footprint.
-Source: llama.cpp PR #33312, "warn when per-channel FP8 weights are dequantized" — merged 2026-11-29 18:36:44 UTC — https://github.com/ggml-org/llama.cpp/pull/33312
-
-**llama.cpp fixes Qwen3-Omni deepstack so a single model can use audio and video together**
-Event date: 2026-11-29 (merged 13:54 ET; commit f6d944f).
-PR #33041 aligns the Qwen3-Omni thinker and mmproj on the vision deepstack path: a mmproj with `v.deepstack.*` needs a thinker with `n_deepstack_layers = 3`, and zero-padding the audio rows makes them neutral to the thinker's deepstack `ggml_add`. It also relaxes the load-time embedding check to `n_embd_v == n_embd_a * (1 + n_deepstack_layers)`. Qwen2.5-Omni and LFM3 combos are unaffected. Caveat: thinker GGUFs converted before this change carry `num_deepstack_layers = 0` and must be reconverted or they will fail with a text-model/mmproj mismatch.
-**Why it matters:** It removes a converter-level mismatch that blocked combined audio+video handling in llama.cpp's multimodal path, and comes with an in-tree automated diff review that confirmed the zero-padding approach is semantically correct.
-**Local inference:** Qwen3-Omni via llama.cpp `mtmd` on ggml backends (CUDA/Metal/Vulkan); reconversion required for existing thinker GGUFs.
-Source: llama.cpp PR #33041, "mtmd: fix qwen3omni deepstack allow audio and video" — merged 2026-11-29 18:54:32 UTC — https://github.com/ggml-org/llama.cpp/pull/33041
-
-**llama.cpp kills a ROCm VMM hang on R9700-class GPUs**
-Event date: 2026-11-29 (merged 13:19 ET; commit 84250b8).
-PR #33227 fixes a `CU_CHECK` macro in `vendors/hip.h` that declared a local variable `err`; when `ggml_cuda_pool_vmm::alloc` called `CU_CHECK(err)`, the shadowing produced undefined behavior that LLVM optimized into an infinite loop. Reproduced on Gentoo with LLVM 23.1.6 + ROCm 10.2 on a gfx1201 (Radeon AI PRO R9700) with VMM enabled — the report is that `test-backend-ops -o ADD` hangs without the patch and passes 180/180 with it. The macro variable is renamed to `err_` to match the CUDA version; this also clears a clang `-Wuninitialized` warning.
-**Why it matters:** A hard hang at model load on AMD's 32 GB R9700 — a card featured repeatedly in this brief — had a one-variable root cause and a clean fix.
-**Local inference:** AMD gfx1201 / Radeon AI PRO R9700 32 GB with ROCm 10.2 and VMM on; consumer RDNA3/4 HIP builds with LLVM 23 benefit too.
-Source: llama.cpp PR #33227, "hip: fix CU_CHECK macro shadowing causing infinite loop with VMM" — merged 2026-11-29 18:19:13 UTC — https://github.com/ggml-org/llama.cpp/pull/33227
-
-**TensorRT-LLM patches an SM107 split-K GEMM race in GLM-5.2**
-Event date: 2026-11-29 (merged 16:13 ET; commit 8e4da0c).
-TRT-LLM PR #21845 fixes two ordering gaps in the GLM-5.2 low-latency NVFP4 split-K GEMMs for sm_107: the MMA warp could issue `tcgen05.dealloc` before epilogue warps finished loading the accumulator, and cluster-scope-released mailbox/amax barriers were being acquired at CTA scope. The fix adds a phase-0 wait before the MMA warp's release arrival and a relaxed cluster-scope poll plus acquire fence before peer reads — the same corrections FlashInfer applied upstream (flashinfer-ai#7443). Arithmetic and public APIs are unchanged. Caveat from the PR's own QA: all nine launcher variants compile for sm_107a, but no sm_107 device was available, so no runtime behavioral test result exists.
-**Why it matters:** Correctness fix on Blackwell/Rubin-class hardware for a low-latency path — but unvalidated on real silicon, so treat as "merged, awaiting hardware confirmation."
-**Local inference:** Data-center SM107 (Vera Rubin / GB300-class) NVFP4 serving, not consumer GPUs; no VRAM-class change.
-Source: NVIDIA TensorRT-LLM PR #21845, "Fix TMEM release ordering and cluster-scope mailbox waits in GLM-5.2 SM107 low-M split-K GEMMs" — merged 2026-11-29 21:13:38 UTC — https://github.com/NVIDIA/TensorRT-LLM/pull/21845
-
-## Community spins and quantizations
-
-**mradermacher imatrix (i1) ladder — six small-model GGUF tiers**
-Event date: 2026-11-29 (18:18–22:11 ET).
-Six i1/imatrix GGUF uploads landed in-window, all sub-2B-class: Qwen3.5-0.8B-Uncensored-Peymandc-V2 (22:11 UTC), S5-nano-heretic (21:36, an imatrix tier of the already-reported abliterated Maritaca hybrid-attention VLM), OCC-RAG-2B (20:48, grounded-QA/structured-output), alder-1.6b and alder-1.6b-base (20:01/18:18, a from-scratch Qwen3 reasoning/tool-calling SLM from UDGALabs), and LetsVoice-Privacy-1.7B (19:11, on-device PII/voice masking). No quality numbers or new base weights accompanied them.
-**Why it matters:** Steady cadence of edge-class imatrix quants — the 0.8–2B tiers are the ones that fit phones and 4 GB-class devices — but nothing here is a headlining release.
-**Local inference:** 0.8–2B models, typically well under 2 GB at low-bit GGUF; targets phones, Raspberry Pi 5, and sub-8 GB GPUs.
-Source: mradermacher HF model index (createdAt 18:18–22:11 UTC) — e.g. https://huggingface.co/mradermacher/Qwen3.5-0.8B-Uncensored-Peymandc-V2-i1-GGUF and https://huggingface.co/mradermacher/S5-nano-heretic-i1-GGUF
-
-**Also noted (minor in-window merges):** llama.cpp vendored cpp-httplib 0.69.0 (18:18 UTC, PR #33310); SGLang isolated muse-spark vision encoding from language sequence parallelism (16:08 UTC, #53890) plus three CI-only fixes; Ollama's MLX runner now keeps a chat's restore points unless memory is short (13:03 UTC, #20012); ComfyUI updated its recommended Python versions (16:31 UTC, #18052).
-
-## Model releases
-
-No new base-weight model releases were first disclosed inside this window. The llm-releases/local-LLMs tracker's newest dated entries (Sage-Med-Preview, GigaChat 4 37B-A4B, Mellum2.1 Instruct — all Nov 27) and the trending HF list (Inkling-2-Mini, Ternary-Bonsai-2.5, ERNIE-5.5-Flash-Preview) are all prior-fire items already in the ledger.
+---
 
 ## AI hardware and silicon
 
-No new AI silicon, driver branch, or price/availability event was verified in-window. VideoCardz, TechPowerUp, ServeTheHome, Tom's Hardware, The Register, and Techmeme's Nov 29 rivers carried Cyber Monday deal posts and general industry items (Blackwell smuggling analysis, neocloud chip-allocation reporting) with no in-window hardware first-disclosure in scope.
+### nvdriver: clean-room Rust NVIDIA kernel driver gets its biggest subsystem port — and a front-page moment
+**Event date:** in-window capability commit 2026-11-30 08:33 EST (13:33 UTC); HN front page 07:24 EST; VideoCardz coverage 06:41 EST. (Project repo first went public Nov 27 and v0.1.0 landed Nov 29 03:22 UTC — both pre-window; reported here on the strength of the in-window commit and breakout coverage.)
+
+QuixiAI's `nvdriver` (`nvidia_rs.ko`) is a `#![no_std]` Rust Linux kernel driver written as a drop-in replacement for NVIDIA's proprietary kernel module. It runs unmodified CUDA/PyTorch/cuDNN/NCCL/llama.cpp userspace and unmodified stock companion modules, and removes product-tier gates: PCIe/BAR1 P2P, Resizable BAR1 by default, GPUDirect RDMA, unrestricted NVENC, and unprivileged profiling. The in-window commit `f002da3` ports Tier 1 and Tier 2 of the 580.178.04 subsystems — PMU stack, HWPM/UVM_TOOLS, InfoROM, live IRQ, MPS/dmabuf, Video, Display, and MIG/IMEX/GSP-RM — broadening support from its validated Volta base toward Turing through Rubin. On 8× Tesla V100-SXM2-32GB the authors report 77/77 CUDA parity checks, 8.33 TB/s aggregate HBM2 STREAM Triad, and per-card HBM2 clocks raised from 877.5 to 1107 MHz (V100S factory spec).
+
+**Why it matters:** This is driver-level capability change, not a paper. The tensor-rate unlocks that community tools previously delivered through separate patches are being folded into a drop-in kernel module, and the P2P/NVLink work directly affects how affordably a multi-GPU local-inference box can be wired.
+
+**Local inference:** Targets discrete PCIe NVIDIA GPUs from Maxwell/Pascal/Volta (native, non-GSP) through Turing, Ampere, Hopper, Ada, Blackwell and Rubin (GSP-RM). Validated hardware is 8× V100 32GB; Jetson/Tegra SoCs are explicitly unsupported. FP16 GEMM on V100 measured 107.17 TFLOPS vs 97.69 proprietary (+9.7%); llama.cpp pp512 34,884 vs 31,067 tok/s. These are author-reported on own hardware.
+
+**Source:** GitHub repository and README (repo created 2026-11-27T20:42:34Z; in-window commit 2026-11-30T13:33:37Z) — https://github.com/QuixiAI/nvdriver
+**Source:** Hacker News, "Nvdriver is a clean-room, open-source Rust Linux kernel driver for Nvidia GPUs" (posted 2026-11-30T12:24:47Z, 161 points, front page) — https://news.ycombinator.com/item?id=50698903
+**Source:** VideoCardz, "Reverse-engineered NVDRIVER Linux driver targets Maxwell through Rubin GPUs" (2026-11-30 10:41 GMT) — https://videocardz.com/?s=NVDRIVER
+
+### AMD Ryzen AI 9 575 / Ryzen AI 7 555: Zen 6 "Medusa Point" names leak
+**Event date:** 2026-11-30 08:38 EST (13:38 GMT).
+
+Leaker HXL surfaced the first model names for AMD's Zen 6-based Medusa Point mobile APUs: Ryzen AI 9 575 (MDS1 LP) and Ryzen AI 7 555 (MDS2 LP), positioned as successors in the Ryzen AI 500 series. VideoCardz notes the "AIR" spelling in the leak is likely a registered-trademark marker from a plain-text conversion rather than a new brand, and that Microsoft's processor roadmap has already referenced the Ryzen AI 500 series. Core counts, clocks, iGPU and NPU TOPS are all still TBC.
+
+**Why it matters:** It is an early read on the 2027-onward local-AI laptop roadmap: AMD appears to be keeping the Ryzen AI/NPU franchise and Zen 6's mobile path rather than rebranding around "AIR". Treat as a rumor until AMD confirms.
+
+**Local inference:** These are mobile APU targets with on-package NPUs and Radeon iGPUs; no VRAM or NPU TOPS figures were in the leak, so no hardware-fit claim can be made yet. Current comparison point in the same VideoCardz table: Ryzen AI 9 HX 475, 12C/24T, Radeon 890M 16CU, 60 TOPS NPU.
+
+**Source:** VideoCardz, "AMD Ryzen AI 9 575 and Ryzen AI 7 555 Zen 6 'Medusa Point' processors appear in new leak" (2026-11-30 13:38 GMT) — https://videocardz.com/newz/amd-ryzen-ai-9-575-and-ryzen-ai-7-555-zen-6-medusa-point-processors-appear-in-new-leak
+
+---
+
+## Model releases
+
+**No verified new base-weight release in this window.** The models that dominated open-weight feeds today all have original disclosure dates outside it: GLM-5.4 (Z.ai, Nov 23, looped transformer, weights held back), Xing4.1-Preview (China Mobile, Nov 22 — already in this job's ledger, and today's Register piece is re-coverage), and the "best open-weight model built entirely with Chinese tech" framing in The Register (2026-11-30 00:09 UTC) restates that Nov 22 Xing4.1 event. Xing4.1 is 285B total/17B active, 1M context, trained on 8,192 Ascend 910C chips with MindSpore; it is not re-listed here. Samsung's 500+-layer 1.5Tb NAND story (Tom's Hardware, 2026-11-30 12:30 UTC) traces to a Seoul Economic Daily disclosure on Nov 26.
+
+---
+
+## Community spins and quantizations
+
+### mradermacher's overnight GGUF ladder: 53 uploads, looped and linear-attention architectures to the fore
+**Event date:** 2026-11-29 23:55 EST → 2026-11-30 08:55 EST (HF `createdAt` 05:55–13:55 UTC; 53 repos).
+
+Hugging Face's creation feed shows 53 in-window GGUF repos from mradermacher, with no in-window uploads from bartowski (newest 2026-11-29 05:47 EST) or Unsloth (newest Nov 24). The most consequential: **OFL-26B-Uncensored** (OpenferenceLabs; `inkling2_loop` / looped-transformer MoE, NVFP4+MXFP8 tags, Apache-2.0 — GGUF 06:13 EST, i1 08:40 EST), **Kimi-Linear-48B-A3B-Think** (08:15 EST), **PrismAgent-27B** and **PrismAgent-8B** (RLVR/GRPO tool-calling agents on qwen3_5/qwen3 bases, JSON-schema + text-to-SQL — 08:55/01:55 EST and 11:18/06:55 EST), and **Qwen3.8-27B-Uncensored-Heretic-Native-MTP-Preserved-v2** (02:34 EST), which keeps the MTP draft head intact. Also in-window: Gemma-4-26B-A4B Arabic-Max-It, the Velary 2.0-alpha 2.6B dense and 8B-A3B MoE Russian/bilingual pair, Inkling-2-Mini ARA-heresy, and gemma-4-31B heretic v1/v2 static and imatrix tiers.
+
+**Why it matters:** The looped-transformer and linear-attention quant tiers are arriving almost as fast as the architectures themselves, and preserving MTP heads in a heretic spin means speculative decoding still works on a community model — a real throughput win for single-card setups.
+
+**Local inference:** All are GGUF for llama.cpp-class runtimes. The `inkling2_loop` tiers require a recent llama.cpp build with Inkling-2 arch support (landed late November); 27B Gemma-4 MoE tiers fit 24–32GB-class cards at low bit rates, while the 48B and 31B full models need larger VRAM or CPU/offload configurations. Exact file sizes were not checked per tier.
+
+**Source:** Hugging Face models API, author=mradermacher sorted by creation date (fetched 2026-11-30 09:3x EST; `createdAt` values 2026-11-29T23:55:55Z–2026-11-30T13:55:55Z) — https://huggingface.co/api/models?author=mradermacher&sort=createdAt&direction=-1&limit=60
+**Source:** model cards — https://huggingface.co/mradermacher/OFL-26B-Uncensored-i1-GGUF , https://huggingface.co/mradermacher/Kimi-Linear-48B-A3B-Think-GGUF , https://huggingface.co/mradermacher/Qwen3.8-27B-Uncensored-Heretic-Native-MTP-Preserved-v2-GGUF
+
+### Weights-as-code: Gemini 4 wrote the compiler for 97% of a small LM's initial weights
+**Event date:** HN front page 2026-11-30 08:00 EST (13:00 UTC); project page undated.
+
+A project that hit the HN front page demonstrates a 103M-parameter language model whose initial weights are mostly frozen tables generated by a program that Gemini 4 Neon wrote from corpus statistics (~31.8B FineWeb-Edu tokens), with gradient descent training only the rest. The authors report lower perplexity than a same-size, same-token baseline, improving tables with more entries, and an external record-based edit layer that applied 10,000 WikiBigEdit facts without the catastrophic forgetting seen in weight editing — about 12 ms per fact on one T4. Treat the numbers as author-reported; the work is a research prototype, not a drop-in model release.
+
+**Why it matters:** It is the sharpest example yet of the "code-as-weights" / external-memory branch of the weight-space-programming trend already showing up in local-model experiments: keep knowledge in editable frozen structures, train a small backbone, and get cheap fact injection without retraining.
+
+**Local inference:** 103M trained parameters plus frozen tables; edit timing measured on a single T4 GPU. Small enough for consumer GPUs or CPU inference, but no GGUF or runtime artifact was published.
+
+**Source:** Hacker News, "I built an LLM where Gemini 4 wrote the initial weights as code (97% of bytes)" (posted 2026-11-30T13:00:19Z, 96 points) — https://news.ycombinator.com/item?id=50699217
+**Source:** project page — https://weights-as-code.pages.dev/
+
+---
+
+## Inference software and benchmarks
+
+### llama.cpp overnight: CUDA sparse attention, Vulkan FA tiling, SYCL FP8 conversion
+**Event date:** 2026-11-29 18:02 EST → 2026-11-30 09:36 EST (16 in-window commits).
+
+The default branch took 16 commits in the window. Highlights: ggml-cuda GCN HIP sparse factored attention (#30370), Vulkan folding verify tokens and GQA heads into one flash-attention row tile (#30190), SYCL converting f32 to f8_e4m3 without `frexpf` in device code (#33035), a Metal one-thread-per-row soft_max for short rows (#33189), Sentence Transformers dense-output-projection support in the bert backend (#33280), shared KV arg parsing between `llama-server` and `llama-bench` (#32831), and Anthropic `/v1/messages` responses including timings (#30244). Housekeeping: Jinja negative-index and replace-filter fixes, stb-image 2.34, a Qwen3-ASR transcription-context placement fix.
+
+**Why it matters:** Several of these are concrete hardware-fit changes — sparse attention and Vulkan FA tiling reduce work on the same card, and the SYCL change widens FP8 path support for Intel GPUs.
+
+**Local inference:** Backend-level, no model-size gating; benefits CUDA/HIP, Vulkan (incl. RDNA), SYCL/Intel Arc and Metal Apple Silicon builds depending on backend. No new benchmark numbers were published with the commits.
+
+**Source:** ggml-org/llama.cpp commit history (window-filtered via GitHub API; commits 5757767 through 0f72a86) — https://github.com/ggml-org/llama.cpp/commits/master
+
+### vLLM: Inkling 2 FP8 KV on Ampere/Ada, Arc Pro B70 config, KV-offload stall fix
+**Event date:** 2026-11-29 21:49 EST → 2026-11-30 09:54 EST (~40 in-window commits).
+
+Notable merges: Inkling 2 FP8 (E4M3) KV cache on SM80/86/89 Ampere and Ada (#70581); validated Qwen3.5 GPTQ-Int4 serving configs for Intel Arc Pro B70 (#70598); removal of O(n) heap-compaction stalls in the CPU LRU KV offload policy (#69540); pre-processed INC FP8 and compressed W8A8 INT8 support (#70179, #70161); 64-bit row offsets in the block-FP8 Triton GEMM (#66200); MoRI-IO data transport for the EC CPU connector on ROCm (#63674); FlashInfer bumped to 0.7.6 (#70075); and a shared-memory race fix in Kimi K3's native AttnRes kernel (#70553). A recipe commit adds Iris Cyber Probe and Content Guard to the Beam 1.0 path (#70814).
+
+**Why it matters:** FP8 KV on Ampere/Ada extends the useful context length of older cards, and the LRU stall fix matters for anyone offloading KV to host RAM — precisely the homelab configuration that makes 100B-class models fit.
+
+**Local inference:** SM80/86/89 (A100, 30/40-series), Intel Arc Pro B70, ROCm EC-CPU offload and XPU paths are named. No new tok/s figure in-window; these are capability and correctness changes.
+
+**Source:** vllm-project/vllm commit history (window-filtered via GitHub API) — https://github.com/vllm-project/vllm/commits/main
+
+### SGLang: MiniCPM5 and ERNIE 5.5 day-0 support, Inkling-2 on MI35x, SM120 attention tiles
+**Event date:** 2026-11-29 18:25 EST → 2026-11-30 09:47 EST (~70 in-window commits).
+
+The largest wave of the window. Model/architecture: MiniCPM5-15B-A2.5B support (#52071), ERNIE 5.5 serving with Python chat template, FP4 MegaMoE and DSpark FP8 draft (#51236), Inkling-2-Mini and Inkling-2-Small on AMD MI35x (#52751, #50187), GLM-5.3 Flash RoPE0 C8 KV cache on NPU (#52774), and validated Xeon recipes for 23 autoregressive models (#50798). Performance: wider SM120 query tiles for long packed self-attention (#53621), FA4 skipping the hd256 KV copy on SM90 (#52080), an L2 dequant cache for INT4 GEMM/MoE on Intel CPU kernels (#53508), and DSA dense prefill on SM120 (#51473). Diffusion-side: breakable CUDA graphs for Hy-Nomas video replay, Qwen-Image 2.1 reference-VAE reuse, and GroupNorm+SiLU fusion in the SM120 FLUX.2 reference encoder.
+
+**Why it matters:** The AMD and Intel paths got the most attention — MI35x Inkling-2 support and Xeon/ARL kernels mean the "runs on consumer-class hardware" story is expanding beyond NVIDIA.
+
+**Local inference:** SM120 (Blackwell consumer), SM90 (Hopper), AMD MI35x, Intel Xeon/XPU and Ascend NPU are named; consumer 16GB fits are not claimed in these commits.
+
+**Source:** sgl-project/sglang commit history (window-filtered via GitHub API) — https://github.com/sgl-project/sglang/commits/main
+
+### TensorRT-LLM: Rubin MXFP8 decode, GLM-5.2 GEMM fixes, KVCacheManagerV2 quota
+**Event date:** 2026-11-29 18:04 EST → 2026-11-30 09:09 EST (~30 in-window commits).
+
+In-window changes include MXFP8 fused FC12 decode optimizations on Rubin (#21706), fixes to the GLM-5.2 TEP4 MXF8 projection GEMM's TMEM release ordering and cluster mailbox waits (#21846, #22713), a fix keeping the largest fitting GPU quota when KVCacheManagerV2 works around external cache bytes (#22952), DFlash2 sampled-verification hook updates (#23041), multimodal encoder data parallelism (#17330), and Modeling V2 documented as the recommended way to write models (#23047). Also: MiniMax-M3 fmha_sm100 kernel prewarming and B300 Helix context-test coverage restoration.
+
+**Why it matters:** Rubin-side decode tuning and correctly synchronized GLM-5.2 kernels are prerequisites for those models to hit their published numbers on B300/Rubin systems; the KV quota fix affects anyone packing multiple models onto one GPU.
+
+**Local inference:** Datacenter-first — Rubin/SM107, B300, GB300 and Helix paths dominate. No consumer GPU configuration was added in-window.
+
+**Source:** NVIDIA/TensorRT-LLM commit history (window-filtered via GitHub API) — https://github.com/NVIDIA/TensorRT-LLM/commits/main
+
+---
+
+## Also noted
+
+- Digital-to-analog of local agent stacks: "Self-hosted software development factory" (HN 18:36 EST, 247 points) details a refurbished Dell OptiPro Micro with i5-13500T and 32GB RAM running Proxmox, VLAN-isolated per-project VMs and agent harnesses over VPN. It uses cloud harnesses, not local weights — https://kudmitry.com/articles/self-hosted-software-development-factory/
+- "Looped Models are Fast Multi-Token Predictors" (arXiv 2611.33896, HN 20:08 EST, 115 points) proposes Floodgates, a self-speculative method reaching up to 7.5× lossless acceleration by drafting multiple future tokens from shallow loops. Submitted Nov 25, so it is out-of-window; listed here only as context for the looped-model wave. https://arxiv.org/abs/2611.33896
+
+---
 
 ## Coverage notes
 
-- **Verified in-window items: 5 lead + 1 grouped quant ladder + 1 minor-merge roundup (10 report units total).** Counting unit: distinct underlying events/commits with an in-window timestamp and a fetched source.
-- **Dedupe:** 0 items re-listed from the ledger; candidates suppressed as already-reported/out-of-window included the $974M Nvidia-chip-smuggling analysis (cases date to 2025–Oct 1 2026, so the event predates the window despite a Nov 29 publish — out of scope and a re-coverage), the Nov 27 llm-releases base models, and the post-22:45Z Tenet/Raon-1-mini/NVFP4 quant uploads.
-- **Dead/empty lanes:** r/LocalLLaMA (anonymous Atom 404 + 429 rate limit — dead this run); vLLM (zero commits and zero merged PRs in-window); Hugging Face trending API worked; HF newest-model stream worked; GitHub commit + merged-PR rivers worked for llama.cpp, SGLang, TensorRT-LLM, Ollama, ComfyUI.
-- No "Just missed the window" footnote added this run (the once-ever footnotes were already spent on earlier candidates).
-- A thin Sunday is a valid day: the report is deliberately short because the window genuinely was.
+- **Verified report units: 9** (2 AI-hardware leads, 1 "no new base weights" determination, 2 community/model items, 4 inference-stack roundups). Counting unit = underlying event, not commit or repo; the mradermacher ladder is one unit covering 53 repos. Zero just-missed footnotes added this run.
+- **Dedupe:** at least 8 candidates suppressed as already-reported or out-of-window — GLM-5.4 (Nov 23), Xing4.1-Preview (already reported 2026-11-22), the Register's Xing4.1 re-coverage, Samsung 500-layer NAND (Nov 26), NVIDIA's Q4 gaming-GPU supply cut (Nov 25), Microsoft's idle-GPU AI-training patent (Nov 9, previously suppressed), the looped-models paper (Nov 25), and the SSK/NAND price items previously footnoted.
+- **Dead lanes:** r/LocalLLaMA via the reddit-reading skill returned `.rss` HTTP 404 and `search.rss` HTTP 404 under rate-limit (both lanes dead, as in recent runs) — logged as unavailable, not as a negative finding. HF trending/theopenweights pages were undated or generic; the HF creation API and per-author API supplied the quant data. web_search returned several no-result failures; VideoCardz site search and outlet rivers were used instead.
+- **Index check:** VideoCardz, ServeTheHome, Tom's Hardware feed, The Register atom and Techmeme river were all harvested; ServeTheHome and Techmeme had no new in-window AI-silicon disclosure. A weekend/Cyber-Monday news cycle kept base-model and silicon announcements thin.
