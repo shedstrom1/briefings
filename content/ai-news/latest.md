@@ -1,104 +1,93 @@
-# AI News Briefing — 2 December 2026, 12:00 ET
+# AI News Briefing — December 2, 2026, 5:00 PM ET
 
-**Window:** 2026-12-02 07:00 EST → 2026-12-02 12:00 EST (previous fire → this fire). New items only; the event date, not article freshness, governs.
+**Window:** 2026-12-02 12:00 → 17:00 EST (17:00–22:00 UTC), from the previous fire of this job to now. New items only — every story below was first disclosed inside this window; anything already in the reported ledger is suppressed unless it is a material update.
 
-**TL;DR**
-- **SubQ Savant launched at 10:39 AM ET**: a closed-weight reasoning model with a 4-million-token context window, priced $0.10/$0.50 per million tokens — the company claims ~20x lower cost than Sonnet on long-context work. No weights; API-only.
-- **AWS detailed Trainium3SR in-window**: a Trainium3-plus-SRAM decode system with 512 GB of SRAM and 41 PB/s aggregate bandwidth, said to run the new Ergo open-weight model >5x faster than Trainium3 alone.
-- **Sanders declared AI a national emergency** on the Senate floor, calling for a pause on advanced AI and a ban on superintelligence — the existential-risk frame moves into 2028 campaign politics.
-- **Instagram made unlabeled realistic AI content ineligible for recommendations**, expanding mandatory disclosure to photorealistic images; repeat offenders can lose profile-wide reach.
-- **Apple is building its online store for AI shopping agents**, hiring "agentic experience" staff to make products discoverable and purchasable inside third-party assistants.
+## TL;DR
 
----
+- **Google's real-time audio gets a Gemini 4 upgrade.** Gemini 4 Live cuts time-to-first-audio to 0.39 seconds (over 3× faster than 3.8 Live) and adds "proactive video"; Live Translate halves translation startup to under two seconds across 70+ languages.
+- **Meta is in talks to rent roughly 375 MW of Google TPUs** from Crux AI, a Blackstone–Alphabet joint venture, in a five-year deal worth tens of billions of dollars — plus a separate, similarly sized Google Cloud capacity package.
+- **Claude can now run fully on-premises** through AWS AI Factories: inference stays in the customer's own data center on Trainium or Nvidia silicon, with prompts and outputs never leaving the building.
+- **Cognition gives its Devin coding agent a physical NVIDIA T4** per cloud session, with zero-trust VRAM scrubbing between users and GPU-side H.264 desktop streaming.
+- **Anthropic says simple agentic code review beats fuzzing** for logic bugs: Claude Code rediscovered 11 of 21 historical bugs and surfaced new 0-days in Caliptra, macOS, eBPF and the Rust compiler.
 
 ## Models and local inference
 
-**Subquadratic ships SubQ Savant — a 4M-token closed-weight reasoning model at $0.10/$0.50 per million**
-*Event date: 2026-12-02 (Business Wire 10:39 AM EST; SubQ product post dated Dec 2)*
+**Google ships Gemini 4 Live and Gemini 4 Live Translate — 0.39-second audio, "proactive video"**
+*Event date: December 2, 2026*
 
-SubQ Savant is an API-only reasoning model built on the company's proprietary Subquadratic Sparse Attention (SSA) architecture, which the company says avoids the quadratic cost of dense attention. It reports 92.6% on RULER at 4M tokens, 84.5% on AA-LCR (multi-document reasoning) and 68% on LongBench V2; first-token latency is quoted at 45.00 seconds at 4M tokens and 10.28 seconds at 1M. Pricing is $0.10/M input, $0.01/M cached input and $0.50/M output — roughly 20x cheaper than Sonnet 5.5 ($2/$0.10/$10) per the vendor's own comparison table. CEO Alex Whedon frames it as removing the quality/cost/speed/context tradeoff for repository-scale coding, long-running agents and document archives. The model ID is `subq-savant-1.4`, served through an OpenAI-compatible endpoint.
+Google launched two closed-weight, native real-time audio models, replacing Gemini 3.8 Live and 3.5 Live Translate. Gemini 4 Live drops time-to-first-audio from over a second to 0.39 seconds and lifts Tau-Voice v2 accuracy from 65.1% to 79.6%, with configurable "thinking levels" and parallel tool calls that acknowledge the caller immediately. Proactive Video lets a developer toggle a live camera or screen feed so the model speaks up when the scene changes — Aira is testing it for low-vision users. Live Translate cuts initial translation latency from over three seconds to 1.83 seconds across 70+ languages, with 2,000+ developer voice presets, custom voice replication for Tier 3 projects, and SynthID watermarking on every stream. Launch partners report roughly $0.023 per minute of active audio, undercutting ElevenLabs by 3.5×; but independent specs still put Phonic AI ahead on complex agentic tasks.
+**Why it matters:** This is a price-and-speed offensive on the speech-to-speech stack, not a frontier-reasoning release — it reshapes the economics of voice agents heading into 2027. No local-inference angle: both models are closed-weight and API/app-only, rolling out in the Gemini app, Search Live, Google Translate, Google Meet, AI Studio and the Gemini Live API, with smart-glasses support on December 10.
+- Source: Google, "Introducing Gemini 4 Live and Gemini 4 Live Translate" (Dec 2, 2026) — https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/
+- Source: Ars Technica, "Google reveals Gemini 4 Live and Gemini 4 Live Translate with a major speed boost" (Dec 2, 2026, 2:21 pm ET) — https://arstechnica.com/ai/2026/12/google-reveals-gemini-4-live-and-gemini-4-live-translate-with-a-major-speed-boost/
+- Source: VentureBeat, "Google unveils Gemini 4 Live and Live Translate... by 3x" (Dec 2, 2026, 10:31 am PT) — https://venturebeat.com/technology/google-unveils-gemini-4-live-and-live-translate-undercutting-elevenlabs-and-flagship-openai-voice-models-by-3x
 
-**Why it matters:** A 4M-token window at commodity pricing changes the economics of agent memory — teams can keep full histories, repo contents and document sets in-context instead of building lossy retrieval pipelines. It is a closed-weight API play, so it does not put weights on local hardware; that makes the pricing claim a competitive signal to open-weight vendors rather than a local-deployment option.
+**Meta nears a five-year lease of ~375 MW of Google TPUs from Crux AI — tens of billions**
+*Event date: December 2, 2026*
 
-The interesting local angle is architectural: SSA-style sparse attention is the same direction local engines (llama.cpp, SGLang) are pushing with KV offloading and sparse decode.
+Bloomberg reports Meta is close to renting AI chips from Crux AI, a computing venture backed by Blackstone and Alphabet, in a transaction expected to total tens of billions of dollars — roughly 375 MW of Google TPU capacity over five years. A separate Google Cloud capacity deal, also potentially worth tens of billions, is near closing. Neither Meta, Google nor Blackstone confirmed the terms on the record. The move adds to a wave of Meta compute commitments and comes the same day Jeff Dean's startup pledged $1.2B to automate research.
+**Why it matters:** It signals hyperscalers are renting third-party accelerator capacity at infra-scale rather than only buying own-silicon, and it deepens the Google–Meta compute relationship.
+- Source: Bloomberg, "Meta Nears Deal to Lease AI Chips From Google-Blackstone Venture" (Dec 2, 2026, 7:06 PM UTC) — https://www.bloomberg.com/news/articles/2026-12-02/meta-nears-deal-to-lease-ai-chips-from-google-blackstone-venture
+- Source: Techmeme, afternoon river (Dec 2, 2026) — https://www.techmeme.com/261202/p3
 
-Source: "Subquadratic Releases SubQ Savant, Bringing 4-Million-Token Reasoning to Enterprise AI at Practical Cost," Business Wire, 2026-12-02 10:39 AM EST — https://www.businesswire.com/news/home/20261202242554/en/Subquadratic-Releases-SubQ-Savant-Bringing-4-Million-Token-Reasoning-to-Enterprise-AI-at-Practical-Cost
-Source: "Subquadratic — Efficiency is Intelligence" (product/benchmarks/pricing), 2026-12-02 — https://subq.ai/
+**AWS and Anthropic let enterprises run Claude entirely on-premises via AWS AI Factories**
+*Event date: December 2, 2026 (re:Invent)*
 
-**AWS's Trainium3SR decode engine: 512 GB SRAM, 41 PB/s, >5x faster Ergo decode**
-*Event date: 2026-12-02 (The Next Platform, 13:22 UTC / 08:22 EST)* — *Update on previously reported re:Invent coverage (ledger `reInvent-garman-keynote`, 12-01 12:00 fire)*
-
-In-window technical detail on the Trainium3SR chip AWS unveiled at re:Invent: it pairs Trainium3 with a new SRAM-based compute chip for the decode phase of disaggregated inference. Lead architect Ron Diamant said a system carries 512 GB of SRAM at 41 PB/sec aggregate memory bandwidth, with the architecture carrying over to a Trainium4SR line. Peter DeSantis's keynote slide showed the new Ergo open-weight model running more than 5x faster than on Trainium3 alone. The chip entered limited preview on December 1 and will reach Bedrock inference in coming months; it is not yet a standalone instance type. The Next Platform notes this may reduce AWS's reliance on its March Cerebras deal (Trainium3 prefill + CS-3 decode).
-
-**Why it matters:** SRAM-near-compute decode is the hardware answer to agent-speed latency, and 41 PB/s is an order-of-magnitude-class figure aimed squarely at Groq-style LPUs. For the local-inference reader it validates disaggregated prefill/decode as the next frontier, but nothing here is purchasable or applicable to a workstation GPU.
-
-**Local inference:** Datacenter-only; no local path. The transferable idea is that decode — not prefill — is now the bottleneck that specialist silicon targets.
-
-Source: "AWS Forges Its Own SRAM-Heavy AI Compute Engine For Decode," The Next Platform, 2026-12-02 13:22 UTC — https://www.nextplatform.com/compute/2026/12/02/aws-forges-its-own-sram-heavy-ai-compute-engine-for-decode/5313987
-Source: "Introducing Amazon Ergo" / Trainium3SR re:Invent announcement, Amazon News, 2026-12-01 (background, previously reported) — https://www.aboutamazon.com/news/aws/
-
-**Also noted — in-window engine housekeeping:** llama.cpp merged an OpenVINO 2026.5 update (15:54 UTC / 10:54 EST) adding MoE-on-NPU for Qwen3.6-35B-A3B, Qwen3.5/Gemma4 image inputs and folded-MoE-weight-scale support (Gemma 4 26B-A4B prefill 65→1179 tok/s on an Arc B390), plus an ARM SVE q6_K/q8_K gemv kernel. vLLM merged a ROCm gfx950 `aiter.mqa_logits` sparse-indexer prefill path, an image-size validation fix and CI changes in-window. No versioned GA release from llama.cpp, vLLM, SGLang or Ollama in the window.
-
-Source: llama.cpp commits since 2026-12-02T12:00Z — https://api.github.com/repos/ggml-org/llama.cpp/commits?since=2026-12-02T12:00:00Z&until=2026-12-02T17:00:00Z
-Source: vLLM commits since 2026-12-02T12:00Z — https://api.github.com/repos/vllm-project/vllm/commits?since=2026-12-02T12:00:00Z&until=2026-12-02T17:00:00Z
-
----
+At re:Invent, AWS and Anthropic announced enterprises can run the Claude family inside their own data centers through AWS AI Factories, with inference on AWS-managed Nitro-v7-isolated infrastructure using Trainium and Nvidia GPUs. "Claude is served through Amazon Bedrock inside the AWS AI Factory, with inference running entirely on AI infrastructure in the customer's own data center, so inputs and outputs stay on premises," Anthropic said — a technical barrier stronger than a zero-data-retention promise. Claude Managed Agents also come to Bedrock. Alongside it, Bedrock AgentCore gained a Managed Knowledge Base, Web Search for agents, WAF AI-traffic monetization, and "temporal policies" written in the Dogwood language that track an agent's action history; AWS says customers built 2× more agents in Q3 than the prior three quarters combined.
+**Why it matters:** It removes the main objection to sending proprietary prompts and context to a model vendor — relevant to regulated and sovereign-deployment buyers.
+- Source: The Register, "AWS will let you run Claude on-prem so you don't have to trust Anthropic with your data" (Dec 2, 2026, 18:41 UTC) — https://www.theregister.com/ai-and-ml/2026/12/02/aws-will-let-you-run-claude-on-prem-so-you-dont-have-to-trust-anthropic-with-your-data/5314063
+- Source: Techmeme, "AWS and Anthropic say enterprise customers will be able to run Claude in their own data centers" (Dec 2, 2026) — https://www.techmeme.com/261202/p2
 
 ## Agent tools
 
-**Apple is building its online store to be shopped by AI agents**
-*Event date: 2026-12-02 (MacRumors 08:06 PST / 11:06 EST, citing Axios)*
+**Jeff Dean's Discovery Loop closes a $1.2 billion seed to automate research**
+*Event date: December 2, 2026*
 
-Apple has posted — and in one case removed — a cluster of retail job listings that explicitly target agentic commerce: an "agentic experience strategist" to "ideate, launch, and manage Apple's retail presence on emerging agentic surfaces," an "agentic experience intelligence lead" to measure how the online store performs inside agent platforms, and a product manager for agentic platform integration. The listings say the store "is building the commerce infrastructure for a world where AI agents shop on behalf of people." MacRumors situates this alongside Amazon blocking Meta's Muse agent from its store since September and suing Perplexity over Comet. This follows separate November job listings describing a proactive, app-using Apple AI agent; the new roles are specifically about the storefront channel.
+Discovery Loop — founded in August by Jeff Dean with Sanjay Ghemawat, Oriol Vinyals and Quoc Le — announced an oversubscribed $1.2B seed led by Radical Ventures and Khosla Ventures, with Lightspeed, Kleiner Perkins, Doerr Capital and Alphabet, plus 200+ individual investors including Geoffrey Hinton, Yann LeCun, John Hennessy, Jennifer Doudna, Fei-Fei Li and Vint Cerf. The public-benefit corporation has 43 staff and says it has run more than 5,000 automated improvement loops, claiming at least 10× per-person productivity. Its agents propose experiments, run them and learn from the results, starting with its own ML work before science and engineering; valuation was not disclosed (Business Insider had reported ~$10B talks in August).
+**Why it matters:** It is the largest AI-research-automation seed to date and a bet that agent-driven experiment loops, not just coding assistants, become the next leverage point. No local-inference angle.
+- Source: Discovery Loop, "Our Seed Round" by Jeff Dean (Dec 2, 2026) — https://www.discoveryloop.com/blog/our-seed-round/
+- Source: The Next Web, "Jeff Dean's Discovery Loop raises a $1.2B seed to automate research" (Dec 2, 2026, 4:54 pm GMT) — https://thenextweb.com/news/discovery-loop-1-2b-seed-jeff-dean-automate-research
 
-**Why it matters:** It is a concrete signal that agentic commerce is now a distribution channel that retailers must engineer for — and that the control points (credential capture, scraping, shelf placement) are contested. Apple's unusually direct wording suggests the work is further along than its usual silent AI posture.
+**Cognition gives Devin a physical NVIDIA T4 — with zero-trust GPU scrubbing between sessions**
+*Event date: December 2, 2026*
 
-Source: "Apple Preparing Online Store for AI Agent Integration," MacRumors, 2026-12-02 08:06 PST (11:06 EST) — https://www.macrumors.com/2026/12/02/apple-job-listings-sell-products-via-ai-agents/
-
-**Also noted:** Show HN "Constellation, least-permissioned MCP for 100+ services" (11:33 EST) — a local MCP proxy that holds the service keys and enforces per-endpoint parameter/path policy so the agent never sees credentials; self-published, unverified. Show HN "Ippon — run decision models on Mac GPUs and Neural Accelerators" (09:55 EST) — a community runtime for typed-decision models on Apple silicon; self-published.
-
-Source: Show HN, 2026-12-02 16:33 UTC — https://github.com/madelinecameron/constellation
-Source: Show HN, 2026-12-02 14:55 UTC — https://github.com/sqwishai/ippon/
-
----
+Cognition launched GPU support for Devin's cloud VMs: each graphics-heavy session gets a dedicated NVIDIA T4 passed through via VFIO/IOMMU, so the guest sees a real card with standard drivers. Because a returned T4 still holds 16 GB of VRAM and on-chip state, Cognition marks cards dirty on claim, resets them, then boots a network-isolated verification VM that runs a PTX kernel to zero shader memory, allocates and writes zeros across all VRAM in the prior ECC layout, and fails closed on any mismatch or retired page. It also replaced VNC with an H.264/NVENC stream (NvFBC capture on-card), cutting worst-1% frame gaps from ~34 ms to ~21 ms and CPU use from over a core to a few percent.
+**Why it matters:** It's a concrete reference design for giving autonomous agents safe, dedicated GPU access — the isolation and verification steps matter more than the T4 itself.
+- Source: Cognition/Devin, "Devin Gets a GPU" (Dec 2, 2026) — https://devin.ai/blog/devin-gets-a-gpu
+- Source: Hacker News (story 50733034, Dec 2, 2026, 18:12 UTC) — https://news.ycombinator.com/item?id=50733034
 
 ## AI security and governance
 
-**Sanders declares AI a national emergency; calls for advanced-AI pause and superintelligence ban**
-*Event date: 2026-12-02 (formal announcement ~11:23 AM ET; Axios scoop of prepared remarks earlier)*
+**Anthropic: Claude Code agentic review finds logic bugs that fuzzing and symbolic execution miss**
+*Event date: December 2, 2026*
 
-Sen. Bernie Sanders (I-Vt.) said on X and on the Senate floor Wednesday that "artificial intelligence poses an unprecedented threat to our economy, our society and the future of humanity," calling AI a national emergency and demanding a pause on advanced AI plus a ban on superintelligence. Prepared remarks shared first with Axios cite Geoffrey Hinton and Yoshua Bengio on extinction risk and name Dario Amodei, Elon Musk, Alexandr Wang and Paul Christiano among industry figures who warn about loss of control. He intends to reintroduce the Ban Artificial Superintelligence Act in 2027 — an immediate development pause until a cabinet-level federal regulator exists, with up to 20-year sentences and corporate dissolution for violations — and frame it for the 2028 field. He also points to midterm voters' discontent with AI and data centers.
+Anthropic published a study of four LLM methods for finding logic bugs — code violations of implicit invariants that general-purpose "bug oracles" like sanitizers cannot detect. On a 21-bug benchmark (SQLite, zstd, brotli, image-png), simple agentic code review in Claude Code rediscovered 11 of 21 bugs blind, with no hints, while fuzzing-oracle and symbolic-execution approaches rediscovered none. Running the same review on four target programs surfaced previously unknown logic bugs in Caliptra (an open-source silicon root of trust), macOS, eBPF (a verifier flaw enabling local privilege escalation) and the Rust compiler. The recommendation to defenders: apply agentic review and informal correctness proofs first, before investing in specialized tooling.
+**Why it matters:** It reframes LLM bug-finding away from brute-force fuzzing toward reasoning about intent, and it puts autonomous agents in the discovery role for security-critical code. No local-inference angle.
+- Source: Anthropic, "Finding logic bugs without general-purpose bug oracles" (Dec 2, 2026) — https://www.anthropic.com/research/finding-logic-bugs
+- Source: Hacker News (story 50733069, Dec 2, 2026, 18:14 UTC) — https://news.ycombinator.com/item?id=50733069
 
-**Why it matters:** This moves the existential-risk argument from lab essays and safety institutes into a named legislative vehicle with a 2028 electoral audience. Combined with the AI-data-center moratorium plank, it gives progressives a coherent AI platform that any 2028 candidate must answer.
+**Update on previously reported — Character.ai's Section 363 auction completes**
+*Event date: December 2, 2026*
 
-Source: "Bernie Sanders To Demand Immediate Pause On Advanced AI Development," Daily Caller News Foundation, 2026-12-02 11:23 AM ET — https://dailycallernewsfoundation.org/2026/12/02/bernie-sanders-to-demand-immediate-pause-on-ai-development/
-Source: "Exclusive: Bernie Sanders to declare AI a national emergency," Axios, 2026-12-02 — https://www.axios.com/2026/12/02/bernie-sanders-ai-national-emergency
-Source: "Sanders Plans Senate Speech Declaring AI a National Emergency," Unite.AI, 2026-12-02 — https://www.unite.ai/sanders-plans-senate-speech-declaring-ai-a-national-emergency/
+Following the bankruptcy auction that 42 state attorneys general had sought to block (reported here Nov 25), Character.ai announced the sale is complete: Smirks and Pangs Acquisition LLC, a newly formed firm with undisclosed ownership and financing, won the consumer platform — brand, website, apps and AI models — for over $32 million; Disney separately won a $20 million bid for certain assets and IP licenses. Character.ai says the deal excludes account data for users under 18 and that Smirks and Pangs will keep the platform running. Reuters reports two sales in court documents, valuing the app and business at $24.7 million cash; a bankruptcy judge still must approve the deals at hearings set for December 7–8.
+**Why it matters:** It closes the largest consumer-chatbot bankruptcy of the year with the user-data carve-out the AGs demanded only partly resolved. No local-inference angle.
+- Source: The Verge, "Character.AI moves to sell its assets despite pushback from state AGs" (Dec 2, 2026, 9:14 PM UTC) — https://www.theverge.com/ai-artificial-intelligence/1049050/character-ai-moves-ahead-with-selling-its-assets-despite-pushback-from-state-ags
+- Source: Character.ai, "Character.ai Announces Successful Completion of Section 363 Sales Auction" (Dec 2, 2026) — https://blog.character.ai/character-ai-announces-successful-completion-of-section-363-sales-auction/
 
-**Instagram makes unlabeled realistic AI content ineligible for recommendations**
-*Event date: 2026-12-02 (official creators blog, "starting today"; in-window per AIBriefs index)*
+## Also noted
 
-Instagram began rolling out a policy under which AI-generated content that a reasonable person could mistake for a real photo, video or audio recording must carry a label or lose recommendation eligibility. Photorealistic images are newly added to the existing video/audio disclosure requirement; minor edits and clearly stylized or animated content are exempt. Creators whose systems-detectable unlabeled posts are limited can self-disclose or request review; repeat offenders can lose recommendations for the whole profile. Instagram also added a pre-publish AI-signal notice in the Instagram and Edits apps and a "camera capture" label for media it can confirm came from a camera — while conceding its detection "isn't perfect" and can miss content.
-
-**Why it matters:** This is enforcement with a distribution penalty rather than a takedown, and it makes C2PA/IPTC signals operationally relevant to any content pipeline. The admitted detection error rate makes the review path a real due-process question for creators.
-
-Source: "Evolving Our Approach to Labeling AI-Generated Content on Instagram," Instagram for Creators, 2026-12-02 — https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content
-Source: "Instagram will stop recommending unlabelled realistic AI posts," TNW, 2026-12-02 16:21 UTC — https://thenextweb.com/news/instagram-ai-label-realistic-images-recommendations
-
-**Also noted — Google commits $17B to Columbia County, Georgia data-center campus (11:52 AM EST):** 450 long-term jobs, 3,358-acre site under construction, $15M in Georgia energy-impact funding, 2,700 new electrical apprentices by 2030 and a pledge to pay 100% of its power and infrastructure costs; the county frames it as a path to eliminating homestead property tax, and an environmental group has asked federal regulators to reject the wetlands permit. The August MOU and July power commitments predate the announcement.
-
-Source: "Google's $17B data center: 450 jobs, tax relief plan, power bill pledge," WRDW, 2026-12-02 11:52 AM EST — https://www.wrdw.com/2026/12/02/google-announces-new-investments-columbia-county-tied-17b-data-center/
-
----
+- **Truss**, a prototype language from Bret Taylor designed for agent-written software, hit the HN front page: contracts carry formally verified behavior and "providers" ship machine-checkable proofs, trading authoring convenience for correctness (Dec 2, 18:51 UTC) — https://github.com/finiteloop/truss
+- **"Rule Rot"** argues long-running AI agents calcify their own instruction files over time (self-published, HN, in-window) — https://oskargroth.com/blog/rule-rot
+- **Local-inference community builds:** "Lyra-326M" trained from scratch on one RTX 3060 Ti (CC BY-NC weights, Apache-2.0 training code) and "Mference," a private Mac app wrapping Inkling 2 Mini and Qwen3.8-27B locally — both self-published Show HN posts in-window — https://github.com/luka0x12/Lyra and https://github.com/NeelM0906/Mference
+- **AWS Context**, a governed business-meaning graph for agents, was posted to HN at 22:03 UTC — already reported in the Dec 1 12:00 edition; not re-listed.
 
 ## Just missed the window
 
-- Superlog **Photon 1.0**, a 44M-parameter Apache-2.0 open-weights log-anomaly model (33M encoder + 11M base layers) that runs on one CPU core at 10 ms/new pattern and matched Claude Opus at 0.989 F1 across four supercomputers it had never seen — blog dated 2026-12-01, outside this window. *(Footnoted once; will not repeat.)* https://superlog.sh/blog/introducing-photon
-- Zellige AI **BasinKV**, in-window HN attention but a 2026-11-30 publication: drop-in sparse KV offload to RAM/NVMe for llama.cpp/SGLang/vLLM claiming 256K context on a 24 GB L4 (67.1 tok/s, 84.75 MiB GPU KV) and 2.29x decode at 128K on A100. Out of window; not footnoted. https://zellige.ai/research/basinkv-launch
+- An NSA/CISA/ONCD joint statement said AI companies disclosed discoveries affecting some cryptography in use, but that there is no "immediate and widespread threat," while urging faster post-quantum migration — surfaced roughly 23 hours before this fire, outside the window and part of the already-covered crypto saga. Not footnoted twice.
 
 ## Coverage notes
 
-- **Verified items this run: 4 leads + 1 update + 5 also-noted/short items** (counting each distinct event once; the two engine roundups and the MCP/Show-HN lines are also-noted bundles, not leads). Zero open-weight model releases were first disclosed in-window — the open-weight side of the day was re:Invent's Ergo (12-01 17:00 fire, already reported) and community quants under `Amazon-FMR/Ergo-bf16`. Short 5-hour window; no padding.
-- **Ledger dedupe: ~14 candidates suppressed** as already reported or already-footnoted — Amazon Ergo, Apple's 481 trade secrets, Amodei's five principles, CellGemma, OpenAI's $20B round struggle, Huang's House testimony/chip-diversion admission, GLM-5.4 API opening, Sones, EU Art. 50 marking deadline, troupekit, NEXCOL/Global Affairs breach, Cerebras+NVIDIA disaggregated inference (already a `missed:` footnote), Project C2 and the Reuters "overwhelmed cyber firms" survey. Re-coverage of re:Invent items did not pull them back in.
-- **Dead ends (two-strike):** Reuters' Georgia-DC page failed to fetch; WRDW and Unite.ai syndicated copies supplied the in-window 11:52 AM EST anchor. Instagram's policy had no on-page clock time; the official Dec 2 post and the AIBriefs in-window index establish placement. Web search intermittently rate-limited; community lanes (HN Algolia by-date, 48 in-window stories parsed) and the Business Wire/HN/ABR indexes carried discovery.
-- **No index was fully down.** Web search rate-limited intermittently; the HN river carried several self-published tools that were checked but not promoted to leads.
+**Verified items: 6 leads/updates (5 new + 1 material update), plus 4 also-noted.** Sources: Google blog, Ars Technica, VentureBeat, 9to5Google, Bloomberg, Techmeme, The Register, Discovery Loop, The Next Web, Cognition/Devin, Hacker News, Anthropic, The Verge, Character.ai. Each item's page was fetched; lead stories were read in full; second independent sources attached where they exist.
+
+**Dedupe gate:** ledger checked before searching. Candidates suppressed as already reported: SubQ-Savant, Trainium3SR update, apple-agent-store, sanders-ai-national-emergency, instagram-ai-label-recommendations, google-ga-17b-dc, engines-1202-am, constellation-mcp, ippon (12:00 fire); megaspeed-entity-list, GLM-5.4, Sones, EU-A50-marking-deadline, troupekit (07:00 fire); Ergo, reInvent-garman-keynote/Greenlight, AWS-OpenAI-Daybreak-expansion, Muse-Charm-onsale, NEXCOL, crypto-saga-backlash, CellGemma (Dec 1 fires); BasinKV and Qwen-Audio-3.1-TTS (already footnoted/older). Repeat "just missed" suppressions: none added. The Claude Max "5x/20x" lawsuit and the Clay Institute Riemann-prize story were excluded as re-coverage of pre-window events.
+
+**Dead ends / limitations:** web_search (DuckDuckGo) intermittently returned "no results" (2-strike, switched to indexes). Reddit lane unavailable this fire — anonymous Atom feed returned 404 then 429; HN Algolia river used instead as the community lane. The NSA/CISA primary URLs 404'd on fetch (two attempts); the story is out-of-window regardless. Techmeme river items carried no direct article links; canonical URLs resolved by exact-headline web_search and fetched where possible.
