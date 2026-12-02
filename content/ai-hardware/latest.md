@@ -1,109 +1,66 @@
-# AI Hardware & Local Models Brief — December 1, 2026 (5:45 PM ET)
+# AI Hardware & Local Models Brief — Ascend 950 Leases Abroad; Overnight Inference Patches
 
-**Window:** 2026-12-01 13:59 → 17:45 EST (previous fire → this fire; UTC 18:59 → 22:45). New-items-only; everything already in the reported.md ledger is suppressed.
+**Window:** 2026-12-01 17:45 EST → 2026-12-02 09:11 EST (07:45 slot, running late). New-items-only; deduped against the reported.md ledger through the Dec 1 17:45 fire.
 
-- llama.cpp lands a Qualcomm Hexagon NPU fix that cuts IQ2_XXS gather lane collisions from ~48 to ~3 on heavily pruned expert layers, plus a Pascal DP4A decode tune worth +4.5% geomean on GTX 10xx/P40/P4.
-- vLLM fixes KV-offload canonical storage so replicated GQA heads are counted once, letting a KV cache persist and be reused across tensor-parallel sizes; SGLang makes DFly speculative decoding honor grammar and custom logit processors.
-- PrismML's Ternary Bonsai 2.5 27B ships as a 5.93 GB / 1.76 bpw Apache-2.0 GGUF that runs on stock llama.cpp with FP16-level tool calling and ~280–300 tok/s on RTX 5090/PRO 6000 and H200/B200.
-- A full-weight ARA abliteration of Inkling-2-Mini drops refusals 99/100 → 4/100 at KL 0.0456 with the 20 GB footprint and reasoning intact; a WSP tool-call edit of SenseNova-Loop-9B and imatrix quants of AllenAI's DR-Tulu2-4B round out the quant wave.
-- No new AI silicon flagship was disclosed in-window; the AMD Ryzen 8000 "95-series" refresh is a 100 MHz clock-cut re-skin whose NPU was already present in the 8700G.
+## TL;DR
+- **Huawei Cloud opened its flagship Lingqu Ascend 950 inference clusters to overseas buyers** — a few countries get the kit "in very small quantities," in superpods scaling to 8,192 accelerators. First named foreign commercial availability of Huawei's top AI silicon.
+- **GLM-5.3-Flash and MoE decode dominated the overnight inference wave:** vLLM's Hopper specialized-decode path added ~12% end-to-end throughput, llama.cpp landed day-0 Amazon Ergo/FMR support plus a few-row NVFP4 matmul, and SGLang tuned an AMD gfx950 DSA indexer.
+- **No new open base weights qualified in-window** — the community-quant lane was quiet: only a handful of small HF uploads (a PrismSQL-27B GGUF, a GLM-5.3-Flash uncensored spin, a 2.6bpw Caveling quant).
+- **Memory-market signal:** TrendForce put top-five NAND revenue at $86.25B in 3Q26, +25.2% QoQ, driven by AI-inference KV-cache and QLC enterprise-SSD demand.
 
 ## AI hardware and silicon
 
-Nothing with a genuine in-window AI-capability change was verified this cycle. The only new silicon-shaped item was a desktop APU re-skin; it is noted below rather than promoted.
+**Huawei Cloud starts renting Lingqu Ascend 950 clusters outside China**
+*Event date: disclosed to Shanghai Securities News; in-window report 2026-12-01 20:45 EST / 2026-12-02 01:45 UTC.*
 
-**AMD expands Ryzen 8000 with seven "95-series" Zen 4 APUs (8695G / 8595G / 8695F …)**
-Event date: 2026-12-01 (~16:20 ET). AMD put product pages up for seven new AM5 desktop SKUs built on the same 2024 "Phoenix" silicon. The Ryzen 7 8695G keeps 8 cores/16 threads and Radeon 780M graphics but drops 100 MHz (5.0 vs 5.1 GHz); the 8695F/8395F ship with iGPU disabled. The 8695G is described as bundling an NPU, but independent commenters note the 8700G already had one — this is a clock-trim re-skin, not a new NPU generation, and no pricing was given.
-**Why it matters:** It does not change what local AI hardware can do; it only reshuffles the low-end Zen 4 desktop stack.
-**Local inference:** Desktop AM5 APU class; Radeon 780M iGPU + existing XDNA NPU, no new AI capability tier.
-Source: "AMD Expands Ryzen 8000 With Ryzen 7 8695G and Six More Zen 4 SKUs," TechPowerUp, 2026-12-01 16:20 ET — https://www.techpowerup.com/
-Source: "AMD launches new Ryzen 8000 APUs for the AM5 socket," Tom's Hardware, 2026-12-01 — https://www.tomshardware.com/pc-components/cpus/amd-launches-new-ryzen-8000-apus-for-the-am5-socket-ryzen-7-8695g-includes-eight-zen-4-cores-radeon-780m-igpu-and-npu
+Chairman Xu Zhijun said Huawei Cloud is now renting its most advanced AI clusters, the Lingqu Ascend 950, to a handful of overseas customers — "in very small quantities" — citing "geopolitics and supplier diversification" as the demand driver. Huawei packages the accelerator into superpods holding up to 8,192 units, and ships distinct training and inference versions of the Ascend 950; Jensen Huang has compared the chip's performance to NVIDIA's 2024-vintage H200. Xu also claimed Huawei has already passed NVIDIA in Chinese market share even while unable to meet domestic demand. Chinese clouds are finding receptive buyers in Southeast Asia and the Middle East, where US restrictions on NVIDIA hardware leave a gap.
+
+**Why it matters:** This is the first named commercial export path for Huawei's flagship AI silicon — a rented-cluster alternative for buyers effectively shut out of NVIDIA, but only in tightly limited volumes, so its near-term supply impact is small.
+
+**Local inference:** Datacenter-class only — 8,192-accelerator superpods, not a single-GPU or 16GB-class story. Relevant mainly as competitive-silicon context for anyone sizing DGX Spark / RTX 5060 Ti 16GB-class hardware.
+- Source: The Register, "Huawei Cloud starts renting its flagship GPU clusters to the world," 2026-12-02 01:45 UTC — https://www.theregister.com/off-prem/2026/12/02/huawei-cloud-starts-renting-its-flagship-gpu-clusters-to-the-world/5313893
+- Source: LTCMiner (syndicated confirmation), 2026-12-01 — https://ltcminer.com/news/huawei-cloud-begins-renting-ascend-950-gpu-clusters-to-overseas-customers
+
+**Also noted — NAND revenue climbs on AI-inference storage demand.** TrendForce says combined revenue of the top five NAND suppliers hit $86.25B in 3Q26, +25.2% QoQ, led by KV-cache and retrieval-database demand for high-speed TLC and high-capacity QLC enterprise SSDs; suppliers are shifting capacity to DRAM/HBM and have already contract-locked about half of 2027 NAND output. Local inference: storage-tier signal (KV-cache offload / large-context scratch) rather than a GPU-release event. Source: TechPowerUp / TrendForce, 2026-12-02 08:19 — https://www.techpowerup.com/news-archive?month=1226
 
 ## Model releases
-
-No new base-weight flagship was first-disclosed inside this window. (Amazon Ergo was reported at the 13:59 fire; the NVIDIA Nemotron-4 family at the 09:14 fire — both suppressed as already reported.) The only in-window "new weights" activity was community quantizations of existing bases, below.
+**No new open base weights first disclosed in-window.** Flagship launches surfaced in the broad sweep all anchor to pre-window events already in the ledger — Nemotron-4, Ergo, Trainium3SR (Dec 1 daytime GTC/re:Invent) — so they are not re-listed. CellGemma (Google DeepMind, a Gemma-4-E4B-based biology foundation model) broke 12:10 EST Dec 1, outside the window and out of the local-inference scope.
 
 ## Community spins and quantizations
 
-**Ternary Bonsai 2.5 27B — 1.76 bpw, 5.93 GB, FP16-level agentic tool calling**
-Event date: 2026-12-01 (~17:27 ET; repo created 22:26:58Z). PrismML's agentic release keeps Qwen3.8-27B's hybrid-attention architecture in a ternary g128 blockwise-Hadamard format: 1.76 bits/weight, 5.93 GB against 53.8 GB FP16 (~9× smaller). Across τ²-Bench, τ³-Bench, BFCL v3/v4 and AppWorld it averages 77.2 vs 77.7 for FP16; agentic coding rises to 90% of FP16 (SWE-bench Verified 75.6, Terminal-Bench 2.1 60.1, DeepSWE 27.0). MTP variants add a draft head for 1.5–1.8× faster decode; Apache-2.0.
-**Why it matters:** It is the strongest sub-10 GB agentic model measured here and beats GSQ-RCO IQ3_XXS — which is 1.7× larger — on tool calling. A 27B agent that fits in single-card and laptop VRAM changes the local-agent cost curve.
-**Local inference:** Q2_0 files run on stock llama.cpp (CUDA/Metal/CPU/SYCL); ~300 tok/s on H200/B200 and >280 tok/s on RTX PRO 6000 / RTX 5060-Ti-class 16 GB cards, 262K ctx, a phone/Hexagon-NPU path measured but not yet released.
-Source: "Ternary Bonsai 2.5 27B — GGUF," Hugging Face model card, 2026-12-01 22:26 UTC — https://huggingface.co/emee-ai/Ternary-Bonsai-2.5-27B-GGUF
-
-**Inkling-2-Mini-Heretic — full-weight ARA abliteration, 20 GB, reasoning preserved**
-Event date: 2026-12-01 (~17:43 ET; base repo 22:43:04Z, GGUF 22:43:38Z). darrellbest applied Heretic's Arbitrary-Rank Ablation to the attention output projections of layers 6–22, replacing 17 matrices while leaving the NVFP4/MXFP8 experts, vision tower, DSpark/MTP head and loop controllers byte-identical to the official checkpoint. Direct-answer refusals fall 99/100 → 4/100 at KL 0.0456; with thinking on, 100/100 → 9/100, and MATH-500 levels 4–5 held at 30/40 vs the original 29/40. Same 20 GB footprint as the base.
-**Why it matters:** Looped, gated-attention models needed two Heretic changes (editing the gated inner linear, fitting looped matrices against all three passes); this is a clean template for abliterating that architecture class without a re-quant.
-**Local inference:** Base NVFP4/MXFP8 layout at 20 GB runs anywhere the original does (vLLM/SGLang/transformers); GGUF tiers 17.5–52 GB for llama.cpp, MXFP8 29 GB for non-FP4 GPUs, MLX-8bit 18 GB for Apple Silicon.
-Source: "Inkling 2 Mini Heretic (ARA)," Hugging Face model card, 2026-12-01 22:43 UTC — https://huggingface.co/darrellbest/Inkling-2-Mini-Heretic
-
-**SenseNova-Loop-9B Weight-Space-Programming GGUF**
-Event date: 2026-12-01 (~17:40 ET; repo 22:40:49Z). jstarks applied weight-space programming to SenseNova's looped 9B reasoning model as a LoRA-style tool-call edit, distributed as GGUF. Apache-2.0.
-**Why it matters:** WSP edits keep accumulating on looped/hybrid reasoning models — no retraining, small VRAM cost — as a cheaper alternative to fine-tuning behavior in.
-**Local inference:** GGUF, ~9B class, CPU/GPU via llama.cpp; tool-call/reasoning use.
-Source: "SenseNova-Loop-9B-Weight-Space-Programming," Hugging Face, 2026-12-01 22:40 UTC — https://huggingface.co/jstarks/SenseNova-Loop-9B-Weight-Space-Programming
-
-**bartowski imatrix quants of AllenAI DR-Tulu2-4B (deep-research agent)**
-Event date: 2026-12-01 (~15:25 ET; repo 20:25:47Z). imatrix GGUF ladder built with llama.cpp b12843 of the RL fine-tune of Qwen3.5-4B that does multi-turn search + web-reading tool calls before a short answer or long report. Q4_K_M is 2.74 GB, Q8_0 4.48 GB, BF16 8.42 GB; no speculative-decoding head.
-**Why it matters:** A 2.74 GB tool-calling research agent brings autonomous search workflows to 4 GB-class GPUs and Apple Silicon.
-**Local inference:** 2.74–8.42 GB GGUF; runs on 4 GB+ VRAM or unified memory via llama.cpp.
-Source: "bartowski/allenai_DR-Tulu2-4B-GGUF," Hugging Face, 2026-12-01 20:25 UTC — https://huggingface.co/bartowski/allenai_DR-Tulu2-4B-GGUF
+**Sparse in-window HF wave (created ~08:56–09:08 EST Dec 2).** Three small uploads qualified: flintglass/PrismSQL-27B and its GGUF (a Qwen3.8-27B text-to-SQL RLVR/GRPO fine-tune, Apache-2.0, with day-0 llama.cpp/Ollama GGUF), heabsy/GLM-5.3-Flash-Uncensored-Fast (an abliteration of the reported GLM-5.3-Flash), and ultimopl/Caveling-2-Mini-Ora-2.6bpw-GGUF (an aggressive 2.6-bit-pack quant). The major quantizers (mradermacher, bartowski, unsloth) posted nothing in-window overnight — a genuine quiet period.
+**Why it matters:** Keeps the day-0 quant pipeline alive for local users, but no record-setting merge or novel tier appeared in this window.
+**Local inference:** PrismSQL-27B GGUF lands in ~16–22GB territory (24GB-card class); the Caveling 2.6bpw and GLM-5.3-Flash uncensored spins target single-GPU / small-VRAM setups.
+- Source: Hugging Face model feeds, created 2026-12-02 13:56–14:08 UTC — https://huggingface.co/flintglass/PrismSQL-27B-GGUF , https://huggingface.co/heabsy/GLM-5.3-Flash-Uncensored-Fast , https://huggingface.co/ultimopl/Caveling-2-Mini-Ora-2.6bpw-GGUF
 
 ## Inference software and benchmarks
 
-**llama.cpp — Hexagon IQ2_XXS grid-gather replication for pruned MoE experts (PR #33407)**
-Event date: 2026-12-01 (~15:29 ET; merged 20:29Z). IQ2_XXS weights decode through a halfword vgather of a 256-entry grid table in VTCM; lanes hitting the same address serialize. Pruned rows (block scale d=0) all store grid index 0 — in Nemotron 3.5 Bolt's blk.3.ffn_up_exps, 77% of blocks are pruned and a typical gather puts ~48 of 64 lanes on one address (vs ~3 unpruned). The fix stores the 512-byte table 16 times in VTCM (~8.3 KB), each copy offset so lanes collide ~3 per copy, with a runtime `GGML_HEXAGON_IQ2XXS_GRID_COPIES` selector (default 16). The gather is shared by HVX, HMX F16 and HMX W8A8 paths.
-**Why it matters:** It removes a critical-path stall on every IQ2_XXS decode on Snapdragon Hexagon NPUs specifically for the sparse/pruned expert models that are common now.
-**Local inference:** Qualcomm Hexagon / Snapdragon NPU class; IQ2_XXS GGUF, no host-side change.
-Source: ggml-org/llama.cpp PR #33407, merged 2026-12-01 20:29 UTC — https://github.com/ggml-org/llama.cpp/pull/33407
+**llama.cpp overnight wave: day-0 Ergo support, few-row NVFP4, Taylor-series activations (commits 05:03–14:09 UTC).** Merged commits added Amazon-FMR/Ergo model support (#33485), a CUDA few-row MMQ path for NVFP4 (#32610), Taylor-series ELU/EXPM1/XIELU kernels for Metal and Vulkan (#33226), DeepSeek-V4 FP8 block-scale recognition in the converter (#33510), and a temp-0 checkpoint-replay fix that stops re-verifying tokens (#33373).
+**Why it matters:** Day-0 GGUF support for the newly open Ergo weights and cheaper NVFP4 decode widen what runs locally on consumer Blackwell cards.
+**Local inference:** NVFP4 few-row MMQ targets single-GPU Blackwell (RTX 50-series / DGX Spark-class); Ergo itself is 1.1T-class and needs large unified memory or multi-GPU.
+- Source: ggml-org/llama.cpp commits, 2026-12-02 — https://github.com/ggml-org/llama.cpp/commit/9b4a75c4 , https://github.com/ggml-org/llama.cpp/commit/94f17f65 , https://github.com/ggml-org/llama.cpp/commit/89a6a470 , https://github.com/ggml-org/llama.cpp/commit/1f953315
 
-**llama.cpp — Pascal DP4A MMVQ nwarps (PR #25479)**
-Event date: 2026-12-01 (~15:25 ET; merged 20:25Z). Adds a dedicated MMVQ parameter table forcompute-capability 6.1/6.2 Pascal DP4A GPUs (GTX 10xx, P40, P4), using 2 warps instead of 4 for single-column MMVQ (single-token decode, single-token MoE, `-ub 1` prefill). Paired llama-bench runs on a GTX 1060 6 GB show +2.0–14.2% single-token decode across quants, geomean +4.53%, with no measurable batched-prefill regression.
-**Why it matters:** Cheap used Pascal cards are a mainstay of homelab inference; a free, upstream decode gain extends their useful life.
-**Local inference:** Pascal (GTX 10xx/P40/P4) 6 GB+ class; Q4_0–Q8_0 GGUF single-token decode.
-Source: ggml-org/llama.cpp PR #25479, merged 2026-12-01 20:25 UTC — https://github.com/ggml-org/llama.cpp/pull/25479
+**vLLM: ~12% GLM-5.3-Flash decode gain and new FP8 MoE recipes (commits 01:30–11:24 UTC).** Commit #70003 enabled full specialized decode for GLM-5.3-Flash on Hopper for a reported 11.8–12.0% end-to-end throughput lift. New fused-MoE FP8 configs landed for DeepSeek-V2-Lite on RTX 5090 (#66621), for Spark (#69936), and MI325X TP4 FP8 for Qwen3.8-Flash-Next (#64662); AutoRound MXFP8 weight support (#71237) and a Rust-frontend /v1/messages endpoint (#64998) also merged.
+**Why it matters:** The consumer-facing configs (5090, Spark) are the useful ones here — they cut setup friction for running MoE models at 16–32GB VRAM.
+**Local inference:** #66621/#69936 target RTX 5090 32GB / DGX-Spark-class hardware; #64662 is MI325X 256GB datacenter.
+- Source: vllm-project/vllm commits, 2026-12-02 — https://github.com/vllm-project/vllm/commit/ad1b88ff , https://github.com/vllm-project/vllm/commit/bfc72d20 , https://github.com/vllm-project/vllm/commit/1ed3bfe1 , https://github.com/vllm-project/vllm/commit/2f485f16
 
-**vLLM — deduplicate replicated GQA heads in KV-offload canonical storage (PR #62160)**
-Event date: 2026-12-01 (~15:23 ET; merged 20:23Z). Canonical tiering storage was sized by physical TP ranks, so when TP exceeds the number of KV heads the replicated GQA caches could not be persisted and reused. The fix counts unique KV-head copies rather than TP ranks, keeps worker mmap population inside the deduplicated row, and preserves default CPU offload, noncanonical layouts and MLA replication semantics. Validation: 241 passed / 13 skipped across five macOS CPU suites (a separate shared-region suite failed identically on main and PR due to missing /dev/shm on macOS — not a clean result; Linux not rerun).
-**Why it matters:** Offloaded KV caches become portable across TP configurations, which matters for long-context and disaggregated serving on memory-constrained local boxes.
-**Local inference:** Any vLLM host using CPU/disk KV offload; GQA models at TP > KV-head count.
-Source: vllm-project/vllm PR #62160, merged 2026-12-01 20:23 UTC — https://github.com/vllm-project/vllm/pull/62160
+**SGLang: AMD gfx950 DSA tuning, Marlin W8A16 FP8 MoE, Mooncake KV sharding (commits 06:36–12:01 UTC).** Merged work sped up GLM-5.3-Flash's DSA k-pool indexer in MTP verify on gfx950 (#51127), served block-quantized FP8 MoE experts as W8A16 on Marlin (#54510), added KV-cache sharding and prefill context-parallel over the Mooncake external linker (#53588), and tuned Triton block-fp8 GEMM configs for RTX PRO 6000 (#50352) plus opt-in top-k verification for DFLASH speculative decode (#50244).
+**Why it matters:** Extends low-bit MoE and spec-decode paths to both AMD (RDNA/CDNA) and NVIDIA workstation GPUs.
+**Local inference:** #50352 targets RTX PRO 6000 Blackwell workstation class; #53588 is a multi-node / external-memory KV tier.
+- Source: sgl-project/sglang commits, 2026-12-02 — https://github.com/sgl-project/sglang/commit/ac20f5cb , https://github.com/sgl-project/sglang/commit/5c165be5 , https://github.com/sgl-project/sglang/commit/1351a7dd , https://github.com/sgl-project/sglang/commit/842ce27f
 
-**SGLang — DFly speculative decoding now verifies grammar and custom logit processors (PR #54409)**
-Event date: 2026-12-01 (~17:29 ET; merged 22:29Z). DFly previously passed no host verify tree to `VerifyStep.adjust`, so a batch with a grammar skipped its vocabulary mask and a custom logit processor failed an assert; the scheduler also rejected explicit grammar params. The fix builds a `HostVerifyTree` from DFly's candidates, commits state from each request's last committed row, and lets `json_schema`/`regex`/`ebnf`/`structural_tag` through.
-**Why it matters:** Structured output and constrained decoding — essential for local agents — now work with DFly instead of being silently dropped or rejected.
-**Local inference:** Any SGLang deployment using DFly with structured output; no specific GPU class.
-Source: sgl-project/sglang PR #54409, merged 2026-12-01 22:29 UTC — https://github.com/sgl-project/sglang/pull/54409
+**TensorRT-LLM: Rubin MXFP8 MoE locality split and DeepSeek-V4 quantization (commits 01:09–12:35 UTC).** Commit #21708 split the MXFP8 fused FC12 MoE across Rubin locality domains; #22096 added per-block MoE quantization for DeepSeek-V4's MXFP4 MTP layer inside the NVFP4 export; #22896 unified recurrent-state V2 manager construction. NVIDIA also published a DeCo-Attention technical blog (#22897).
+**Why it matters:** Feeds the next-gen Rubin serving path and keeps DeepSeek-V4 exportable at 4-bit — datacenter-side, not consumer hardware.
+**Local inference:** Rubin/B300/SM100-class datacenter only; no single-GPU consumer target.
+- Source: NVIDIA/TensorRT-LLM commits, 2026-12-02 — https://github.com/NVIDIA/TensorRT-LLM/commit/9369d523 , https://github.com/NVIDIA/TensorRT-LLM/commit/d22f6cb2 , https://github.com/NVIDIA/TensorRT-LLM/commit/b4e1b687
 
-**TensorRT-LLM — HALO-Q' MoE load-balancing kernel and Wan 2.2 FP8 fusions on Rubin (PRs #21373, #20836)**
-Event date: 2026-12-01 (~17:13 ET; both merged 22:13Z). HALO-Q' moves expert load-balancing planning into registers for EP > 8 and repairs only quota pairs that can move it, with warp-based helper coloring; planner unit tests target B200 and GR100, a four-GPU dynamic-EPLB test targets GB200/GB300 (gains author-reported; test execution status unavailable). A separate perf PR wires Wan 2.2 video diffusion to static-FP8 block fusions and per-tensor FP8 dense attention on Rubin SM107, with cuDNN FP8 paths for cross-attention.
-**Why it matters:** Both are Rubin/Blackwell-specific throughput work — MoE expert balance and video-diffusion FP8 — that define what those accelerators can sustain.
-**Local inference:** Blackwell/Rubin datacenter class (SM107/B200/GB200/GB300); not consumer hardware.
-Source: NVIDIA/TensorRT-LLM PR #21373 — https://github.com/NVIDIA/TensorRT-LLM/pull/21373
-Source: NVIDIA/TensorRT-LLM PR #20836, merged 2026-12-01 22:13 UTC — https://github.com/NVIDIA/TensorRT-LLM/pull/20836
-
-**Ollama — Gemma 4 tool-call JSON repair (PR #20049)**
-Event date: 2026-12-01 (~17:43 ET; merged 22:43Z). Using Codex against local `gemma4:e2b`, two turns ended with no reply because the model closed a `questions` array before the object inside it and omitted a `}`; Gemma4Parser's existing repairs missed it. The fix inserts the missing brace before an array-closing `]` and only uses the result if it then parses as JSON.
-**Why it matters:** A small parser fix that prevents silent tool-call failures for one of the most used local models.
-**Local inference:** `gemma4:e2b` and sibling Gemma-4 tool-calling builds on Ollama.
-Source: ollama/ollama PR #20049, merged 2026-12-01 22:43 UTC — https://github.com/ollama/ollama/pull/20049
-
-## Also noted
-
-- **llama.cpp PR #33354** (20:31Z) adds `clef-omni` model architecture, deriving from `llama_model_qwen3vlmoe` — https://github.com/ggml-org/llama.cpp/pull/33354
-- **Xylolabs gemma-4-E4B / E2B MLX-8bit** (22:41–22:43Z) — Apple Silicon 8-bit MLX tiers of Gemma-4 — https://huggingface.co/Xylolabs/gemma-4-E4B-MLX-8bit
-- **flintglass PrismEmbed-0.6B-GGUF and Inkling-2-Mini-PrismCode-GGUF** (22:01Z / 21:29Z) — small embedding and coding-agent GGUF tiers — https://huggingface.co/flintglass/PrismEmbed-0.6B-GGUF
-- **Amida-AI Shikigami-594B-A17B-GGUF** (21:50Z) — GGUF of a 594B/17B-active MoE — https://huggingface.co/Amida-AI/Shikigami-594B-A17B-GGUF
-- **vLLM PR #71118** (19:40Z) — Ergo recipe moved to the official `vllm/vllm-openai:amazon-fmr-ergo` image (follow-up to the already-reported Amazon Ergo item) — https://github.com/vllm-project/vllm/pull/71118
+**Also noted — maintenance bumps.** Ollama bumped the bundled llama.cpp to b12910 and its MLX version (#20086/#20088, 02:00–02:51 UTC); ComfyUI shipped a "smaller portable" build and frontend 1.60.3 (#18111/#18080). No capability change for local inference.
 
 ## Just missed the window
-
-- "Local LLMs as grammar checkers" (meboki, HN 22:12Z) — 401-case test: Qwen3.5-4B / Gemma-4-E4B score F0.5 0.897/0.890 vs cloud 0.963 (GPT-6 Luna) / 0.943 (Haiku 5.5), 4.6–7.3 points behind; local ran Q4 GGUF on M2 Max via llama.cpp. Underlying page dated Nov 30, so event predates this window — https://meboki.com/local-llm-grammar-benchmark
+- **Cerebras + NVIDIA disaggregated-inference partnership** — a multiyear deal pairing GB300 NVL72 prefill with Cerebras CS-3 decode, orchestrated by NVIDIA Dynamo, with a 2027 Vera Rubin / CS-4/CS-5 roadmap and NVLink Fusion exploration. Broke at GTC Washington DC during Dec 1 daytime (before the 17:45 window start), so it is footnoted once here, not listed as an in-window item. Sources: NVIDIA Newsroom, 2026-12-01 — https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference ; ServeTheHome, 2026-12-01 — https://www.servethehome.com/cerebras-and-nvidia-collaborate-on-disaggregated-inference-systems-for-low-latency-ai/
 
 ## Coverage notes
-
-- **Verified: 14 in-window report units** — 1 marginal hardware re-skin, 0 new base-model releases, 5 community quants (2 leads read in full), 6 inference-software merges (3 leads read in full), 5 also-noted, 1 just-missed footnote.
-- **Ledger dedupe:** ~15 candidates suppressed as already reported from the 09:14 and 13:59 fires (Nemotron-4 family, Kyber/GTC space, EKA-1, Whittle-9B, CXMT 32Gb DDR5, BIM NanoNode, GIGAIPC CoreUltra3, Amazon Ergo + Trainium3-SRAM + ASUS XA-P8N-E2X, vLLM/SGLang Ergo day-0, prior quant ladders and merge waves); no just-missed footnote was repeated.
-- **No new AI silicon flagship** was first-disclosed in-window; the only silicon item was the Ryzen 8000 re-skin, included with its AI-relevance caveat.
-- **Lane status:** r/LocalLLaMA dead (search.rss and new.rss both 404 / 429 fallback); Hugging Face `trending` page failed, used the models API (`createdAt`, `author=`, `filter=gguf`) instead — capped near 40 records per query, so the quant sweep is partial; HN river worked. Web search backend returned no results for several AI-hardware/model queries; GitHub merged-PR search and direct page fetches were used instead.
-- Two-strike dead ends: none pursued past two attempts. Numbers above come from primary sources (PR bodies, model cards, vendor pages); all timestamps checked against the 13:59→17:45 EST window.
+- **Verified in-window report units:** 8 (1 hardware lead, 1 memory-market also-noted, 1 community-quant roundup, 4 inference-engine items, 1 maintenance roundup) + 1 just-missed footnote. No new base weights; no benchmark record from the community lane.
+- **Ledger dedupe:** ~22 candidates suppressed as already reported — chiefly the Dec 1 09:14/13:59/17:45 fires (Nemotron-4, Kyber space, Amazon Ergo, Trainium3SR/Trainium4 claims, BIM NanoNode, CXMT 32Gb DDR5, GIGAIPC Core Ultra 3, ASUS XA-P8N server, Whittle-9B, EKA-1, ternery-bonsai-27b, prior vLLM/SGLang Ergo day-0) plus older ledger entries. Trainium4 "10x FP4 / H2 2027" re-report (Register, 18:43 EST) was suppressed as re-coverage of the already-reported keynote.
+- **Dead ends / limitations:** r/LocalLLaMA lane dead on all anonymous routes (404 + 429); no reliable community benchmark reports. HF createdAt feed capped at ~60 records (~30 min of creation), so the community-quant sweep is partial; the big quantizers posted nothing in-window. Techmeme's Dec 1 evening river was dominated by Jensen Huang / export-control policy (out of scope). No HN/Show-HN local-AI story cleared the fire wall (the ippon decision-model engine posted 14:55 UTC, ~44 min past). No new silicon, driver, or interconnect release verified in-window.
