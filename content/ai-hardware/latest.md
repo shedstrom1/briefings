@@ -1,66 +1,120 @@
-# AI Hardware & Local Models Brief — Ascend 950 Leases Abroad; Overnight Inference Patches
+# AI Hardware & Local Models Brief — December 2, 2026 (12:45 ET)
 
-**Window:** 2026-12-01 17:45 EST → 2026-12-02 09:11 EST (07:45 slot, running late). New-items-only; deduped against the reported.md ledger through the Dec 1 17:45 fire.
+**Window:** 2026-12-02 09:11 EST → 2026-12-02 13:02 EST (previous fire → now). New items only; events first disclosed before 09:11 are excluded.
 
-## TL;DR
-- **Huawei Cloud opened its flagship Lingqu Ascend 950 inference clusters to overseas buyers** — a few countries get the kit "in very small quantities," in superpods scaling to 8,192 accelerators. First named foreign commercial availability of Huawei's top AI silicon.
-- **GLM-5.3-Flash and MoE decode dominated the overnight inference wave:** vLLM's Hopper specialized-decode path added ~12% end-to-end throughput, llama.cpp landed day-0 Amazon Ergo/FMR support plus a few-row NVFP4 matmul, and SGLang tuned an AMD gfx950 DSA indexer.
-- **No new open base weights qualified in-window** — the community-quant lane was quiet: only a handful of small HF uploads (a PrismSQL-27B GGUF, a GLM-5.3-Flash uncensored spin, a 2.6bpw Caveling quant).
-- **Memory-market signal:** TrendForce put top-five NAND revenue at $86.25B in 3Q26, +25.2% QoQ, driven by AI-inference KV-cache and QLC enterprise-SSD demand.
+**TL;DR**
+- llama.cpp's Intel OpenVINO backend got a major refresh: MoE execution on Intel NPU, Qwen3.5/Gemma4 image inputs, and a big Arc B390 prefill jump — a genuine "what runs where" change for Intel silicon.
+- Two first-party llama.cpp GGUF conversions landed: Flint v1.1 (39.8B coding MoE, 2.5B active) and Amazon Ergo (1.1T) — the local-model availability layer, not new base releases.
+- Community quant wave: PrismGuard-35B-A3B (prompt-injection firewall), FineEnvs DesignWorld-35B-RL (GUI agent), and Gemma-4-26B-A4B QAT specialist-cartridge adapters.
+- vLLM, SGLang and TensorRT-LLM each shipped in-window batches centred on AMD ROCm sparse-indexer paths and speculative decoding.
+- Hardware: a 2×Radeon AI PRO R9700 workstation (64GB VRAM, $11,200) and HPE's CXL plan to reuse DDR4 in DDR5 servers. Zero new base-weight flagships or new silicon in-window.
 
 ## AI hardware and silicon
 
-**Huawei Cloud starts renting Lingqu Ascend 950 clusters outside China**
-*Event date: disclosed to Shanghai Securities News; in-window report 2026-12-01 20:45 EST / 2026-12-02 01:45 UTC.*
+**Mouse Computer DAIV FM-A9A70 ships with dual Radeon AI PRO R9700 — 64GB VRAM for ~$11,200**
+Event date: 2026-12-02 (VideoCardz write-up 11:31 ET / 16:31 GMT; on sale in Japan since Dec 1).
+Japanese OEM Mouse Computer launched a local-AI workstation pairing a Ryzen 9 9950X3D2 (16 Zen 5 cores, 192MB L3, 5.6GHz) with two Radeon AI PRO R9700 cards, each 32GB GDDR6 on Navi 48, for 64GB combined VRAM. Both cards run at PCIe x8 and operate independently — the software must handle multi-GPU itself; there is no bridge. Base config is 64GB DDR5-5600 (board supports 256GB), 2TB PCIe 4.0 SSD, 1200W Platinum PSU, 10GbE + 5GbE, Wi-Fi 7, dual USB4 40Gbps. Price ¥1,799,800 (~$11,200); single-GPU version ~$7,650, a 46% premium for the second card. No US/EU availability confirmed.
+**Why it matters:** A prebuilt, off-the-shelf dual-32GB-VRAM box at a fixed price is a useful reference point for anyone sizing local inference — it undercuts bespoke multi-GPU builds while showing the software-stack tax of unbridged x8 cards.
+**Local inference:** 64GB VRAM class; targets local inference, model dev and image generation. Multi-GPU awareness required.
+Source: VideoCardz — "Mouse Computer launches Ryzen 9 9950X3D2 workstation with dual Radeon AI PRO R9700 GPUs", 2026-12-02 16:31 GMT — https://videocardz.com/newz/mouse-computer-launches-ryzen-9-9950x3d2-workstation-with-dual-radeon-ai-pro-r9700-gpus
 
-Chairman Xu Zhijun said Huawei Cloud is now renting its most advanced AI clusters, the Lingqu Ascend 950, to a handful of overseas customers — "in very small quantities" — citing "geopolitics and supplier diversification" as the demand driver. Huawei packages the accelerator into superpods holding up to 8,192 units, and ships distinct training and inference versions of the Ascend 950; Jensen Huang has compared the chip's performance to NVIDIA's 2024-vintage H200. Xu also claimed Huawei has already passed NVIDIA in Chinese market share even while unable to meet domestic demand. Chinese clouds are finding receptive buyers in Southeast Asia and the Middle East, where US restrictions on NVIDIA hardware leave a gap.
-
-**Why it matters:** This is the first named commercial export path for Huawei's flagship AI silicon — a rented-cluster alternative for buyers effectively shut out of NVIDIA, but only in tightly limited volumes, so its near-term supply impact is small.
-
-**Local inference:** Datacenter-class only — 8,192-accelerator superpods, not a single-GPU or 16GB-class story. Relevant mainly as competitive-silicon context for anyone sizing DGX Spark / RTX 5060 Ti 16GB-class hardware.
-- Source: The Register, "Huawei Cloud starts renting its flagship GPU clusters to the world," 2026-12-02 01:45 UTC — https://www.theregister.com/off-prem/2026/12/02/huawei-cloud-starts-renting-its-flagship-gpu-clusters-to-the-world/5313893
-- Source: LTCMiner (syndicated confirmation), 2026-12-01 — https://ltcminer.com/news/huawei-cloud-begins-renting-ascend-950-gpu-clusters-to-overseas-customers
-
-**Also noted — NAND revenue climbs on AI-inference storage demand.** TrendForce says combined revenue of the top five NAND suppliers hit $86.25B in 3Q26, +25.2% QoQ, led by KV-cache and retrieval-database demand for high-speed TLC and high-capacity QLC enterprise SSDs; suppliers are shifting capacity to DRAM/HBM and have already contract-locked about half of 2027 NAND output. Local inference: storage-tier signal (KV-cache offload / large-context scratch) rather than a GPU-release event. Source: TechPowerUp / TrendForce, 2026-12-02 08:19 — https://www.techpowerup.com/news-archive?month=1226
+**HPE to add CXL cards that let DDR5 servers reuse DDR4 memory**
+Event date: 2026-12-02 (The Register 10:33 ET / 15:33 UTC).
+HPE said it will ship CXL expansion cards next July that let DDR5-based servers address DDR4 modules, alongside a refurbished-hardware program and new financing offers. The move targets memory capacity growth without a full DDR5 module replacement.
+**Why it matters:** Memory capacity — not just compute — is the binding constraint for large local/self-hosted models; a CXL tier that reuses cheaper DDR4 changes the $/GB curve for capacity-bound inference.
+**Local inference:** Server-side capacity tier; indirect benefit to memory-bound self-hosted workloads.
+Source: The Register — "HPE breathes new life into DDR4 memory in servers built for DDR5", 2026-12-02 15:33 UTC — https://www.theregister.com/headlines.atom
 
 ## Model releases
-**No new open base weights first disclosed in-window.** Flagship launches surfaced in the broad sweep all anchor to pre-window events already in the ledger — Nemotron-4, Ergo, Trainium3SR (Dec 1 daytime GTC/re:Invent) — so they are not re-listed. CellGemma (Google DeepMind, a Gemma-4-E4B-based biology foundation model) broke 12:10 EST Dec 1, outside the window and out of the local-inference scope.
+
+**Flint v1.1 first-party GGUF lands in llama.cpp (base weights predate window)**
+Event date: 2026-12-02 (ggml-org/Flint-v1.1-GGUF created 12:50 ET / 17:50 UTC; base RecursiveSI/flint-v1.1 created 23:30 ET Dec 1, outside window).
+The ggml-org account published the official GGUF conversion of Recursive's Flint v1.1 — a 39.8B-total / ~2.5B-active coding MoE (49 layers, 256 routed experts with 6 active, 262K context, Apache-2.0) in BF16, Q8_0 and Q4_K_M. Q4_K_M keeps embeddings/attention/shared expert at Q8_0. The model card reports Terminal-Bench 2.1 64.5%, SWE-bench Pro v2 91.5%, SWE-bench Verified 76.6%, with 4-bit NVFP4 costing only 1.2 points of solve rate versus 3.4 for the original Flint. This is the conversion layer, not a new base release; the base weights went live Dec 1.
+**Why it matters:** Day-one first-party GGUFs are what turn an open-weight release into something that actually runs in llama.cpp; the improved 4-bit robustness matters directly for consumer VRAM.
+**Local inference:** ~40B MoE at Q4_K_M fits a 24–32GB card or a 16GB card with offload; 262K context is a KV-cache consideration.
+Source: Hugging Face — ggml-org/Flint-v1.1-GGUF, created 2026-12-02 17:50 UTC — https://huggingface.co/ggml-org/Flint-v1.1-GGUF ; base card https://huggingface.co/RecursiveSI/flint-v1.1
+
+**Update on previously reported: Amazon Ergo gets an official llama.cpp GGUF**
+Event date: 2026-12-02 (ggml-org/Ergo-GGUF created 11:12 ET / 16:12 UTC).
+Following Dec 1's open-weights launch of Amazon's 1.1T-parameter agentic model (reported in an earlier edition), the ggml-org account published a first-party GGUF of Ergo-bf16. That is the local-runtime on-ramp for the model, enabling quantized tiers through llama.cpp rather than vLLM/SGLang only. No benchmark or size table shipped with the conversion.
+**Why it matters:** It changes the deployment surface for a 1.1T open model — but the underlying weights are still enormous, so this is a portability milestone, not a 16GB-card story.
+**Local inference:** Multi-GPU/datacenter class even quantized; not a single-consumer-GPU fit.
+Source: Hugging Face — ggml-org/Ergo-GGUF, created 2026-12-02 16:12 UTC — https://huggingface.co/ggml-org/Ergo-GGUF
 
 ## Community spins and quantizations
 
-**Sparse in-window HF wave (created ~08:56–09:08 EST Dec 2).** Three small uploads qualified: flintglass/PrismSQL-27B and its GGUF (a Qwen3.8-27B text-to-SQL RLVR/GRPO fine-tune, Apache-2.0, with day-0 llama.cpp/Ollama GGUF), heabsy/GLM-5.3-Flash-Uncensored-Fast (an abliteration of the reported GLM-5.3-Flash), and ultimopl/Caveling-2-Mini-Ora-2.6bpw-GGUF (an aggressive 2.6-bit-pack quant). The major quantizers (mradermacher, bartowski, unsloth) posted nothing in-window overnight — a genuine quiet period.
-**Why it matters:** Keeps the day-0 quant pipeline alive for local users, but no record-setting merge or novel tier appeared in this window.
-**Local inference:** PrismSQL-27B GGUF lands in ~16–22GB territory (24GB-card class); the Caveling 2.6bpw and GLM-5.3-Flash uncensored spins target single-GPU / small-VRAM setups.
-- Source: Hugging Face model feeds, created 2026-12-02 13:56–14:08 UTC — https://huggingface.co/flintglass/PrismSQL-27B-GGUF , https://huggingface.co/heabsy/GLM-5.3-Flash-Uncensored-Fast , https://huggingface.co/ultimopl/Caveling-2-Mini-Ora-2.6bpw-GGUF
+**PrismGuard-35B-A3B GGUF — a prompt-injection firewall you can run locally**
+Event date: 2026-12-02 (created 12:48 ET / 17:48 UTC).
+Flintglass published verified llama.cpp/Ollama GGUFs of PrismGuard-35B-A3B, a Qwen3.6-35B-A3B fine-tune built as an agent and prompt-injection security firewall (0.8787 six-benchmark composite, 0.9032 long-context 8K, 0.8235 Deepset, 100% valid JSON). Q4_K_M is ~21GB (24GB GPU or 32GB Apple Silicon); Q6_K ~28GB.
+**Why it matters:** Decision/guardrail models are the cheapest local-AI win right now — small enough for a single 24GB card, useful as a safety layer in front of a larger agent.
+**Local inference:** 24GB GPU / 32GB unified-memory class.
+Source: Hugging Face — flintglass/PrismGuard-35B-A3B-GGUF, created 2026-12-02 17:48 UTC — https://huggingface.co/flintglass/PrismGuard-35B-A3B-GGUF
+
+**FineEnvs DesignWorld-35B-RL GGUF — GUI/design agent quant**
+Event date: 2026-12-02 (bartowski/FineEnvs_DesignWorld-35B-RL-GGUF created 09:21 ET / 14:21 UTC).
+Bartowski uploaded an imatrix GGUF ladder of DesignWorld-35B-RL, a reinforcement-learning-tuned computer-use/graphic-design agent for image-text-to-text work (Apache-2.0, Qwen3.6-35B-A3B lineage).
+**Why it matters:** Computer-use agents keep landing in the 30–40B MoE sweet spot that fits mainstream GPUs; an imatrix quant makes that tier directly testable.
+**Local inference:** ~35B MoE, roughly 20–24GB at 4-bit — 24GB-card or 32GB Apple Silicon class.
+Source: Hugging Face — bartowski/FineEnvs_DesignWorld-35B-RL-GGUF, created 2026-12-02 14:21 UTC — https://huggingface.co/bartowski/FineEnvs_DesignWorld-35B-RL-GGUF
+
+**Gemma-4-26B-A4B QAT "specialist cartridges" — swap-in LoRA adapters on a quantized base**
+Event date: 2026-12-02 (created 12:35 ET / 17:35 UTC).
+ZwannFrederick published a set of specialist LoRA adapters built on Google's Gemma-4-26B-A4B-it QAT Q4_0 GGUF, with adaptive compute, dynamic top-k and multi-LoRA support for tool calling and GUI grounding in English and Turkish.
+**Why it matters:** Stacking task adapters on a single QAT base is a practical way to get multiple behaviours from one 26B MoE without reloading weights.
+**Local inference:** 26B-A4B MoE Q4_0 base; mid-range 16–24GB class.
+Source: Hugging Face — ZwannFrederick/Gemma-4-26B-A4B-QAT-Specialist-Cartridges-v1, created 2026-12-02 17:35 UTC — https://huggingface.co/ZwannFrederick/Gemma-4-26B-A4B-QAT-Specialist-Cartridges-v1
+
+**Also noted:** a thin secondary quant tranche — jiminaa's Nemotron-3.5-Lightning-30B-A3B-PII-GGUF (12:45 ET), beezu's Glistening-Gem-31B-v2.2 MLX 6-bit (12:45 ET), and jpivarski's Llama-3.2-3B MLC q4f16/q4f32 WebGPU builds (12:52–12:58 ET).
 
 ## Inference software and benchmarks
 
-**llama.cpp overnight wave: day-0 Ergo support, few-row NVFP4, Taylor-series activations (commits 05:03–14:09 UTC).** Merged commits added Amazon-FMR/Ergo model support (#33485), a CUDA few-row MMQ path for NVFP4 (#32610), Taylor-series ELU/EXPM1/XIELU kernels for Metal and Vulkan (#33226), DeepSeek-V4 FP8 block-scale recognition in the converter (#33510), and a temp-0 checkpoint-replay fix that stops re-verifying tokens (#33373).
-**Why it matters:** Day-0 GGUF support for the newly open Ergo weights and cheaper NVFP4 decode widen what runs locally on consumer Blackwell cards.
-**Local inference:** NVFP4 few-row MMQ targets single-GPU Blackwell (RTX 50-series / DGX Spark-class); Ergo itself is 1.1T-class and needs large unified memory or multi-GPU.
-- Source: ggml-org/llama.cpp commits, 2026-12-02 — https://github.com/ggml-org/llama.cpp/commit/9b4a75c4 , https://github.com/ggml-org/llama.cpp/commit/94f17f65 , https://github.com/ggml-org/llama.cpp/commit/89a6a470 , https://github.com/ggml-org/llama.cpp/commit/1f953315
+**llama.cpp OpenVINO refresh puts MoE on Intel NPU and adds Qwen3.5/Gemma4 vision**
+Event date: 2026-12-02 (PR #33505 merged 10:54 ET / 15:54 UTC).
+The largest in-window llama.cpp change updates the OpenVINO backend to OV 2026.5. Highlights: NPUW MoE support for Qwen3.6-35B-A3B on Intel NPU (host-routed mode, only routed experts run per token); Qwen3.5 and Gemma4 image inputs with runtime spatial shapes; folded per-expert MoE weight scales and fused Q4_0 experts for Gemma4 26B-A4B; in-place 4-D KV cache by default. The card reports Gemma-4-26B-A4B QAT Q4_0 on an Arc B390, 8K prompt: prefill 65 → 1,179 tok/s, decode 21.4 tok/s. Twenty-one vision/recurrent checks passed on CPU and GPU.
+**Why it matters:** This is the clearest in-window hardware-fit change — Intel NPU MoE offload plus a ~18× prefill improvement on Arc B390 makes Intel client silicon a more credible local-inference target.
+**Local inference:** Intel NPU (Qwen3.6-35B-A3B MoE) and Arc B390 (Gemma4 26B QAT Q4_0) class; CPU/GPU unified-memory paths validated.
+Source: llama.cpp PR #33505 — https://github.com/ggml-org/llama.cpp/commit/18264f8ee545896fbca793f5ddeb48b4e53d5d4b — merged 2026-12-02 15:54 UTC
 
-**vLLM: ~12% GLM-5.3-Flash decode gain and new FP8 MoE recipes (commits 01:30–11:24 UTC).** Commit #70003 enabled full specialized decode for GLM-5.3-Flash on Hopper for a reported 11.8–12.0% end-to-end throughput lift. New fused-MoE FP8 configs landed for DeepSeek-V2-Lite on RTX 5090 (#66621), for Spark (#69936), and MI325X TP4 FP8 for Qwen3.8-Flash-Next (#64662); AutoRound MXFP8 weight support (#71237) and a Rust-frontend /v1/messages endpoint (#64998) also merged.
-**Why it matters:** The consumer-facing configs (5090, Spark) are the useful ones here — they cut setup friction for running MoE models at 16–32GB VRAM.
-**Local inference:** #66621/#69936 target RTX 5090 32GB / DGX-Spark-class hardware; #64662 is MI325X 256GB datacenter.
-- Source: vllm-project/vllm commits, 2026-12-02 — https://github.com/vllm-project/vllm/commit/ad1b88ff , https://github.com/vllm-project/vllm/commit/bfc72d20 , https://github.com/vllm-project/vllm/commit/1ed3bfe1 , https://github.com/vllm-project/vllm/commit/2f485f16
+**llama.cpp Vulkan Flash Attention gains KV-row support**
+Event date: 2026-12-02 (PR #33172 merged 10:19 ET / 15:19 UTC).
+The Vulkan backend now supports KV rows in Flash Attention, with RDNA4 prefill fixes, Xe FA shaders, zeroed softmax weights for inactive columns, and a separate shader instance for cm2 KV rows to avoid an NVIDIA slowdown. ggml now requires contiguous, 16-byte-aligned q tensors for flash_attn_ext.
+**Why it matters:** Vulkan is the cross-vendor path (AMD/Intel) — KV-row FA broadens long-context attention to those GPUs without a CUDA-only kernel.
+**Local inference:** AMD RDNA3/4 and Intel Xe via Vulkan; benefits long-context prefill.
+Source: llama.cpp PR #33172 — https://github.com/ggml-org/llama.cpp/commit/c17655bcec2c6449a66f945aa88243a1e8cee0d3 — merged 2026-12-02 15:19 UTC
 
-**SGLang: AMD gfx950 DSA tuning, Marlin W8A16 FP8 MoE, Mooncake KV sharding (commits 06:36–12:01 UTC).** Merged work sped up GLM-5.3-Flash's DSA k-pool indexer in MTP verify on gfx950 (#51127), served block-quantized FP8 MoE experts as W8A16 on Marlin (#54510), added KV-cache sharding and prefill context-parallel over the Mooncake external linker (#53588), and tuned Triton block-fp8 GEMM configs for RTX PRO 6000 (#50352) plus opt-in top-k verification for DFLASH speculative decode (#50244).
-**Why it matters:** Extends low-bit MoE and spec-decode paths to both AMD (RDNA/CDNA) and NVIDIA workstation GPUs.
-**Local inference:** #50352 targets RTX PRO 6000 Blackwell workstation class; #53588 is a multi-node / external-memory KV tier.
-- Source: sgl-project/sglang commits, 2026-12-02 — https://github.com/sgl-project/sglang/commit/ac20f5cb , https://github.com/sgl-project/sglang/commit/5c165be5 , https://github.com/sgl-project/sglang/commit/1351a7dd , https://github.com/sgl-project/sglang/commit/842ce27f
+**vLLM: ROCm speculative-decode and sparse-indexer batch**
+Event date: 2026-12-02 (commits 10:49–12:29 ET / 15:49–17:29 UTC).
+In-window merges include an AMD MTP drafter `get_top_tokens` for GLM-5.2 / DeepSeek-V3.2 (#67704), `aiter.mqa_logits` for sparse-indexer prefill on gfx950 (#60294), Muse Spark online-quantized experts on TRT-LLM MoE under MegaMoE (#71226), an Elastic-EP `defer_finalize` fix (#71302), and a Transformers-backend fix for modules without `layer_idx` (#71323).
+**Why it matters:** Most of this batch is AMD-side — speculative decode and sparse indexing are exactly the paths that close the gap with NVIDIA on MI300/MI350-class hardware.
+**Local inference:** Datacenter/ROCm-first; benefits MI-series and, downstream, AMD consumer GPUs via shared kernels.
+Source: vLLM commit feed, 2026-12-02 — https://github.com/vllm-project/vllm/commits?since=2026-12-02T14:11:00Z
 
-**TensorRT-LLM: Rubin MXFP8 MoE locality split and DeepSeek-V4 quantization (commits 01:09–12:35 UTC).** Commit #21708 split the MXFP8 fused FC12 MoE across Rubin locality domains; #22096 added per-block MoE quantization for DeepSeek-V4's MXFP4 MTP layer inside the NVFP4 export; #22896 unified recurrent-state V2 manager construction. NVIDIA also published a DeCo-Attention technical blog (#22897).
-**Why it matters:** Feeds the next-gen Rubin serving path and keeps DeepSeek-V4 exportable at 4-bit — datacenter-side, not consumer hardware.
-**Local inference:** Rubin/B300/SM100-class datacenter only; no single-GPU consumer target.
-- Source: NVIDIA/TensorRT-LLM commits, 2026-12-02 — https://github.com/NVIDIA/TensorRT-LLM/commit/9369d523 , https://github.com/NVIDIA/TensorRT-LLM/commit/d22f6cb2 , https://github.com/NVIDIA/TensorRT-LLM/commit/b4e1b687
+**SGLang: scheduler latency and diffusion-serving fixes**
+Event date: 2026-12-02 (commits 11:01–12:57 ET / 16:01–17:57 UTC).
+Merges include sending the last decode output before prefix-cache insertion to cut scheduler latency (#50051), running a model's layer stack in one cache-free prefill (#53168), diffusers-format FLUX.3 LoRA loading (#52162), MAGI diffusion serving without guidance (#54461), pi05 dtype validation (#52942), and restoring the tokenizer normalizer after a v5 rebuild (#53496).
+**Why it matters:** Small scheduler and graph changes like these are where tail latency and throughput gains accumulate; the diffusion items extend the same server to image/video pipelines.
+**Local inference:** Server-class; FLUX.3 LoRA path is relevant to single-GPU image workflows.
+Source: SGLang commit feed, 2026-12-02 — https://github.com/sgl-project/sglang/commits?since=2026-12-02T14:11:00Z
 
-**Also noted — maintenance bumps.** Ollama bumped the bundled llama.cpp to b12910 and its MLX version (#20086/#20088, 02:00–02:51 UTC); ComfyUI shipped a "smaller portable" build and frontend 1.60.3 (#18111/#18080). No capability change for local inference.
+**TensorRT-LLM / Ollama / ComfyUI — in-window maintenance**
+Event date: 2026-12-02 (10:16–12:59 ET / 15:16–17:59 UTC).
+TensorRT-LLM added canonical `<|media_pad|>` handling for tokenized Kimi K3/K3.1 prompts (#23084) and a DeepSeek-R1 Modeling V2 checkpoint-key fix (#22797). Ollama made OpenAI-compatible completion response IDs unique (#20077). ComfyUI moved Pruna and Runway partner nodes to Comfy Router (#18091).
+**Why it matters:** Mostly robustness work, but the K3 image-placeholder fix removes a real failure mode in multimodal serving.
+**Local inference:** Ollama change affects all local OpenAI-compatible clients; TRT-LLM items are datacenter/NVIDIA-class.
+Source: TensorRT-LLM https://github.com/NVIDIA/TensorRT-LLM/commits?since=2026-12-02T14:11:00Z ; Ollama https://github.com/ollama/ollama/commits?since=2026-12-02T14:11:00Z ; ComfyUI https://github.com/comfyanonymous/ComfyUI/commits?since=2026-12-02T14:11:00Z
+
+**Community: Interlock — a 22MB local shell-command safety classifier**
+Event date: 2026-12-02 (Show HN 10:54 ET / 15:54 UTC).
+An open-source shell-command safety classifier built from a fine-tune of the 17M-parameter ettin-encoder, trained on a synthetic "shell simulation" corpus. The binary is ~22MiB and runs checks in ~8–16ms on an M2 Ultra; the repo includes the full data-generation and training pipeline.
+**Why it matters:** A concrete, tiny local decision model doing useful work — the kind of workload that needs no cloud call at all.
+**Local inference:** CPU-class, ~17M parameters, <25MB footprint.
+Source: HN / gauss.motor.dev — "Show HN: Interlock, an open shell command safety classifier", 2026-12-02 15:54 UTC — https://news.ycombinator.com/item?id=50730767
 
 ## Just missed the window
-- **Cerebras + NVIDIA disaggregated-inference partnership** — a multiyear deal pairing GB300 NVL72 prefill with Cerebras CS-3 decode, orchestrated by NVIDIA Dynamo, with a 2027 Vera Rubin / CS-4/CS-5 roadmap and NVLink Fusion exploration. Broke at GTC Washington DC during Dec 1 daytime (before the 17:45 window start), so it is footnoted once here, not listed as an in-window item. Sources: NVIDIA Newsroom, 2026-12-01 — https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference ; ServeTheHome, 2026-12-01 — https://www.servethehome.com/cerebras-and-nvidia-collaborate-on-disaggregated-inference-systems-for-low-latency-ai/
+- Micron 1γ 64GB DDR5 CSODIMM/CUDIMM (Micron PR dated Dec 1; TechPowerUp repost 10:12 ET in-window) — first 64GB modules on 1γ, 8,000 MT/s at launch with 8,800/9,200 planned, >20% lower power, enabling 128GB notebooks / 256GB desktops. Disclosed before the window; footnoted once, never repeated.
 
 ## Coverage notes
-- **Verified in-window report units:** 8 (1 hardware lead, 1 memory-market also-noted, 1 community-quant roundup, 4 inference-engine items, 1 maintenance roundup) + 1 just-missed footnote. No new base weights; no benchmark record from the community lane.
-- **Ledger dedupe:** ~22 candidates suppressed as already reported — chiefly the Dec 1 09:14/13:59/17:45 fires (Nemotron-4, Kyber space, Amazon Ergo, Trainium3SR/Trainium4 claims, BIM NanoNode, CXMT 32Gb DDR5, GIGAIPC Core Ultra 3, ASUS XA-P8N server, Whittle-9B, EKA-1, ternery-bonsai-27b, prior vLLM/SGLang Ergo day-0) plus older ledger entries. Trainium4 "10x FP4 / H2 2027" re-report (Register, 18:43 EST) was suppressed as re-coverage of the already-reported keynote.
-- **Dead ends / limitations:** r/LocalLLaMA lane dead on all anonymous routes (404 + 429); no reliable community benchmark reports. HF createdAt feed capped at ~60 records (~30 min of creation), so the community-quant sweep is partial; the big quantizers posted nothing in-window. Techmeme's Dec 1 evening river was dominated by Jensen Huang / export-control policy (out of scope). No HN/Show-HN local-AI story cleared the fire wall (the ippon decision-model engine posted 14:55 UTC, ~44 min past). No new silicon, driver, or interconnect release verified in-window.
+- Verified report units: 12 (2 hardware, 2 model/GGUF, 3 community-spin items + 1 quant roundup, 5 inference-software items + 1 community tool). Zero new base-weight flagships and zero new silicon first-disclosed in-window.
+- Ledger dedupe: ~60 candidates suppressed as already-reported from prior fires today and Nov 30 / Dec 1 (notably the Dec 1 Amazon Ergo launch, CXMT 32Gb DDR5, all Nov 30–Dec 1 overnight engine waves, GLM-5.4, Ryzen AI 575/555, export-control items). No prior "just missed" footnote repeated.
+- Sources swept: GitHub commit APIs (llama.cpp, vLLM, SGLang, TensorRT-LLM, Ollama, ComfyUI), Hugging Face models API (global trending + author feeds for mradermacher, bartowski, ggml-org), HN Algolia, TechPowerUp, Tom's Hardware, VideoCardz, ServeTheHome, The Register, Phoronix. web_search backend was down for the whole run; r/LocalLLaMA was captcha-walled (404/429) and HN carried no substantive in-window local-AI thread beyond Interlock.
+- Two-strike dead ends: no third attempts. Bounded fetch failures: Micron blog deep-link, TPU/Register shortlinks (resolved via full URLs), VideoCardz RSS fallback (used homepage/search instead).
