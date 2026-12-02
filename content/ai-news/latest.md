@@ -1,65 +1,104 @@
-# AI News Briefing — December 2, 2026 (07:00 ET)
+# AI News Briefing — 2 December 2026, 12:00 ET
 
-**Window:** 2026-12-01 17:00 EST → 2026-12-02 07:00 EST (previous fire → now; new-items-only, event date anchors an item). This was an overnight sweep and it was genuinely thin: the day's headline launches all broke before 17:00 EST and are handled as footnotes, not re-listed.
+**Window:** 2026-12-02 07:00 EST → 2026-12-02 12:00 EST (previous fire → this fire). New items only; the event date, not article freshness, governs.
 
 **TL;DR**
-- Jensen Huang conceded **under oath** that some Nvidia AI chips were diverted to China — reversing years of denials, after more than 11 hours of closed-door House questioning. (Update on a long-reported saga.)
-- Z.ai opened the **GLM-5.4 API on December 2** at GLM-5.3 prices — 1,048,576-token context, no open weights confirmed. (Update on the November 23 release.)
-- London's **Sones** launched a "multiplayer" personal agent that coordinates with another user's agent under per-user disclosure rules, alongside a roughly $1 million pre-seed.
-- The **EU AI Act Article 50(2)** machine-readable marking grace period ends today for generative systems already on the EU market.
+- **SubQ Savant launched at 10:39 AM ET**: a closed-weight reasoning model with a 4-million-token context window, priced $0.10/$0.50 per million tokens — the company claims ~20x lower cost than Sonnet on long-context work. No weights; API-only.
+- **AWS detailed Trainium3SR in-window**: a Trainium3-plus-SRAM decode system with 512 GB of SRAM and 41 PB/s aggregate bandwidth, said to run the new Ergo open-weight model >5x faster than Trainium3 alone.
+- **Sanders declared AI a national emergency** on the Senate floor, calling for a pause on advanced AI and a ban on superintelligence — the existential-risk frame moves into 2028 campaign politics.
+- **Instagram made unlabeled realistic AI content ineligible for recommendations**, expanding mandatory disclosure to photorealistic images; repeat offenders can lose profile-wide reach.
+- **Apple is building its online store for AI shopping agents**, hiring "agentic experience" staff to make products discoverable and purchasable inside third-party assistants.
 
-## AI security and governance
-
-**Jensen Huang admits under oath that some Nvidia chips were diverted to China — a reversal (Update on previously reported)**
-Event date: late December 1 / early December 2 ET. Rep. Gregory Meeks (D-N.Y.), ranking member on Foreign Affairs, said in a statement late Tuesday that Huang "admitted under oath that he now agrees that some NVIDIA chips had been diverted to China, which was not the case when he made prior statements denying diversion." That contradicts his prepared remarks, in which he said Nvidia had not sold to any customer he believed was diverting chips and that "Megaspeed did not divert chips to China, to the best of my knowledge." House China Select chair John Moolenaar said Huang "dropped his longstanding argument that chip smuggling is 'fake news.'" Secretary of State Marco Rubio said Nvidia will fully cooperate with any diversion investigation. Huang also acknowledged he regularly deletes text messages and committed to preserving them going forward.
-**Why it matters:** This is a material change in position on the central question of the long-running Megaspeed/Huang saga — from categorical denial to under-oath concession — and it lands days after his reinstatement as CEO. It sharpens the case for the export-control legislation Moolenaar said Huang had begun to moderate his opposition to.
-**Task relevance:** Governance and export-control enforcement, not a model release; no local-inference consequence.
-Source: Bloomberg, "Huang Says Nvidia Chips Were Diverted to China, Reversing Denials," 2026-12-02 03:57 UTC (10:57 PM EST Dec 1) — https://www.bloomberg.com/news/articles/2026-12-02/jensen-huang-admits-nvidia-ai-chips-were-diverted-to-china
-Source: CNBC, "Jensen Huang admitted that Nvidia chips had been diverted to China, lawmakers say," 2026-12-02 05:11 EST — https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-chips-china-testimony.html
-Source: Bloomberg Law, "Huang Says Nvidia Chips Diverted to China, Reversing Denials," 2026-12-02 — https://news.bloomberglaw.com/artificial-intelligence/huang-says-nvidia-chips-diverted-to-china-reversing-denials-2
-
-**EU AI Act Article 50(2) marking grace period expires today (December 2)**
-Event date: December 2, 2026 — the deadline takes effect in-window. Generative AI systems placed on the EU market before August 2, 2026 lose the Digital Omnibus transitional window and must mark synthetic audio, image, video and text output in a machine-readable, "effective, interoperable, robust and reliable" format. The other Article 50 duties — chatbot disclosure, emotion-recognition notice, and deployer deepfake labeling — have carried no extension and have been enforceable since August 2. Non-compliance falls under the general penalty tier: up to €15 million or 3% of worldwide annual turnover. Signatories to the Transparency Code of Practice must stand up interoperable watermark detection by February 2, 2027.
-**Why it matters:** The common misreading was that the Digital Omnibus paused Article 50 wholesale; it did not. Organizations that assumed the marking grace period also covered chatbot or deepfake disclosure have been out of compliance since August.
-**Task relevance:** Governance/compliance milestone. No direct local-inference or connection.
-Source: Cloud Security Alliance, "EU AI Act Watermarking Grace Period Ends December 2026," 2026-09-21 (deadline confirmed in-window) — https://labs.cloudsecurityalliance.org/research/csa-research-note-eu-ai-act-article50-watermarking-deadline/
-Source: CASRAI, "EU AI Act: what applies from 2 December 2026," 2026-12-01 — https://casrai.org/news/eu-ai-act-2-december-2026-obligations-article-50
-Source: AIToolsRecap, "AI News, 2 December 2026: Four Stories," 2026-12-02 — https://aitoolsrecap.com/Blog/ai-news-december-02-2026
+---
 
 ## Models and local inference
 
-**Z.ai opens the GLM-5.4 API at GLM-5.3 prices (Update on previously reported)**
-Event date: December 2, 2026. The API for GLM-5.4 — first reported in these briefs on November 23 as a Loop Transformer flagship shipping on Z.ai's Coding Plan with "weights/API pending safety" — is now open on the Z.ai API platform at GLM-5.3 pricing. OpenRouter lists it at $0.40 per million input tokens and $2.464 per million output, with a 1,048,576-token context window and 131,072-token maximum output. No open-weight release is confirmed; the model remains API-only.
-**Why it matters:** It resolves the open question from the November 23 launch about general API availability, at unchanged (GLM-5.3) rates.
-Source: OpenRouter, "GLM 5.4 — API Pricing & Providers," in-window listing — https://openrouter.ai/z-ai/glm-5.4
-Source: Z.ai developer docs, "GLM-5.4 Overview" — https://docs.z.ai/guides/llm/glm-5.4
-Source: cellcog.ai, "GLM-5.4: API Now Open at GLM-5.3 Prices, What Is Confirmed," notes API opened 2026-12-02 — https://cellcog.ai/blog/glm-5-4/
-Source: Hacker News, "GLM-5.4 API Now Available on Z.ai API Platform," 2026-12-02 ~02:00 EST — https://news.ycombinator.com/item?id=50726600
+**Subquadratic ships SubQ Savant — a 4M-token closed-weight reasoning model at $0.10/$0.50 per million**
+*Event date: 2026-12-02 (Business Wire 10:39 AM EST; SubQ product post dated Dec 2)*
+
+SubQ Savant is an API-only reasoning model built on the company's proprietary Subquadratic Sparse Attention (SSA) architecture, which the company says avoids the quadratic cost of dense attention. It reports 92.6% on RULER at 4M tokens, 84.5% on AA-LCR (multi-document reasoning) and 68% on LongBench V2; first-token latency is quoted at 45.00 seconds at 4M tokens and 10.28 seconds at 1M. Pricing is $0.10/M input, $0.01/M cached input and $0.50/M output — roughly 20x cheaper than Sonnet 5.5 ($2/$0.10/$10) per the vendor's own comparison table. CEO Alex Whedon frames it as removing the quality/cost/speed/context tradeoff for repository-scale coding, long-running agents and document archives. The model ID is `subq-savant-1.4`, served through an OpenAI-compatible endpoint.
+
+**Why it matters:** A 4M-token window at commodity pricing changes the economics of agent memory — teams can keep full histories, repo contents and document sets in-context instead of building lossy retrieval pipelines. It is a closed-weight API play, so it does not put weights on local hardware; that makes the pricing claim a competitive signal to open-weight vendors rather than a local-deployment option.
+
+The interesting local angle is architectural: SSA-style sparse attention is the same direction local engines (llama.cpp, SGLang) are pushing with KV offloading and sparse decode.
+
+Source: "Subquadratic Releases SubQ Savant, Bringing 4-Million-Token Reasoning to Enterprise AI at Practical Cost," Business Wire, 2026-12-02 10:39 AM EST — https://www.businesswire.com/news/home/20261202242554/en/Subquadratic-Releases-SubQ-Savant-Bringing-4-Million-Token-Reasoning-to-Enterprise-AI-at-Practical-Cost
+Source: "Subquadratic — Efficiency is Intelligence" (product/benchmarks/pricing), 2026-12-02 — https://subq.ai/
+
+**AWS's Trainium3SR decode engine: 512 GB SRAM, 41 PB/s, >5x faster Ergo decode**
+*Event date: 2026-12-02 (The Next Platform, 13:22 UTC / 08:22 EST)* — *Update on previously reported re:Invent coverage (ledger `reInvent-garman-keynote`, 12-01 12:00 fire)*
+
+In-window technical detail on the Trainium3SR chip AWS unveiled at re:Invent: it pairs Trainium3 with a new SRAM-based compute chip for the decode phase of disaggregated inference. Lead architect Ron Diamant said a system carries 512 GB of SRAM at 41 PB/sec aggregate memory bandwidth, with the architecture carrying over to a Trainium4SR line. Peter DeSantis's keynote slide showed the new Ergo open-weight model running more than 5x faster than on Trainium3 alone. The chip entered limited preview on December 1 and will reach Bedrock inference in coming months; it is not yet a standalone instance type. The Next Platform notes this may reduce AWS's reliance on its March Cerebras deal (Trainium3 prefill + CS-3 decode).
+
+**Why it matters:** SRAM-near-compute decode is the hardware answer to agent-speed latency, and 41 PB/s is an order-of-magnitude-class figure aimed squarely at Groq-style LPUs. For the local-inference reader it validates disaggregated prefill/decode as the next frontier, but nothing here is purchasable or applicable to a workstation GPU.
+
+**Local inference:** Datacenter-only; no local path. The transferable idea is that decode — not prefill — is now the bottleneck that specialist silicon targets.
+
+Source: "AWS Forges Its Own SRAM-Heavy AI Compute Engine For Decode," The Next Platform, 2026-12-02 13:22 UTC — https://www.nextplatform.com/compute/2026/12/02/aws-forges-its-own-sram-heavy-ai-compute-engine-for-decode/5313987
+Source: "Introducing Amazon Ergo" / Trainium3SR re:Invent announcement, Amazon News, 2026-12-01 (background, previously reported) — https://www.aboutamazon.com/news/aws/
+
+**Also noted — in-window engine housekeeping:** llama.cpp merged an OpenVINO 2026.5 update (15:54 UTC / 10:54 EST) adding MoE-on-NPU for Qwen3.6-35B-A3B, Qwen3.5/Gemma4 image inputs and folded-MoE-weight-scale support (Gemma 4 26B-A4B prefill 65→1179 tok/s on an Arc B390), plus an ARM SVE q6_K/q8_K gemv kernel. vLLM merged a ROCm gfx950 `aiter.mqa_logits` sparse-indexer prefill path, an image-size validation fix and CI changes in-window. No versioned GA release from llama.cpp, vLLM, SGLang or Ollama in the window.
+
+Source: llama.cpp commits since 2026-12-02T12:00Z — https://api.github.com/repos/ggml-org/llama.cpp/commits?since=2026-12-02T12:00:00Z&until=2026-12-02T17:00:00Z
+Source: vLLM commits since 2026-12-02T12:00Z — https://api.github.com/repos/vllm-project/vllm/commits?since=2026-12-02T12:00:00Z&until=2026-12-02T17:00:00Z
+
+---
 
 ## Agent tools
 
-**Sones launches a "multiplayer" personal agent that coordinates with other users' agents**
-Event date: evening of December 1 / December 2 ET. London startup Sones (founders Max Derevy and Axel Talmet) launched a personal assistant that reaches users over iMessage, WhatsApp or phone, works across email and calendars, and — via a separate service — exchanges only permission-approved information with another user's agent so two people can plan together without handing over raw calendars or spending details. It raised a €920,600 (~$1 million) pre-seed led by Future Present, with Riverside Ventures and PayPal/Google/Databricks executives participating. Sones says the agent is free and has 10,000+ users, but did not say how many are active or have tried the shared-task feature; permission duration and disclosure review were not specified.
-**Why it matters:** It is a concrete attempt at agent-to-agent coordination with per-user disclosure boundaries — the interoperability problem most personal-assistant launches sidestep. The unspecified permission semantics are the open risk.
-**Task relevance:** Agent tooling
-Source: EU-Startups, "Exclusive: London's Sones raises €920.6k and launches multiplayer personal AI agent," 2026-12-01 ~19:00 EST — https://www.eu-startups.com/2026/12/exclusive-londons-sones-raises-e920-6k-and-launches-multiplayer-personal-ai-agent-that-acts-on-users-behalf/
-Source: Unite.AI, "Sones Launches a Personal AI Agent That Can Coordinate With Other Agents," 2026-12-02 — https://www.unite.ai/sones-personal-ai-agent-shared-tasks/
-Source: Dealroom, "Sones raises €921,000 pre-Seed," 2026-12-02 — https://dealroom.co/news/177884-sones-raises-921-000-pre-seed-for-a-personal-ai-agent-that-acts-for-you/
+**Apple is building its online store to be shopped by AI agents**
+*Event date: 2026-12-02 (MacRumors 08:06 PST / 11:06 EST, citing Axios)*
 
-## Also noted
+Apple has posted — and in one case removed — a cluster of retail job listings that explicitly target agentic commerce: an "agentic experience strategist" to "ideate, launch, and manage Apple's retail presence on emerging agentic surfaces," an "agentic experience intelligence lead" to measure how the online store performs inside agent platforms, and a product manager for agentic platform integration. The listings say the store "is building the commerce infrastructure for a world where AI agents shop on behalf of people." MacRumors situates this alongside Amazon blocking Meta's Muse agent from its store since September and suing Perplexity over Comet. This follows separate November job listings describing a proactive, app-using Apple AI agent; the new roles are specifically about the storefront channel.
 
-- Troupekit, an open-source Rust framework for LLM agents that resume after a crash, surfaced on Hacker News in-window; self-published, unverified. Source: https://news.ycombinator.com/item?id=50726942 (2026-12-02 ~04:20 EST).
+**Why it matters:** It is a concrete signal that agentic commerce is now a distribution channel that retailers must engineer for — and that the control points (credential capture, scraping, shelf placement) are contested. Apple's unusually direct wording suggests the work is further along than its usual silent AI posture.
+
+Source: "Apple Preparing Online Store for AI Agent Integration," MacRumors, 2026-12-02 08:06 PST (11:06 EST) — https://www.macrumors.com/2026/12/02/apple-job-listings-sell-products-via-ai-agents/
+
+**Also noted:** Show HN "Constellation, least-permissioned MCP for 100+ services" (11:33 EST) — a local MCP proxy that holds the service keys and enforces per-endpoint parameter/path policy so the agent never sees credentials; self-published, unverified. Show HN "Ippon — run decision models on Mac GPUs and Neural Accelerators" (09:55 EST) — a community runtime for typed-decision models on Apple silicon; self-published.
+
+Source: Show HN, 2026-12-02 16:33 UTC — https://github.com/madelinecameron/constellation
+Source: Show HN, 2026-12-02 14:55 UTC — https://github.com/sqwishai/ippon/
+
+---
+
+## AI security and governance
+
+**Sanders declares AI a national emergency; calls for advanced-AI pause and superintelligence ban**
+*Event date: 2026-12-02 (formal announcement ~11:23 AM ET; Axios scoop of prepared remarks earlier)*
+
+Sen. Bernie Sanders (I-Vt.) said on X and on the Senate floor Wednesday that "artificial intelligence poses an unprecedented threat to our economy, our society and the future of humanity," calling AI a national emergency and demanding a pause on advanced AI plus a ban on superintelligence. Prepared remarks shared first with Axios cite Geoffrey Hinton and Yoshua Bengio on extinction risk and name Dario Amodei, Elon Musk, Alexandr Wang and Paul Christiano among industry figures who warn about loss of control. He intends to reintroduce the Ban Artificial Superintelligence Act in 2027 — an immediate development pause until a cabinet-level federal regulator exists, with up to 20-year sentences and corporate dissolution for violations — and frame it for the 2028 field. He also points to midterm voters' discontent with AI and data centers.
+
+**Why it matters:** This moves the existential-risk argument from lab essays and safety institutes into a named legislative vehicle with a 2028 electoral audience. Combined with the AI-data-center moratorium plank, it gives progressives a coherent AI platform that any 2028 candidate must answer.
+
+Source: "Bernie Sanders To Demand Immediate Pause On Advanced AI Development," Daily Caller News Foundation, 2026-12-02 11:23 AM ET — https://dailycallernewsfoundation.org/2026/12/02/bernie-sanders-to-demand-immediate-pause-on-ai-development/
+Source: "Exclusive: Bernie Sanders to declare AI a national emergency," Axios, 2026-12-02 — https://www.axios.com/2026/12/02/bernie-sanders-ai-national-emergency
+Source: "Sanders Plans Senate Speech Declaring AI a National Emergency," Unite.AI, 2026-12-02 — https://www.unite.ai/sanders-plans-senate-speech-declaring-ai-a-national-emergency/
+
+**Instagram makes unlabeled realistic AI content ineligible for recommendations**
+*Event date: 2026-12-02 (official creators blog, "starting today"; in-window per AIBriefs index)*
+
+Instagram began rolling out a policy under which AI-generated content that a reasonable person could mistake for a real photo, video or audio recording must carry a label or lose recommendation eligibility. Photorealistic images are newly added to the existing video/audio disclosure requirement; minor edits and clearly stylized or animated content are exempt. Creators whose systems-detectable unlabeled posts are limited can self-disclose or request review; repeat offenders can lose recommendations for the whole profile. Instagram also added a pre-publish AI-signal notice in the Instagram and Edits apps and a "camera capture" label for media it can confirm came from a camera — while conceding its detection "isn't perfect" and can miss content.
+
+**Why it matters:** This is enforcement with a distribution penalty rather than a takedown, and it makes C2PA/IPTC signals operationally relevant to any content pipeline. The admitted detection error rate makes the review path a real due-process question for creators.
+
+Source: "Evolving Our Approach to Labeling AI-Generated Content on Instagram," Instagram for Creators, 2026-12-02 — https://creators.instagram.com/blog/evolving-our-approach-to-labeling-ai-generated-content
+Source: "Instagram will stop recommending unlabelled realistic AI posts," TNW, 2026-12-02 16:21 UTC — https://thenextweb.com/news/instagram-ai-label-realistic-images-recommendations
+
+**Also noted — Google commits $17B to Columbia County, Georgia data-center campus (11:52 AM EST):** 450 long-term jobs, 3,358-acre site under construction, $15M in Georgia energy-impact funding, 2,700 new electrical apprentices by 2030 and a pledge to pay 100% of its power and infrastructure costs; the county frames it as a path to eliminating homestead property tax, and an environmental group has asked federal regulators to reject the wetlands permit. The August MOU and July power commitments predate the announcement.
+
+Source: "Google's $17B data center: 450 jobs, tax relief plan, power bill pledge," WRDW, 2026-12-02 11:52 AM EST — https://www.wrdw.com/2026/12/02/google-announces-new-investments-columbia-county-tied-17b-data-center/
+
+---
 
 ## Just missed the window
 
-- AISI / NCSC "Zero Energy" cyber range: GPT-6 Astra and GPT-6.2 Astra solved the hardest simulated-network compromise with no planted path, and NCSC warned of "a major step change in AI's offensive cyber capability." Primary publications dated December 1 (pre-window); in-window re-posts do not pull it in. https://www.ncsc.gov.uk/sites/default/files/2026-12/A-major-step-change-in-AIs-offensive-cyber-capability-demands-a-response.pdf
-- Microsoft FreeHand agent harness: arXiv paper (2612.02442) submitted 2026-12-01 18:59 UTC — about 13:59 EST, three hours before the window — beats first-party harnesses 11/11 at 49% lower cost. https://arxiv.org/abs/2612.02442
-- Cerebras + NVIDIA multiyear disaggregated-inference collaboration (GB300 prefill, CS-3 decode, Dynamo/KVPortal): announced 2026-12-01 05:00 ET, pre-window. https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference
-- Artificial Analysis Safety Index (launches alongside an enterprise model-risk taxonomy with NVIDIA/Microsoft): dated 2026-12-01, pre-window. https://artificialanalysis.ai/articles/artificial-analysis-safety-index
+- Superlog **Photon 1.0**, a 44M-parameter Apache-2.0 open-weights log-anomaly model (33M encoder + 11M base layers) that runs on one CPU core at 10 ms/new pattern and matched Claude Opus at 0.989 F1 across four supercomputers it had never seen — blog dated 2026-12-01, outside this window. *(Footnoted once; will not repeat.)* https://superlog.sh/blog/introducing-photon
+- Zellige AI **BasinKV**, in-window HN attention but a 2026-11-30 publication: drop-in sparse KV offload to RAM/NVMe for llama.cpp/SGLang/vLLM claiming 256K context on a 24 GB L4 (67.1 tok/s, 84.75 MiB GPU KV) and 2.29x decode at 128K on A100. Out of window; not footnoted. https://zellige.ai/research/basinkv-launch
 
 ## Coverage notes
 
-- **Verified count: 4 qualifying items** (2 new items — Sones launch, EU marking deadline taking effect; 2 material updates on previously reported events — Huang diversion admission, GLM-5.4 API opening). Plus 1 also-noted and 4 "just missed" footnotes. Counting unit = underlying event, deduped across outlets. No new open-weight or local-inference model release occurred in-window.
-- **Ledger dedupe: ~22 candidates suppressed as already reported**, including repeat coverage of Ergo, Kyber Galaxy, CellGemma, DR Tulu 2, Nemotron 4, Muse Charm, the re:Invent Garman keynote/AWS-Daybreak expansion, Apple Siri 94% limits, Docker Sandboxes CVE-2026-136998, and ~8 continuing-saga updates (Megaspeed/Huang, Anthropic S-1, crypto saga, NEXCOL/DWP). No prior "Just missed" footnote was repeated.
-- **Dead ends:** Voxtral Transcribe 3 and HPE agentic-AI controls were confirmed as December 1 daytime disclosures and dropped; the AISI blog deep link 404'd (index confirmation used instead).
-- **Index availability:** Reddit's anonymous feeds returned 404/429 and one aggregator (trckrai) was network-blocked; discovery leaned on Hacker News' timestamped river, four daily AI digests and multi-angle search. No item was included on a snippet alone.
+- **Verified items this run: 4 leads + 1 update + 5 also-noted/short items** (counting each distinct event once; the two engine roundups and the MCP/Show-HN lines are also-noted bundles, not leads). Zero open-weight model releases were first disclosed in-window — the open-weight side of the day was re:Invent's Ergo (12-01 17:00 fire, already reported) and community quants under `Amazon-FMR/Ergo-bf16`. Short 5-hour window; no padding.
+- **Ledger dedupe: ~14 candidates suppressed** as already reported or already-footnoted — Amazon Ergo, Apple's 481 trade secrets, Amodei's five principles, CellGemma, OpenAI's $20B round struggle, Huang's House testimony/chip-diversion admission, GLM-5.4 API opening, Sones, EU Art. 50 marking deadline, troupekit, NEXCOL/Global Affairs breach, Cerebras+NVIDIA disaggregated inference (already a `missed:` footnote), Project C2 and the Reuters "overwhelmed cyber firms" survey. Re-coverage of re:Invent items did not pull them back in.
+- **Dead ends (two-strike):** Reuters' Georgia-DC page failed to fetch; WRDW and Unite.ai syndicated copies supplied the in-window 11:52 AM EST anchor. Instagram's policy had no on-page clock time; the official Dec 2 post and the AIBriefs in-window index establish placement. Web search intermittently rate-limited; community lanes (HN Algolia by-date, 48 in-window stories parsed) and the Business Wire/HN/ABR indexes carried discovery.
+- **No index was fully down.** Web search rate-limited intermittently; the HN river carried several self-published tools that were checked but not promoted to leads.
