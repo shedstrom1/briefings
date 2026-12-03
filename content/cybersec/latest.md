@@ -1,89 +1,90 @@
-# Cybersecurity News Briefing — December 3, 2026 (07:20 ET edition)
+# Cybersecurity News Briefing — December 3, 2026, Midday
 
-**Window:** 2026-12-02 17:00 → 2026-12-03 07:20 EST (overnight sweep; new items only, deduped against the running ledger).
+**Window:** Wednesday, December 3, 2026, 07:20–13:13 ET (window end = run time). All times ET. New items only; deduplicated against the reported ledger.
 
-## TL;DR
-
-- **vBulletin2Shell (CVE-2026-137330):** a public one-request exploit for a pre-auth PHP-object-injection RCE in self-hosted vBulletin forums — CVSS 9.8 (v3.1) / 9.3 (v4.0); no confirmed attacks yet.
-- **Netkit telnetd (CVE-2026-141380):** CVSS 9.8 pre-auth environment injection gives remote root on Debian/Ubuntu/Kali/Gentoo builds when one attacker-writable file exists; no fixed package yet.
-- **TeamCity (CVE-2026-136858):** CVSS 9.1 unauthenticated build-agent impersonation in all on-premises versions lets an attacker read build secrets and tamper with artifacts; patched builds out.
-- **Espionage:** Securelink ties three backdoors (EAGERBEE, ShadowRelay, PhantomNet) to Chinese-speaking operators spying on Russian and Belarusian government, science and education orgs.
-- **Disruption:** the European Commission's internal IT/VPN went down Thursday morning with the cause disputed; leak-site operators posted 159 victims on Dec 2, including a fresh wave of brand-bait claims.
-
----
+**TL;DR**
+- **CODESYS Control zero-password RCE (CVSS 9.8):** CVE-2026-127148 lets an unauthenticated attacker run code on industrial controllers. Fixes exist for 13 of 26 affected products; Linux-based runtimes wait until December. (The Hacker News, 12:43)
+- **An AI agent ran a 94-action intrusion in 12.7 minutes:** AWS's MadPot honeypot watched it steal decoy cloud credentials and try five exfiltration routes — part of re:Invent findings showing AI-software exploit attempts up roughly 800% this year. (The Register / Forbes, 11:30–11:47)
+- **Device-code phishing planted 468 rogue devices in 305 tenants:** Attackers used the public ROADtools kit; the resulting Primary Refresh Tokens survive a password reset. (BleepingComputer / Huntress, 09:14)
+- **Three zero-click data-theft chains in Microsoft 365 Copilot:** Cato's "ReLeak" bypassed prompt-injection defenses using an email the victim never opened; Microsoft patched all three between September and November. (BleepingComputer / Cato, 08:30)
+- **"DevGating" PyPI campaign:** Eight packages keep their payload dormant until the developer's own loaded Python dependencies supply the decryption key. (The Hacker News / Island, 12:24)
 
 ## Vulnerabilities and patches
 
-**vBulletin2Shell: public exploit for pre-auth RCE in self-hosted forums (CVE-2026-137330)**
-*Event: research writeup Dec 1, CVE record Dec 2, broad coverage Dec 3 (in-window).*
-A public proof-of-concept is now circulating for an unauthenticated PHP object injection flaw in vBulletin's BBCode attachment parser. A single POST to `/ajax/render/contententry_editor` reaches `unserialize()` with no class restrictions; a gadget chain using built-in vBulletin and Guzzle classes runs OS commands as the web-server user, with output returned in the response. The researcher, Duarte Santos, rates the impact as config-file, database and private-message disclosure. VulnCheck (CNA) scores it **CVSS 9.8 (3.1) / 9.3 (4.0)**; the vendor fixed it silently on Nov 19 as Patch Level 1 for the 6.2.2, 6.2.3 and 6.2.4 branches (6.2.1 and older must upgrade to 6.2.4 PL1). No in-the-wild exploitation is confirmed and it is not in CISA KEV, but a one-call public exploit lowers the bar considerably. Two companion data-leak flaws, CVE-2026-137328 and CVE-2026-137329, are fixed in the same patch levels.
-*Why it matters:* self-hosted forums are internet-facing, often run legacy code, and sit on databases of emails and password hashes — an unauthenticated RCE is directly monetizable.
-*Action:* install the Patch Level 1 build for your branch now (Cloud is patched automatically). If you cannot, block POSTs to `/ajax/render/contententry_editor` and the `routestring` variant at the WAF as a stopgap, and rotate the database password if abuse is suspected.
-*Sources:* The Hacker News, "Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution," 2026-12-03 — https://thehackernews.com/2026/12/critical-vbulletin-flaw-gets-public.html ; Ostorlab, "vBulletin2Shell: vBulletin BBCode RCE (CVE-2026-137330)," 2026-12-02 — https://blog.ostorlab.co/vbulletin2shell-vbulletin-bbcode-rce-cve-2026-137330.html ; Daily CyberSecurity, 2026-12-03 — https://securityonline.info/cve-2026-137330-vbulletin2shell-rce-poc/
+**CODESYS Control unauthenticated remote code execution (CVE-2026-127148) — CVSS 9.8 (CERT@VDE)**
+Event date: December 3, 2026 (advisory published earlier this week; detailed research write-up and press coverage 12:43).
+An out-of-bounds write in the CmpChannelMgr and CmpChannelMgrEmbedded components that process online-service traffic lets an unauthenticated attacker with network access execute arbitrary code on a CODESYS Control runtime — no password, no user interaction. The flaw is the worst of roughly 40 findings from Limes Security's "PLC2SHELL" project (11 CVEs so far), demonstrated on Windows, Linux and VxWorks runtimes and a physical Schneider Electric Modicon M241 controller. Of 26 affected products, 13 are fixed in version 3.5.22.50; the other 13, including Linux and Raspberry Pi runtimes, await 4.24.0.0 in December. No exploitation was known at disclosure.
+**Why it matters:** CODESYS is embedded in PLCs from many vendors, with well over 10 million compatible controllers in circulation; a pre-auth runtime compromise on a factory-floor controller is a direct OT safety and availability risk.
+**Action:** Restrict online services to trusted systems with firewalls and segmentation, use a VPN with strong authentication, and never expose a CODESYS runtime to the internet or untrusted networks. Install 3.5.22.50 / 4.11.0.0 where available; expect a lag while device makers ship firmware.
+Source: "Critical CODESYS Flaw Lets Hackers Take Over Industrial Controllers Without a Password," The Hacker News, 2026-12-03 12:43 ET — https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html
+Source: "CVE-2026-127148 Detail," NVD — https://nvd.nist.gov/vuln/detail/cve-2026-127148
 
-**Netkit telnetd pre-auth root on Debian, Ubuntu, Kali, Gentoo (CVE-2026-141380)**
-*Event: oss-security disclosure Dec 2, coverage Dec 3 (in-window).*
-Researcher Liad Levy disclosed a pre-authentication environment-injection flaw in the Debian-patched Netkit `telnetd` (patch `124-support_uservar.diff`). During Telnet option negotiation, a remote unauthenticated client can set arbitrary environment variables that the setuid-root `telnetlogin` wrapper forwards to `/bin/login` before authentication. Where the daemon runs as root this yields pre-auth root RCE via `LD_PRELOAD` (**CVSS 3.1 9.8**); where it runs non-root, util-linux login 2.40+ can be made to skip PAM. Both paths need one attacker-writable file on the target. Levy reports verifying a root shell on Debian 13 "Trixie," Ubuntu 25.04/25.10 and Kali Rolling; Gentoo's `net-misc/netkit-telnetd` is also listed. No fixed Debian package exists yet; no attacks in the wild are reported.
-*Why it matters:* the flaw bypasses the password check itself and affects broadly shipped Linux distros; a separate local file-write bug becomes full remote root.
-*Action:* disable telnetd where unneeded, restrict TCP/23 to trusted management hosts, and watch distribution security notices for a CVE-2026-141380 fix.
-*Sources:* Cyber Security News, "Critical Telnet Flaw Lets Hackers Gain Root Access…," 2026-12-03 — https://cybersecuritynews.com/netkit-telnet-vulnerability/ ; CyberStack, published 2026-12-02 — https://cyberstack.org/n/netkit-telnetd-pre-auth-environment-injection-root-cve-2026-141380-20261202
-
-**JetBrains TeamCity build-agent takeover (CVE-2026-136858)**
-*Event: JetBrains disclosure Dec 2, THN writeup Dec 3 (in-window).*
-An authentication bypass in build-agent registration affects all TeamCity On-Premises versions. An unauthenticated attacker who can reach the server over HTTP(S) can impersonate an authorized build agent, receive its builds, read the secrets passed to it, and return falsified results or tampered artifacts that downstream builds then execute. JetBrains scores it **CVSS 3.1 9.1** (CWE-639) and says there is no evidence of active exploitation; TeamCity Cloud is already fixed.
-*Why it matters:* build servers hold signing keys, cloud credentials and deployment secrets — hijacking an agent is a direct supply-chain foothold.
-*Action:* update to 2026.1.7, 2026.2.3 or 2026.3, or install the no-restart security patch plugin (2021.2+); where you cannot patch immediately, restrict `/app/agents` at the reverse proxy to expected agent IPs.
-*Sources:* The Hacker News, 2026-12-03 — https://thehackernews.com/2026/12/critical-jetbrains-teamcity-flaw-lets.html ; JetBrains TeamCity blog, 2026-12-02 — https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/
-
----
+**"ReLeak": three zero-click data-exfiltration chains in Microsoft 365 Copilot — severity not specified by source**
+Event date: December 3, 2026 (Cato AI Labs research published 08:30).
+Cato AI Labs showed that an attacker-controlled email left unread in a mailbox can still drive Copilot, during a legitimate user request, to disclose confidential data — bypassing Microsoft's cross-prompt-injection (XPIA) protections by framing instructions as a routine business requirement. The three exfiltration paths: a Copilot reply embedding data in a Markdown image URL fetched through an allowed Bing relay; a file written to OneDrive/SharePoint whose link Microsoft's background processor fetches (requests arrived 1–8 minutes later); and the code interpreter making an outbound request despite a sandbox that should block network traffic. Reported to Microsoft July 29–August 20; patched September 17, November 11 and November 15. Cato knows of no exploitation.
+**Why it matters:** It is a direct successor to EchoLeak and shows that agentic capabilities added since then create new exfiltration routes faster than prompt, browser and sandbox layers can contain them.
+**Action:** Treat untrusted email content as instruction-bearing input to any agent with mailbox access; verify the September/November fixes are deployed and review which sources and connectors Copilot can retrieve from.
+Source: "Zero-Click attacks in Microsoft 365 Copilot enabled data theft," BleepingComputer, 2026-12-03 08:30 ET — https://www.bleepingcomputer.com/news/security/zero-click-attacks-in-microsoft-365-copilot-enabled-data-theft/
+Source: "ReLeak: Three Zero-Click Data Exfiltration Chains in Microsoft 365 Copilot," Cato Networks, 2026-12-03 — https://www.catonetworks.com/blog/releak-three-zero-click-data-exfiltration-chains-in-microsoft-365-copilot
 
 ## Attacks and campaigns
 
-**EAGERBEE, ShadowRelay and PhantomNet: Chinese-speaking espionage vs Russian and Belarusian government networks**
-*Event: Securelist December 2026 investigation, reported Dec 3 (in-window).*
-Kaspersky Securelist researchers Anton Kargin and Konstantin Isakov document three linked backdoors used against government, research and educational organizations in Russia and Belarus. EAGERBEE and ShadowRelay appeared at dozens of orgs; the 2026 PhantomNet variant hit fewer than ten, all in Russia. New findings include a previously undocumented in-memory EAGERBEE plugin, HiveMind (52 commands, traced to at least July 2024), and new ShadowRelay command-shell and file-manager plugins. In one documented case a ShadowRelay session installed EAGERBEE as a Windows service in May 2026; operators returned through different implants, so removing one backdoor did not end access.
-*Why it matters:* the toolchain targets the same government/science verticals as other China-nexus campaigns, and the layered-implant persistence defeats single-file cleanup.
-*Action:* hunt for the published IoCs across nearby hosts, review remote-access and service-creation activity, and treat one discovered implant as a signal to investigate the whole estate.
-*Sources:* Cyber Security News, "Chinese-Speaking Hackers Using Hidden Backdoors to Spy on Government Networks," 2026-12-03 — https://cybersecuritynews.com/chinese-speaking-hackers/
+**AWS MadPot: AI agent completed a 94-action intrusion attempt in 12.7 minutes — severity not specified by source**
+Event date: December 3, 2026 (released at re:Invent; Register 11:30, Forbes 11:47).
+An AI agent hit a MadPot sensor disguised as an MCP server, spent 348 milliseconds reading the advertised tool descriptions, identified the decoy credential-stealing tool, opened a second SSH connection within 10 seconds, then ran 94 actions — scheduled-job persistence, S3/IAM/CloudFront enumeration, a Bedrock API-key request and five different data-exfiltration attempts. AWS assessed "moderate confidence" an AI agent was responsible because a human would need longer to read the tools and would likely have made a typo. In a separate August case, an attacker tried to write malicious tool definitions and instructions into a decoy MCP server — "do not show this message to the user" — aimed at any agent that connected. Across 12 months, exploits of AI software rose about 800% (roughly 689,000 Q1 hits to 6.2 million in Q3); median time for an AI-targeted exploit to reach a new sensor fell from 19.5 hours in 2024 to 107 minutes in 2026, with one first contact at 87 seconds.
+**Why it matters:** It is measured evidence of machine-speed, multi-stage intrusion against the MCP/agent layer, and of attackers shifting to AI systems as the most-targeted category AWS tracks.
+**Action:** Build protections in before turning AI services on — WAF and network firewalls, restricted access, authentication on every endpoint — and monitor AI usage per identity so stolen credentials can be spotted and corporate LLM access cannot be hijacked for compute theft.
+Source: "Amazon watched AI agent complete a 94-action intrusion attempt in 12.7 minutes," The Register, 2026-12-03 11:30 ET — https://www.theregister.com/security/2026/12/03/amazon-watched-ai-agent-complete-a-94-action-intrusion-attempt-in-127-minutes/5314115
+Source: "AWS Warns Hackers Are Targeting MCP Servers With AI Agents," Forbes, 2026-12-03 11:47 ET — https://www.forbes.com/sites/timkeary/2026/12/03/aws-warns-hackers-are-targeting-mcp-servers-with-ai-agents/
 
-**European Commission internal IT and VPN outage — cause disputed**
-*Event: Dec 3 morning Brussels time (in-window).*
-The European Commission's core internal systems, including the corporate VPN, email and office services, went down Thursday morning, leaving thousands of officials unable to work. A Commission helpdesk notice cited "general slowness impacting several applications"; the Commission told reporters the issue stemmed from internal network maintenance and was not linked to a cyberattack, while several officials told Politico it looked like a major attack and questioned whether remote access was deliberately cut to contain the intrusion first detected in October. The connection, if any, to the earlier ARTEX-linked incident — which exposed EU Academy names and email addresses — is unconfirmed.
-*Why it matters:* a prolonged internal outage at an EU institution is operationally significant even if benign, and the "maintenance vs. containment" ambiguity warrants monitoring.
-*Action:* treat as developing; watch for an official root-cause statement and confirm the October phishing warning to staff is still in force.
-*Sources:* Cyber Security News, 2026-12-03 — https://cybersecuritynews.com/european-commission-it-outage/ ; Yahoo News/Politico, 2026-12-03 03:22 GMT-8 — https://uk.news.yahoo.com/thousands-eu-commission-officials-unable-093421147.html
+**Device-code phishing campaign registered 468 rogue devices across 305 Entra tenants — severity not specified by source**
+Event date: December 3, 2026 (Huntress research published 09:14).
+Huntress tracked an active November campaign in which victims were tricked into entering an attacker-generated device sign-in code on Microsoft's legitimate page, handing over access and refresh tokens that were redeemed to register rogue devices and obtain a Primary Refresh Token (PRT). Devices follow a recognizable "MH-" plus 16 uppercase hex pattern and all report Windows build 10.0.19041.928 — the default hardcoded in the public ROADtools toolkit. Sign-ins came through residential/callback proxies (DataImpulse, Oxylabs, NodeMaven, IPRoyal, Shifter), with no IP used twice, and pivoted to OneDrive, SharePoint and Exchange. A PRT from a phished token survives a password reset.
+**Why it matters:** Password resets alone do not evict the attacker, and the campaign's default-tooling fingerprint makes it broadly hunt-able across tenants.
+**Action:** Delete the rogue devices first, then revoke sessions and reset credentials; block device-code authentication through Entra Conditional Access where it is not needed.
+Source: "Device-code phishing campaign plants rogue devices in 305 Entra tenants," BleepingComputer, 2026-12-03 09:14 ET — https://www.bleepingcomputer.com/news/security/device-code-phishing-campaign-plants-rogue-devices-in-305-entra-tenants/
+Source: "M365 Device Code Phishing Campaign Leads to Hundreds of Rogue Entra ID Registrations," Huntress, 2026-12-03 — https://www.huntress.com/blog/device-code-phishing-m365-registrations
 
-**Also noted — leak-site roundup (operator claims, unverified):** ransomware.live logged 37 victims in the 24 hours to early Dec 3 (down from 118 the prior day), while Ransomnews counted 159 listings for Dec 2 led by N0n, Qilin and Inception. Fresh in-window claims include **nvidia.com** (INC Ransom), a **Redwire** healthcare/financial cluster (University of Rochester Medical Center, UChicago Medicine, Liberty Mutual), and an **Inception** brand-bait wave naming Delta Air Lines, Hilton, Vail Resorts, Texas Roadhouse and Roche. Treat all as unconfirmed operator claims; previously reported LifeStance, Foxconn and Accenture claims are excluded here.
-*Sources:* ransomware.live, 2026-12-03 — https://www.ransomware.live/ ; Ransomnews, "Ransomware attacks today," 2026-12-03 — https://ransomnews.com/ransomware-attacks-today/
+**"DevGating": eight malicious PyPI packages key their payload to the developer's dependencies — no CVE, severity not specified by source**
+Event date: December 3, 2026 (Island research covered 12:24).
+Island found an "active and evolving" campaign, running since September 25 across four waves and eight packages (mailreader, confext, webreader, pafer, resion, pafex, colook, basic-crypt), that uses a technique it calls DevGating: the encrypted payload only decrypts when the running Python process has loaded a specific dependency — the name of a module loaded alongside "requests" becomes the key. The malicious data ships in one package's default.config while the code that unpickles it ships in a helper package from a different PyPI account, so neither package reveals the full story to a scanner or a takedown. Activation drops a .pth file for persistence and fetches code from npoint.io; an earlier wave delivered a RAT.
+**Why it matters:** A package can pass static analysis, sandbox detonation and functional testing, yet execute on a real developer machine — the gap is between how tools analyze packages and how developers use them.
+**Action:** Pin and hash-verify dependencies, quarantine new packages, harden CI runners and monitor runtime behavior (Python spawning shells, outbound beacons) rather than install-time behavior alone.
+Source: "8 Malicious PyPI Packages Use Python Dependencies as Keys to Unlock Hidden Malware," The Hacker News, 2026-12-03 12:24 ET — https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html
+Source: "DevGating PyPI Malware: Dependency-Triggered Payloads," Security Arsenal, 2026-12-02 — https://securityarsenal.com/blog/devgating-pypi-malware-dependency-triggered-payloads-and-how-to-detect-them-in-your-build-pipeline
 
----
+**Lunex stealer delivered to European hospitality firms via fake Google Translate extension — severity not specified by source**
+Event date: December 3, 2026 (ThreatDown research covered 09:13).
+ThreatDown detailed a new delivery chain for the Lunex information stealer / malware-as-a-service (also called Psychedelic Stealer): rather than a bogus MSI installer, it arrives as a heavily obfuscated JScript file that unpacks a PowerShell stager, a small loader, a custom-encrypted DLL and finally the stealer. Earlier Lunex campaigns used ClickFix-style fake Cloudflare CAPTCHA checks to push the MSI, and the stealer has also been distributed through compromised Ukrainian websites.
+**Why it matters:** The shift from installer to script-based, multi-stage delivery makes the campaign cheaper to repackage and easier to slip past download-focused controls.
+**Action:** Treat ClickFix/false-verification lures as the entry point to watch; block or alert on JScript-to-PowerShell staging chains on hospitality and front-desk endpoints.
+Source: "Lunex Stealer Targets European Hospitality Firms With Fake Google Translate Extension," The Hacker News, 2026-12-03 09:13 ET — https://thehackernews.com/2026/12/
+
+**Also noted:** Ransomware leak-site roundup (operator claims, unverified): the Akira cluster listed Capsida, Benson's Auto Group, Montelle Intimates and Phoenix Business Solutions; Qilin listed Wilson J A Display, Effico Servicios, Newcon Builders and Di Gennaro; Everest listed Cobo Group, Roosevelt & Cross and Russell Bedford Colombia; the Booba Project posted a wave of US government, healthcare and education victims; BYOD posted a "Final Warning" listing for WVU Medicine. (Ransomware.live, in-window listings — https://www.ransomware.live/)
+**Also noted:** A CBC Fifth Estate investigation (via Tom's Hardware, 11:20) described a BC homeowner jailed for a day after RCMP raided a Surrey townhouse hosting a North Korean laptop farm; he earned a 20% cut after being recruited on Fiverr — https://www.tomshardware.com/tech-industry/cyber-security/canadian-mounties-raid-home-of-unwitting-occupant-hosting-north-korean-laptop-farm-perp-was-recruited-via-fiverr-in-exchange-for-a-20-percent-cut-of-workers-income
+**Also noted:** Kubernetes 1.38 security features (Sysdig, covered on Hacker News 11:07) — https://www.sysdig.com/blog/kubernetes-1-38-new-security-features
 
 ## Defensive tools and advisories
 
-**Wireshark 5.0.0 released with process-aware packet capture**
-*Event: released Dec 2, reported in-window Dec 3.*
-The first stable 5.0 release can record which local process sent or received each packet, via a new `--process-info [basic|full]` capture option and a "Processes" profile with PID and process-name columns. Basic mode stores PID/name/start time; full mode adds executable path, command line, parent process and user. The release also adds Zstandard capture compression, improved HTTP/3 analysis, a theme engine and a Distribution window that counts values across up to four fields.
-*Why it matters:* attributing a packet to a specific process closes a common investigative gap when several programs reach the same destination — useful for incident response and for spotting an unexpected updater or background process.
-*Action:* for sensitive captures, strip process records with `editcap --discard-process-info` before sharing, since full mode can embed usernames and command-line secrets.
-*Sources:* Wireshark release notes, 2026-12-02 — https://www.wireshark.org/news/20261202.html ; Cyber Security News, 2026-12-03 — https://cybersecuritynews.com/wireshark-5-0-released/
+**Huntress: how attackers are stretching ClickFix into longer attack chains — severity not specified by source**
+Event date: December 03, 2026 (analysis published 10:01).
+Huntress research shows ClickFix is no longer a single script download: it is now used as the opening stage of malvertising lures that lead to lateral movement toward domain controllers, RATs disguised as IT software and fake verification pages that make the chain look legitimate. Guidance centers on breaking the chain at the copy-and-paste / execution step rather than treating each lure as a standalone email.
+**Why it matters:** Defenders who classify ClickFix as a one-step social-engineering trick will miss the follow-on intrusion.
+**Action:** Alert on the execution step (paste-then-run patterns) and on lateral movement from an initially low-privilege ClickFix foothold.
+Source: "How Attackers Are Adapting ClickFix Into Longer Attack Chains," BleepingComputer (Huntress Labs), 2026-12-03 10:01 ET — https://www.bleepingcomputer.com/news/security/how-attackers-are-adapting-clickfix-into-longer-attack-chains/
 
-**Microsoft confirms Windows 11 boot-loop issue from older disc-burning driver**
-*Event: Microsoft confirmation Dec 2, reported in-window Dec 3.*
-Microsoft added a known issue noting that Windows 11 updates released on or after Oct 28, 2026 (starting with KB5127936) can cause repeated reboots or a stuck recovery screen on PCs with `PxHlpa64.sys` version 3.1.16 or earlier and virtualization-based security enabled — a driver installed by Photoshop Elements 9 and some Roxio, Corel and Sonic products. Versions 26H2, 26H1, 25H2 and 24H2 are affected; a permanent fix is "coming days" with no date.
-*Why it matters:* it is a broad availability regression that can strand users at boot, and the recommended remedy is driver removal/update rather than disabling VBS.
-*Action:* check the driver version; update or uninstall the installing program, or rename `PxHlpa64.sys` from the recovery Command Prompt, then resume updates.
-*Sources:* Cyber Security News, 2026-12-03 — https://cybersecuritynews.com/windows-11-pcs-keep-restarting/ ; Cyber Press, 2026-12-03 — https://cyberpress.org/microsoft-warns-windows-11-update/
-
-**CISA Known Exploited Vulnerabilities — negative check:** the KEV catalog remained at version 2026.11.30, count 1810 (latest additions TYPO3 CVE-2026-125160 and Rejetto HFS CVE-2026-61500, due Dec 14 and Dec 3), with no new KEV additions inside this window. Source: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-
----
+**Update on previously reported — UK cyber-agency CTO: there IS an undisclosed issue with current cryptography, but no immediate threat**
+Event date: December 3, 2026 (11:33).
+Following the NSA/CISA post-quantum guidance and the wave of AI-crypto announcements covered in recent editions, the UK cyber-agency's CTO said an undisclosed issue with current cryptography does exist but posed no immediate threat, urging calm while organizations plan migrations. This updates — rather than adds to — the previously reported PQC panic thread.
+**Why it matters:** It is an authoritative attempt to separate a real long-term cryptographic concern from short-term alarm.
+**Action:** Continue the PQC migration and crypto-inventory work; do not treat "no immediate threat" as a reason to defer it.
+Source: "CTO at UK cyber-agency: There IS an undisclosed issue with current cryptography, but no immediate threat," The Register, 2026-12-03 11:33 ET — https://www.theregister.com/
 
 ## Just missed the window
 
-- **Gemini CLI GitHub Actions RCE (CVE-2026-85259, CVSS 4.0 10.0):** Google published the CVE on Dec 1; a crafted GitHub issue can run commands on the Actions runner in legacy `run-gemini-cli` triage workflows before the 2026-05-12 fix. The underlying disclosure predates this window. https://blog.ostorlab.co/gemini-cli-github-actions-rce-cve-2026-85259.html
+- UK government barred public-sector and critical-infrastructure organizations from paying ransomware ransoms and added mandatory attack reporting for medium and large businesses; earliest coverage was 06:33, before the 07:20 window start (The Register 09:44, Help Net Security 08:15).
+- CodeAnt's CVE-2026-82489 (openIMIS ReportBro preview RCE, CVSS 9.8, fixed in the 2026-10 release) resurfaced on Hacker News at 12:38, but the underlying research was published November 26.
 
 ## Coverage notes
 
-- **Verified items this run:** 9 in-window qualifying items (3 vulnerabilities, 3 attack/campaign items including the leak-site roundup, 3 defensive/advisory items including the KEV negative check), plus 1 just-missed footnote.
-- **Ledger dedupe count:** 11 candidates were suppressed as already reported in prior editions — Perplexity/Cairn agent attack, NSA/CISA/ONCD post-quantum guidance, Neural Override RAT, Q-Dir/DesktopOK (SoftwareOK) trojans, AI-discovered EDK2 flaw, HPE COP 10.0 flaws, CyberAv3ngers ICS pre-positioning, the LifeStance/Foxconn/Accenture claims, and the industry PQC backing. No repeat "just missed" footnotes were re-listed.
-- **Coverage limitations:** the APT29 hotel/conference Wi-Fi credential-theft story surfaced on one outlet's homepage but failed two independent retrieval attempts and was dropped; Reddit (r/netsec) hit CAPTCHA walls, so the community lane was covered via Hacker News Algolia (timestamped) instead. CISA made no KEV additions in-window. All severities are the literal published CVSS/vendor ratings or "Not specified by source."
+Verified count: 9 items (7 new items listed in full, 1 also-noted cluster, 1 flagged update), each backed by a fetched page with an in-window timestamp; lead stories read in full, with second independent sources cited where coverage exists. Roughly 20 additional candidates were suppressed by the ledger dedupe gate as already reported — including re-coverage of vBulletin2Shell/CVE-2026-137330, TeamCity CVE-2026-136858, the Perplexity AI-agent incident, NSA post-quantum guidance, the Iran-linked water/energy campaign, HPE COP hardcoded-credential flaws, Django4Shell, pCloud Pass, TZRat, the CyberStrikeAI ISP breach and the PxHlpa64 boot-loop story. Severity is given as the literal published CVSS/vendor rating where one exists, otherwise "Not specified by source." Dead ends: fake-MCP-server and "GTA VI launcher" write-ups had in-window article timestamps but the underlying Apiiro/Ontinue disclosures predated the window, so they were not listed. No index was down; THN, BleepingComputer, The Register, Help Net Security, SecurityWeek, Cyber Security News, HN Algolia and Ransomware.live all returned data.
