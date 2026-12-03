@@ -1,81 +1,94 @@
-# AI Hardware & Local Models Brief — Dec 2, 2026, 17:45 ET
+# AI Hardware & Local Models Brief — Qwen4 lands in transformers, Majestic books $600M, and a 2T-class memory-first server challenges GB300
 
-**Window:** 2026-12-02 12:45 → 17:45 EST (previous fire → this fire). Report written after the fire time; the window was not stretched. **8 verified report units; 0 re-listed.**
+**Window: 2026-12-02 17:45 EST → 2026-12-03 08:50 EST** (07:45 slot running late; all times ET unless noted). New items only; deduped against the already-reported ledger.
 
-- **Interconnect lead:** Ayar Labs + MediaTek taped out a portfolio of optical engines on TSMC's COUPE platform — OCI-MSA-aligned and 200 Gbps-per-wavelength variants aimed at co-packaged/near-packaged optics for AI scale-up (16:00 EST).
-- **On-prem frontier inference:** AWS and Anthropic made Claude available on-premises through AWS AI Factories, with inference running in the customer's own data center on Trainium and NVIDIA hardware behind Nitro v7 isolation (13:41 EST).
-- **Community quantization wave:** a focused burst of Inkling-2-Mini spins — a 12 GB Ampere tier that decodes ~11% faster, vision-capable AMD Loom packages for Strix Halo, and new MLX/EXL tiers. No new base-weight flagship.
-- **Inference software:** steady in-window merges across vLLM (Humming WNA16 1.1–3.4× E2E), SGLang, TensorRT-LLM (Inkling-2 Modeling V2 day-0) and llama.cpp (builds b12928–b12931). No new silicon or MLPerf result.
-
----
+- **Hardware lead:** Majestic Labs booked **over $600M in orders** for Prometheus, its memory-first server (up to **256 TB** memory), claiming **23x** the agents-per-dollar of GB300 NVL72 on 5T-class agentic workloads — a projection, not shipping silicon (Business Wire, 8:00 AM Dec 3).
+- **Model-architecture lead:** Hugging Face `transformers` merged native **Qwen4 dense + MoE** support (PR #51678, 08:03 EST) — the clearest signal yet that Qwen4 weights are close, though none shipped in-window.
+- **Local-inference economics:** The Register details how Canva cut an open-weight **Qwen3.5-4B** image-review pipeline's LLM cost **~85%** by self-hosting on rented, mostly Lovelace-class GPUs (19:35 EST Dec 2).
+- **Benchmark:** An 82-run A100 vLLM study shows **highest draft acceptance was slowest** and EAGLE-3 stops paying at ~112 in flight — plus a 1,289 GB/s INT4 GEMV on RTX PRO 6000 Blackwell.
+- **Community:** mradermacher and bartowski shipped a dense in-window GGUF ladder; big overnight merge waves in vLLM (~60), SGLang (~100), llama.cpp (15) and TensorRT-LLM (25).
 
 ## AI hardware and silicon
 
-**Ayar Labs and MediaTek tape out optical engines on TSMC's COUPE platform**
-*Event date: 2026-12-02 (announcement 16:00 EST / 21:00 UTC).*
-The two companies announced a successful tape-out of a jointly developed portfolio of optical engines built on TSMC's COUPE (Compact Universal Photonic Engine) platform, which hybrid-bonds electronic and photonic integrated circuits. The portfolio spans OCI-MSA Gen1-aligned engines (optimized for low power/high switch radix), Gen2-targeting engines for the next SerDes generation, and a 200 Gbps-per-wavelength PAM4/CWDM variant targeting IEEE P802.3dj and future bidirectional links. MediaTek contributes SerDes/ASIC design, Ayar the optical engine and high-volume manufacturing; all target near-packaged (NPO) and co-packaged (CPO) integration for custom XPUs and high-radix switches. This is a tape-out / first-silicon milestone for customer evaluation — TokenPost explicitly notes no commercial production or customer orders are established yet. Ayar is backed by AMD, Intel, MediaTek, NVIDIA and Wiwynn, and won TSMC's Demo of the Year at the 2026 North America Technology Symposium.
-**Why it matters:** optical I/O is the main escape route from copper's reach/energy-per-bit ceiling in rack-scale AI. COUPE is already proven in NVIDIA's Spectrum-X/Quantum-X CPO switches, so a second merchant source (MediaTek XPUs) broadens the supply chain for multi-rack scale-up and disaggregated compute.
-**Local inference:** datacenter/scale-up interconnect — no direct fit on 16 GB-class desktop cards; relevant only to cluster and switch-build planning, not single-GPU serving.
-Sources:
-- "Ayar Labs and MediaTek Collaborate to Tape Out Portfolio of Optical Engines on TSMC's COUPE Platform," Business Wire, 2026-12-02 16:00 EST — https://www.businesswire.com/news/home/20261202454491/en/Ayar-Labs-and-MediaTek-Collaborate-to-Tape-Out-Portfolio-of-Optical-Engines-on-TSMCs-COUPE-Platform
-- "Ayar and MediaTek say TSMC is all ready to start cranking out next-gen optical engines," The Register (Tobias Mann), 2026-12-02 21:00 UTC — https://www.theregister.com/networks/2026/12/02/ayar-and-mediatek-say-tsmc-is-all-ready-to-start-cranking-out-next-gen-optical-engines/5314080
-- "Ayar Labs, MediaTek Develop Optical Engines With TSMC for AI Chips," TokenPost, 2026-12-02 16:16 EST — https://www.tokenpost.com/news/technology/67210
+**Majestic Labs books over $600M in Prometheus orders as a 2T-class memory-first server is positioned against GB300**
+*Event: 2026-12-03, 8:00 AM EST*
+Majestic Labs announced more than **$600 million in customer orders** for Prometheus, its "memory-first" AI server, six months after unveiling it. The company also published an agentic-AI analysis replaying 393 Claude Code sessions from SemiAnalysis's public AgentX benchmark at thousands of concurrent agents, using scaled GPT-OSS-120B stand-ins for 2T- and 5T-parameter models. On its "Effective Agents per $M" five-year-TCO metric, Majestic claims **up to 23x** as many agents as Nvidia's GB300 NVL72 on the 5T model at a 200 tok/s service level, **8.1x** vs Vera Rubin NVL72 at 250 tok/s, and 18x / 8.1x on the 2T model. The server now specs up to **256 TB of high-speed memory** (up from 128 TB at the April unveiling) with custom "Ignite" processing units pairing Arm cores and RISC-V vector/tensor cores in one memory space; the figures are **vendor-model projections, not measured on shipping hardware**, and lead-customer delivery is 2027.
+- **Why it matters:** It puts memory capacity — not FLOPs — at the center of the agentic serving conversation, and it is the largest order-book commitment yet for a non-GPU accelerator architecture. Treat the 23x claim as a design target until silicon ships.
+- **Local inference:** Server-class, rack-replacing inference appliance, not a desktop part; relevant as a data-center counterpoint to GPU-bound serving. PyTorch, vLLM and Triton compatibility is claimed, so existing model code is intended to carry over.
+- **Source:** "Majestic Labs Lands Over $600 Million in Customer Orders as Prometheus Outperforms Leading Servers for Agentic AI Workloads," Business Wire, 2026-12-03 08:00 EST — https://www.businesswire.com/news/home/20261203125247/en/Majestic-Labs-Lands-Over-$600-Million-in-Customer-Orders-as-Prometheus-Outperforms-Leading-Servers-for-Agentic-AI-Workloads ; "Majestic Labs Books Orders for Memory-First Prometheus AI Server," Unite.AI, 2026-12-03 — https://www.unite.ai/majestic-labs-books-orders-for-memory-first-prometheus-ai-server/ ; Bloomberg via Techmeme, 2026-12-03 08:25 EST.
 
-**AWS and Anthropic bring Claude on-premises via AWS AI Factories**
-*Event date: 2026-12-02 (announced at re:Invent, 13:41 EST).*
-Enterprises can now run the Claude model family on-premises through AWS AI Factories, with inference running entirely on infrastructure in the customer's own data center so prompts and outputs never leave the site. AWS AI Factories are managed racks relying on Nitro v7 workload isolation with "Zero Operator Access," using AWS Trainium and NVIDIA GPUs; Claude is served through Amazon Bedrock inside the factory. Anthropic framed it as a technical barrier rather than a zero-data-retention promise; Akbank, Forlex and Petrobras were named as customers.
-**Why it matters:** this is a hardware-sizing data point for on-prem inference — frontier-class weights are moving into customer-owned racks with guaranteed operator isolation, which is the same requirement driving self-hosted stacks. It is a closed model, not open weights; no quantization or downloadable checkpoint is involved.
-**Local inference:** requires an AWS AI Factory rack (Trainium/NVIDIA) — not a self-hostable model release; no VRAM/GGUF fit.
-Sources:
-- "AWS will let you run Claude on-prem so you don't have to trust Anthropic with your data," The Register (Thomas Claburn), 2026-12-02 18:41 UTC — https://www.theregister.com/ai-and-ml/2026/12/02/aws-will-let-you-run-claude-on-prem-so-you-dont-have-to-trust-anthropic-with-your-data/5314063
-- "AWS and Anthropic bring Claude on-premises via AI Factories," About Amazon, 2026-12-02 — https://www.aboutamazon.com/news/aws/aws-anthropic-claude-on-premises-managed-agents
-
-**Also noted (hardware):** AMD CTO Mark Papermaster said high RAM prices will "free up more memory for servers" as the desktop PC market declines (Tom's Hardware, 21:00 UTC) — a memory-availability comment, not a product or spec change. Separately, a Chiphell leak claims Zen 6 "Olympic Ridge" desktop CPUs will exceed 6 GHz and a firmware teardown revealed "PBO Nitro" with per-chiplet undervolting (TechPowerUp 19:28–20:02 UTC) — OC/leak material with no AI-capability change; treat as rumor.
-
----
+**Canva self-hosts Qwen3.5-4B and cuts image-review LLM cost ~85% on rented GPUs**
+*Event: 2026-12-03, 00:35 UTC (19:35 EST Dec 2)*
+The Register's exclusive reports that Canva reviews hundreds of thousands of library images a day against 30+ content and quality criteria, and moved that pipeline onto a custom model based on Alibaba's open-weight **Qwen3.5-4B**, running on its own/rented GPUs. Senior ML engineer Sachin Abeywardana says self-hosting cut LLM costs by about **85%** (his LinkedIn cites **~$500k** saved, implying roughly $600k → $90k). The Register adds that a big factor was **renting GPUs by the hour instead of paying per token**, and that Canva deliberately used **2023-era Lovelace-generation Nvidia hardware** for some jobs rather than pricier Blackwell; median production latency fell from **3.5 s to 240 ms**. The underlying cost-savings post went up Monday; the in-window reporting contributes the hardware and latency specifics.
+- **Why it matters:** A concrete, production-scale proof that a small open-weight model on last-gen or rented GPUs can replace a per-token frontier API for a well-bounded classification task — the exact self-hosting case local-model advocates make.
+- **Local inference:** Qwen3.5-4B fits comfortably on a **single 8–16 GB consumer GPU** at 4-bit; Canva's choice of Lovelace-class rentals shows new silicon is not required for latency-sensitive classification.
+- **Source:** "Canva shrinks some AI costs by 85 percent by renting GPUs by the hour instead of paying for tokens," The Register, 2026-12-03 00:35 UTC — https://www.theregister.com/ai-and-ml/2026/12/03/canva-shrinks-some-ai-costs-by-85-percent-by-renting-gpus-by-the-hour-instead-of-paying-for-tokens/5314144 ; corroborated by CryptoBriefing, Mezha and news.lavx.hu (all 2026-12-03).
 
 ## Model releases
 
-No new base-weight flagship or license change was first disclosed in this window. Trending leaders (Amazon Ergo, Inkling-2-Mini, Ternary-Bonsai 2.5) are all earlier events already covered in prior editions and are not re-listed.
-
----
+**Qwen4 dense + MoE support merged into Hugging Face `transformers` — weights still unreleased**
+*Event: 2026-12-03, 08:03 EST (merge commit e5f7ee3)*
+PR #51678 ("Add Qwen4," by vasqu et al.) landed in `transformers` main, adding a **Qwen4 dense and Qwen4 MoE** modeling implementation with new `en/model_doc/qwen4` and `qwen4_moe` docs; the branch carried 18 commits going back to Nov 24 and passed 116 checks. The architecture tags seen in the wild — speculative attention/MLA, PLE, MTP and `qwen4_exp` — line up with the architecture Qwen3.8-Flash-Next already uses, so this is the framework-side readiness step for a Qwen4 weight drop. **No official Qwen4 base weights were released in this window**; the only Qwen4-named HF artifacts remain community renames/spins (e.g. `gxunda/Qwen4-35B-A3B-Upcycle`, Dec 1) and the earlier closed `qwen4-max-preview`.
+- **Why it matters:** First-party transformers support is the usual leading indicator that open weights are imminent, and it unlocks straightforward fine-tuning/inference paths the moment they appear. Do not report Qwen4 as "released" on this basis alone.
+- **Local inference:** Architecture support is hardware-agnostic; expect the same tiering as Qwen3.8-Flash-Next spins — small/NVFP4 quints aimed at 16–32 GB cards, larger MoE quant tiers at 128 GB+ unified memory.
+- **Source:** "Add qwen4 by vasqu · Pull Request #51678," Hugging Face `transformers`, merged 2026-12-03 13:03Z (08:03 EST) — https://github.com/huggingface/transformers/pull/51678 ; Hugging Face model search for "Qwen4" (no official weights in-window) — https://huggingface.co/api/models?search=Qwen4&sort=createdAt&direction=-1&limit=30 .
 
 ## Community spins and quantizations
 
-**Inkling-2-Mini quantization wave — 12 GB Ampere, AMD Loom vision, MLX and EXL tiers**
-*Event dates: 2026-12-02, uploads ~16:37–17:43 EST (21:37–22:43 UTC), all inside the window.*
-Several distinct community packages landed in the window, all building on Thinking Machines' Inkling-2-Mini (26B MoE / ~3.4B active, 1M ctx, Apache-2.0):
-- **jakeatx/Inkling-2-Mini-ATX-v0.8-12GB-GGUF** — a 4.1 bpw, 13.47 GB build for RTX 30-series 12 GB cards, requiring llamAmpere v0.8. Experts stay in system RAM with a VRAM-resident hot-expert cache and 4-bit SJ-KVaRN KV; the author reports ~11% faster decode and ~2.2× faster prompt ingestion than the prior 12 GB file, at KLD 0.0063 / 96.9% top-token match. A sibling 4.4 bpw / 24 GB tier uploaded alongside it.
-- **johnlockejrr/caveman-so-Caveling-2-Mini-vision-loom** — an AMD Loom 0.3.0 vision package for Strix Halo built on Caveman's concise-reasoning fine-tune (attention-only; experts, loop gates, vision encoder and MTP drafter byte-identical to base). The card reports 48.5 vs 25.0 tok/s decode over llama.cpp at 32K context.
-- **OpenGryd/Qwen3.6-35B-A3B-4BIT-MLX-MTP-NO-CJK**, **lutrafs/SingVL-S1-4B-MLX-4bit/8bit** (typed-decision VLM), **mr-andrey-isachenko/Tenet-Inkling-2-Mini-26B-A3B-Unslop-v3-loom**, **QuaintDrawer/Inkling-2-Mini-Unbound-v3.1-IQ4_XS-GGUF**, and **ebueltemeyer/Swift-1.5-Ornith-9B-openvino** round out the wave.
-**Why it matters:** the 12 GB and Strix Halo tiers push a 26B multimodal MoE onto consumer-class memory budgets, and the byte-identical-expert fine-tunes show the ecosystem is learning to trim "overthinking" without touching the routed weights or draft head. Numbers are author-reported; no independent reproduction this window.
-**Local inference:** 12 GB Nvidia (Ampere+, llamAmpere required, experts offloaded to RAM); 24 GB tier; AMD Strix Halo via Loom 0.3.0; Apple Silicon via MLX 4/8-bit; Intel via OpenVINO.
-Source: Hugging Face model cards, 2026-12-02 (createdAt 21:37–22:43 UTC) — https://huggingface.co/jakeatx/Inkling-2-Mini-ATX-v0.8-12GB-GGUF ; https://huggingface.co/johnlockejrr/caveman-so-Caveling-2-Mini-vision-loom ; https://huggingface.co/OpenGryd/Qwen3.6-35B-A3B-4BIT-MLX-MTP-NO-CJK
+**mradermacher's in-window GGUF ladder — NVFP4 embeddings, abliterated 120B, streaming VLMs**
+*Event: 2026-12-03, 03:49–08:41 EST*
+Between 08:49Z and 13:41Z the in-window window filled with mradermacher GGUF uploads: `Nemotron-3.5-Embed-8B-NVFP4-GGUF` and its `i1` imatrix tier, `GPT-OSS-120B-abliterated-v2-bf16` (+ `i1`), `Laguna-S-2.1-Uncensored-Heretic-i1`, `StreamAPD-9B` (streaming video VLM), `Swift-Inkling-2-Mini`, `GAR-Lite-9B`, `Concise-9B-i1`, `judge-GGUF` (Gemma-4 prompt-injection guardrail), plus small Swedish/legal-agent/TTS tiers (`awkweave-7b`, `sedweave-7b`, `Domyn-Edge-4B-Turkish-Legal`, `qwen3-tts-0.6b-mouth-v6`, `vox-mens-qwen3.5-0.8b`). The NVFP4-embedding and abliterated-120B ladders are the ones with the clearest hardware-sizing implications.
+- **Why it matters:** The big-quantizer pipeline is active again after a quiet overnight; multimodal embedding and guardrail decision models are the fastest-growing quant categories.
+- **Local inference:** `Nemotron-3.5-Embed-8B-NVFP4` targets ~8 GB-class cards; `GPT-OSS-120B` abliterated tiers need 64–128 GB (multi-GPU or unified-memory machines); the sub-1B TTS/agent tiers are CPU/edge-class.
+- **Source:** Hugging Face models API (author mradermacher, createdAt 2026-12-03T08:49:43Z–13:41:15Z) — https://huggingface.co/api/models?author=mradermacher&sort=createdAt&direction=-1&limit=60 ; e.g. https://huggingface.co/mradermacher/Nemotron-3.5-Embed-8B-NVFP4-i1-GGUF .
 
----
+**bartowski GGUFs: MolmoWeb2 web-agent VLMs, a 27B code-image generator, and Vex cyber-agent**
+*Event: 2026-12-02, 20:55–23:10 EST / 2026-12-03 06:15 EST*
+bartowski published imatrix ladders for AllenAI's **MolmoWeb2 27B/9B/4B** web-agent/computer-use VLMs (the 27B ladder already at **9,673 downloads**), `j4n4/Vex-35B-A3B-CyberAgent` (Qwen3.5-MoE, tool-calling, abliterated), `CodeImageGen/Pictor-27B` (code-as-image text-to-image), and a second imatrix ladder of `RecursiveSI/flint-v1.1` (the first-party GGUF of which was reported earlier) — an update on that already-reported quant.
+- **Why it matters:** Web/computer-use VLMs are moving into GGUF quickly; the 4B tier gives a genuine single-GPU browser agent option.
+- **Local inference:** MolmoWeb2 4B/9B ladder fits 8–16 GB / 16–24 GB cards; 27B and Vex-35B-A3B land in 24 GB+ territory at Q4_K_M.
+- **Source:** Hugging Face models API (author bartowski, createdAt 2026-12-03T01:55:56Z–11:15:25Z) — https://huggingface.co/api/models?author=bartowski&sort=createdAt&direction=-1&limit=50 .
+
+**A 0.5B LLM that acts as a Photoshop on Mac at ~150 tok/s**
+*Event: 2026-12-03, 05:26 EST (HN Show)*
+`Ziang-Chen/ultimate-svg-metal` uses a 0.5B model to generate and edit SVG graphics natively on Apple Silicon at ~150 tokens/s, shown as a Show HN. It is a small, local-only creative tool — a clean example of sub-1B models doing useful on-device work without a cloud call.
+- **Why it matters:** Demonstrates the low end of the local-model curve where Apple's unified memory and Metal path make interaction feel real-time.
+- **Local inference:** ~1 GB model; runs on any Apple Silicon Mac, no discrete GPU needed.
+- **Source:** Show HN, 2026-12-03 10:26Z — https://github.com/Ziang-Chen/ultimate-svg-metal .
 
 ## Inference software and benchmarks
 
-**Inference-stack merges (in-window), 12:45–17:45 EST**
-- **vLLM** — commit `cd1ee5c4` replaces per-forward dequantization with the Humming path for WNA16 linear layers, reported 1.1–3.4× end-to-end throughput improvement (21:11 UTC); `9b17e4f6` routes Muse Spark PTPC FP8 experts through AITER (19:48 UTC); `40e16a24` enables dense prefill for SM120 FlashInfer sparse MLA; `631cab71` folds Gemma4 post-attention residual into pre-FFN RMSNorm. Nine in-window merges total; the notable Kimi K3 TP8×DCP8 decode commit landed after the fire time and is excluded.
-- **TensorRT-LLM** — `ef375f87` loads Inkling-2 checkpoints for Modeling V2 targets (19:36 UTC, day-0 support); a release/1.3 branch mass-merge back to main (`ec8184a9`, 20:42 UTC).
-- **SGLang** — `1cc128b5` skips prefix rewrite for requests already holding their req_to_token row; `7d8943de` keeps overlap scheduling for custom logit processors at verify; `ccb96bce` keeps tiny per-step H2D copies off the copy engine on PD host-receive; `e47df144` adds a path allowlist for multimodal local media reads. The #50051 "last decode before prefix insert" commit was already reported in the prior edition and is not re-listed.
-- **llama.cpp** — builds b12928–b12931 published in-window (17:47–21:19 UTC); `33553` switches jinja input marking to a bitmask. Ollama merged shared response-ID and stream-error preservation fixes (#20080, #20063).
-**Why it matters:** the through-line is putting weights and KV where the bandwidth is — Humming/AITER on AMD, WNA16 weight-only paths, and PD-disagg copy-engine hygiene — plus day-0 engine coverage for the Inkling-2 architecture. These are incremental throughput/correctness changes, not a benchmark record.
-**Local inference:** direct benefit to consumer and workstation serving (SM120/Ada and RDNA paths); no VRAM-class ceiling change from this window's commits.
-Sources: https://github.com/vllm-project/vllm/commits/main ; https://github.com/NVIDIA/TensorRT-LLM/commits/main ; https://github.com/sgl-project/sglang/commits/main ; https://github.com/ggml-org/llama.cpp/commits/master (commit timestamps 17:46–22:41 UTC)
+**82 A100 vLLM runs: highest draft acceptance was the slowest; EAGLE-3 stops paying at ~112 in flight**
+*Event: 2026-12-03 (published; surfaced on HN 07:50 EST)*
+Zuhal Karadavut's HF blog reports 82 closed-loop vLLM 0.33.0 benchmarks on an A100-SXM4-40GB serving Qwen3-8B BF16/FP8 over 1,034 Spider SQL prompts and 80 MT-Bench turns at 1/8/32/128 concurrency. The standalone Qwen3-0.6B drafter had the **highest** acceptance length (3.22 tok/step) yet **slowed every run** (0.39–0.94x; 76→47 tok/s at c1). One-layer EAGLE-3 k=3 hit **2.03x** at c1 (154 vs 76 tok/s), 1.86x at c8, but fell below 1.0x at **~112 in flight**; k=1 still won at c128 (5,011 vs 4,722 tok/s). FP8+EAGLE-3 reached **221 tok/s / 4 ms TPOT** at c1 and shifted the crossover down to ~50. `VLLM_BATCH_INVARIANT=1` removed 100% of speculative token splits (1,034/1,034 greedy parity at c8). A companion hand-written INT4 GEMV kernel hit **1,289 GB/s on RTX PRO 6000 Blackwell** and 182–199 GB/s (2.8–3.0x cuBLAS) on a T4, staying ahead until batch ~8.
+- **Why it matters:** Actionable serving guidance from hardware-measured data: match draft length to concurrency, don't optimize acceptance length in isolation, and use batch-invariant kernels for CI parity.
+- **Local inference:** A100-40GB is the reference; the FP8/INT4 numbers map onto 16 GB–48 GB cards (T4, RTX PRO 6000) where decode is bandwidth-bound.
+- **Source:** "Highest Acceptance Rate Is Not Fastest Serving: 82 A100 vLLM Runs and a 1,289 GB/s Blackwell INT4 CUDA Kernel," Hugging Face blog, 2026-12-03 — https://huggingface.co/blog/ZuhalSicim/speculative-decoding-under-load-a100 ; data/repos at https://huggingface.co/datasets/ZuhalSicim/spec-decode-under-load .
 
----
+**Overnight merge waves: vLLM ~60, SGLang ~100, llama.cpp 15, TensorRT-LLM 25, Ollama 5, ComfyUI 2**
+*Event: 2026-12-02, 17:47–21:15 EST / 2026-12-03, 00:00–08:50 EST*
+- **vLLM:** exact Triton top-k/top-p kernel (~3x faster, #66792, 04:04 EST), new `--attention-backend CAKE` (FlashInfer Cake FMHA, #71023), low-latency Kimi K3 TP8×DCP8/DCP16 decode paths (18:07 EST), ROCm UMBP KV-offload support for Qwen4Exp/Qwen3.8-Flash-Next, batch-sharded sampling for "Nemotron Shortcut," and ~200 PRs' worth of KV-offload/Rust-frontend/ROCm/XPU hardening.
+- **SGLang:** online NVFP4 for dense linears (#34302), AutoRound W8A16 + mixed W4/W8/W16 (#53351), HiCache/KVShard file-storage backend (#52462), DFlash drafters for Nemotron Bolt E4B (#47279), Qwen3.8-Flash-Next FP8 GDN packing on ROCm, plus a large diffusion-perf series (HiDream, Wan, Qwen-Image 2.1, FLUX.2).
+- **llama.cpp:** CUDA float4-vectorized Inkling-2 `depth_mix`, a cut in DeepSeek-V4.1 indexer candidate-mask memory, Vulkan SSM_SCAN + coopmat2, a flat-1D CUDA CONCAT kernel, and UI/MCP/gguf-py fixes across 15 builds.
+- **TensorRT-LLM:** HALO-R planner with per-layer dynamic EPLB relay copy, FLUX.3 klein/klein-base added to VisualGen, GVR TopK SM103 long-ISL DSMEM path, and a BREAKING VisualGen quantized-attention API change.
+- **Ollama / ComfyUI:** Gemma-4 tool-call JSON parse repair and multi-license UX; ComfyUI's "Dynamic VRAM KV caches, part II" chat-with-Qwen path.
+- **Why it matters:** Sampler/attention-kernel rewrites and NVFP4/CAKE backend options are the changes that move real tok/s and memory footprint on consumer and workstation GPUs; the TRT-LLM API break needs downstream attention code updated.
+- **Local inference:** llama.cpp/vulkan and Ollama changes are the desktop/Apple/AMD path; the vLLM/SGLang/TRT-LLM work targets data-center GPUs but propagates down via llama.cpp and community engines.
+- **Source:** vLLM commits API — https://api.github.com/repos/vllm-project/vllm/commits?since=2026-12-02T22:45:00Z&until=2026-12-03T13:50:00Z ; SGLang — https://api.github.com/repos/sgl-project/sglang/commits?since=2026-12-02T22:45:00Z&until=2026-12-03T13:50:00Z ; llama.cpp — https://api.github.com/repos/ggml-org/llama.cpp/commits?since=2026-12-02T22:45:00Z&until=2026-12-03T13:50:00Z ; TensorRT-LLM — https://api.github.com/repos/NVIDIA/TensorRT-LLM/commits?since=2026-12-02T22:45:00Z&until=2026-12-03T13:50:00Z .
+
+## Also noted
+
+- Hugging Face `transformers` added an AMD Radeon AI Pro R9700 (gfx1201) CI lane (#51583, 06:33 EST) — first-party ROCm coverage for the 32 GB RDNA4 workstation card.
+- A head-to-head bug-detection benchmark site (CodeReviewBench) surfaced on HN; interesting methodology, not a hardware/local-model event.
+- "A100 vLLM speculative decoding: highest acceptance was slowest" and the HF INT4 GEMV write-up above were the only substantive benchmark posts in-window.
 
 ## Just missed the window
 
-- **BasinKV — drop-in sparse KV offload to RAM/NVMe for llama.cpp, SGLang and vLLM.** Disclosed 2026-11-30 (HN post 12:05 EST, 40 min before the window opened). Keeps a fixed ~2,048-token GPU KV working set, scores evicted blocks on GPU, and prefetches over PCIe UVA so FlashAttention and full CUDA graphs run unmodified; author reports 256K context decoding flat at 67 tok/s on a 24 GB L4 where stock llama.cpp OOMs from 64K. Substantive, but out of window — footnoted once, never again. https://zellige.ai/research/basinkv-launch
-
----
+- **Nuvacore** — a $200M+ Series A at a $2.2B+ valuation for its Arm-based "WarpCore" AI data-center CPU (Techmeme/Axios, 8:20 AM Dec 3) — underlying funding disclosure was Nov 30–Dec 1, pre-window, and is funding news with no local-model tie. Footnoted once, never again.
 
 ## Coverage notes
 
-- **Verified count:** 8 report units (1 interconnect lead, 1 on-prem hardware, 1 hardware also-noted bundle, 0 model releases, 1 community-quant roundup covering ~7 packages, 1 inference-software roundup, 1 just-missed footnote). Counts are by underlying event/roundup, not by individual commit or repo.
-- **Dedupe:** candidates suppressed as already reported from the 14:51 and earlier fires included the Mouse Computer dual-R9700 DAIV FM-A9A70 workstation, Micron 1-gamma 64 GB CUDIMM (already footnoted), NAND Q3 +25.2% revenue, SGLang #50051, Ollama #20077, and the Caveling/Ergo/Flint items already carried. Roughly a dozen candidates suppressed; the once-only BasinKV footnote is newly tagged `missed:`.
-- **Dead/thin lanes:** r/LocalLLaMA returned captcha/404; HN community river was sparse (mostly Show-HN utilities, no substantive local-AI release in-window); web_search was intermittently down; HF createdAt feed is capped (~100 records/query, partial), so very small uploads may be missed; vLLM's Kimi K3 DCP8 commit and several HF uploads at 22:46–23:15 UTC landed just after the fire time and were excluded.
-- **No padding:** no new silicon, no MLPerf/token-per-second record, and no open-weight flagship re-report were available in this window.
+- **Verified: 12 report units** (2 hardware, 1 model-architecture, 3 community/quant, 6 inference-software/benchmark roundups) + 1 just-missed footnote. Every item's source page was fetched; lead stories read in full; commit timestamps checked against the 22:45Z→13:50Z UTC window.
+- **Dedupe count: ~15 candidates suppressed as already reported** — Nemotron-4 Super / Jev-like decision model (Tom's GTC re-coverage, Dec 1 ledger), clean-room Rust NVIDIA driver (Tom's, Nov 30 ledger), Zen 6 "Olympic Ridge" OC leak and Papermaster RAM comment (Dec 2 17:45 ledger), HPE CXL DDR4, AWS Claude on-prem, Ayar/MediaTek optical engines, Qwen4-ids/qwen4-max-preview, Flint-v1.1 first-party GGUF, and prior export-control/CEO items.
+- **Lane health:** Reddit dead again (anonymous .rss HTTP 404, search 429); HN river thin on hardware and skewed to post-quantum/crypto; web_search flaky (several DDGS "no results" fallbacks); HF createdAt API capped ~40–100 records per query (partial — treat quant ladders as non-exhaustive); Techmeme, The Register atom, Tom's feed, VideoCardz and TechPowerUp archive all fetched successfully.
+- **Ledger:** reported.md was present and consulted before triage; this run's items are appended after writing.
