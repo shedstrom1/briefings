@@ -1,69 +1,57 @@
-# AI Hardware & Local Models Brief — one RTX 4090 serves the full 748B DeepSeek; Europe's first sovereign AI server ships
+# AI Hardware & Local Models Brief — 2026-12-04 morning
 
-**Window:** 2026-12-03 13:26 EST → 18:14 EST (late 17:45 firing; previous fire 13:26 EST). New items only; deduped against the reported ledger.
+**Window:** 2026-12-03 18:14 EST → 2026-12-04 08:42 EST (07:45 slot, sweeping back to the prior fire). New-items-only; deduped against the reported.md ledger (see Coverage notes).
 
-- **A single 24 GB RTX 4090 served the unmodified 748B-parameter DeepSeek-V4.1-Flash at release FP8+MXFP4 precision** — 78.76 tok/s decode on a filmed long-generation run, using one EPYC 9534 socket and 468.1 GiB of host RAM. The catch: the price is almost entirely ECC memory, and the engine is closed-source.
-- **SiPearl and Axelera AI delivered what they call Europe's first sovereign AI server** — a French Rhea1 Arm CPU paired with four Dutch Europa AI accelerators in PCIe form, first units shipping this week, wider availability in 2027.
-- **No qualifying open-weight flagship landed in this window.** Black Forest Labs' FLUX 3.1 Image is API/Studio-only with no weights released, so it is out of scope; the in-window quantization wave was all community GGUF/EXL3 tiers of already-reported models.
-- **Overnight merge traffic stayed busy:** ROCm MXFP4 routed-expert capture in vLLM, Blackwell indexer race fixes in TensorRT-LLM, Cosmos3 simulation perf in SGLang, and a Vulkan pool1d shader plus Hexagon conv2d work in llama.cpp.
-
-## AI hardware and silicon
-
-**Europe's first "sovereign" AI server pairs a French CPU with four Dutch AI accelerators**
-*Event date: 2026-12-03 (announced at the Tech Creators Summit at the Élysée Palace, Paris; Register published 15:27 EST)*
-
-SiPearl and Axelera AI announced delivery of a system they describe as Europe's first truly sovereign AI server, built from SiPearl's Rhea1 Arm CPU and four Axelera Europa AI accelerators in a PCIe form factor. The Register notes Europa is roughly comparable to a six-year-old Nvidia A100 with about 80% of its memory and a tenth of its memory bandwidth, but draws just 45 W — about a tenth of an A100. The companies argue MoE models shift the burden from FLOPS and bandwidth to memory capacity, and say a future eight-socket Titania system will deliver roughly 20 PFLOPS dense FP8, 1 TB of memory, and 20 TB/s — claiming it can hold a 1.6-trillion-parameter model at FP4. First deliveries are due "over the next week," with wider European and international availability in 2027. The Rhea1 core itself dates to 2020 and powers the CPU partition of Europe's most powerful supercomputer.
-
-**Why it matters:** It is a genuine, shipping non-US inference stack rather than a roadmap slide, and its pitch is squarely about escaping dependence on export-controlled US accelerators. Whether it is "competitive" is another matter — four Europa cards will not challenge an A100, let alone a Rubin, on raw throughput.
-
-**Local inference:** Four Europa PCIe accelerators at 45 W each on a Rhea1 Arm host; aimed at traditional computer-vision ML and, via the Titania roadmap, FP4 MoE inference at ~20 PFLOPS FP8 / 1 TB / 20 TB/s per eight-socket system. No consumer/GPU-class pricing disclosed.
-
-Source: "CPU collab releases sovereign server for European AI," The Register, 2026-12-03 20:27 UTC — https://www.theregister.com/systems/2026/12/03/cpu-collab-releases-sovereign-server-for-european-ai/5314408
+**TL;DR**
+- **Qwen4-35B-A3B landed: the first open-weight Qwen4 model.** 35B total / ~3B active MoE plus a 20B n-gram embedding table and 2B MTP head, Apache-2.0, native 1M-token context — the architecture that until now only existed as community spins and preview code.
+- **Day-0 local support is real and broad.** llama.cpp, Ollama, Unsloth, MLX and LiteRT-LM plus SGLang/vLLM/TokenSpeed server recipes shipped same-day; the vLLM recipe and SGLang cookbook were committed within hours of the weights.
+- **A same-day H200 benchmark quantified the jump:** Qwen4-35B-A3B decodes 1.6–1.8× faster than Qwen3.8-27B single-user, serves 1.6–2.5× the throughput at 128 concurrent requests, and answers a 32k prompt 2.9× sooner.
+- **The community quant wave was immediate:** first-party ggml-org/Unsloth GGUFs, a Huawei-CSL 2.75-bit MACaQ-R tier (23.85 GB, stock llama.cpp), an AMD Strix Halo ROCmFP4 build, and a Strata Q8_0 pack for a single R9700 — all in-window.
+- **Interconnect/container news sits just outside the window** (Marvell's UALink switch exit; event dated Dec 1) — noted in the "Just missed the window" section, not counted as in-window.
 
 ## Model releases
 
-No open-weight model release qualified inside this window. The nearest candidate — **FLUX 3.1 Image** from Black Forest Labs, announced 2026-12-03 and surfaced on HN at 13:30 EST — is available only through BFL's Image Studio and API at $0.015–$0.030 per 1 MP image; weights are licensed to enterprises for fine-tuning but were not released or quantized in-window. A cloud-only API launch with no locally runnable weights, it is out of scope for this brief. Reported Qwen4 native support (Transformers #51678, llama.cpp #33626) and MedGemma 2 were covered in the 08:50 and 13:26 firings and are not repeated.
+**Qwen4-35B-A3B — the first open-weight Qwen4 checkpoint drops (Apache-2.0, 1M ctx)**
+*Event date: 2026-12-04 (weights and day-0 recipes published overnight ET).*
+Qwen released the weights and config for Qwen4-35B-A3B, the first open model built on the Qwen4 architecture that the community has been spinning for weeks. It is a causal LM with a vision encoder: 35B parameters with ~3B active per token, plus a 20B n-gram embedding table (10M bigrams/trigrams at layer 2) and a 2B MTP draft head; 40 layers in a 10×(3 Gated DeltaNet + 1 Qwen Sparse Attention) layout, 256 experts with 8 routed + 1 shared, and a native 1,048,576-token context window. Qwen4's hybrid linear/sparse attention is the stated reason for the reduced KV footprint and long-context speed. Artificial Analysis scores it 25 on its Intelligence Index (open-weight 4B–40B class median 11), with text/image/video input, ~984k usable ctx, and $0.06/$0.36 per M tokens on the Qwen Cloud endpoint. Note: prior fires flagged the Qwen4 architecture support (Transformers #51678, llama.cpp #33626) but explicitly noted "no official weights yet" — the weights themselves are new in this window.
+- **Why it matters:** This is the reference checkpoint that turns weeks of Qwen4-preview community quants into a supported, licensable mainline. It re-bases every prior Qwen4 spin and gives hardwareSizers a real FP8/BF16 weight layout to plan against.
+- **Local inference:** FP8 weights ≈39.7 GB plus a 20.5 GB n-gram table in host RAM, and a ~2B MTP head — so single 24GB-class cards need offload; 48GB (RTX 6000/Mac 512GB) or DGX Spark 128GB unified memory fits it comfortably at 4-bit. Unsloth's guidance: with the Engram (n-gram) table offloaded to SSD, a 3-bit GGUF runs in ~18 GB RAM. day-0 engines: llama.cpp, Ollama, Unsloth Desktop, MLX, LiteRT-LM, SGLang, vLLM, TokenSpeed.
+- Sources: "Qwen4-35B-A3B" model card, Hugging Face (fetched 2026-12-04) https://huggingface.co/Qwen/Qwen4-35B-A3B ; "Qwen4 35B A3B — Intelligence, Performance & Price Analysis", Artificial Analysis, 2026-12-04 https://artificialanalysis.ai/models/qwen4-35b-a3b ; HN front-page launch thread, 2026-12-04 02:12Z https://news.ycombinator.com/item?id=50755448
 
 ## Community spins and quantizations
 
-**Day-0 quant wave: flint NVFP4, Inkling-2-Mini EXL3, and a fresh i1 ladder**
-*Event dates: 2026-12-03, 17:38–18:06 EST (Hugging Face createdAt timestamps)*
-
-The in-window Hugging Face feed was dominated by tiers of previously reported models rather than new base weights. Highlights: **wrenwar/flint-v1.1-nvfp4-gguf** (22:41Z) brings an NVFP4 GGUF of RecursiveSI's 39.8B-A2.5B coding MoE; **needmorevramog/Inkling-2-Mini-exl3-4.0bpw** (22:48Z) adds a 4.0 bpw EXL3 quant of Inkling-2-Mini, joined by **Mananite**'s Caveling-Abliterated Q4/iQ4_XS tier (22:46Z) and **zapabobouj**'s Memory45 MemT episodic-memory adapter GGUF (22:58Z). **mradermacher/Vex-35B-A3B-CyberAgent-i1-GGUF** (22:58Z) and **Andikaasaputraa/viwan-26b-a5b-iq4-nl** (23:06Z) extend the imatrix ladder. Feed coverage is partial (~100-record createdAt cap), so earlier-window uploads may be missing.
-
-**Why it matters:** NVFP4 and 4-bit EXL3 tiers of coding MoEs and small multimodal models are what actually make these models fit on 16–24 GB cards; the absence of new base weights means the news is about bit-width and hardware fit, not capability.
-
-**Local inference:** 4.0 bpw EXL3 and NVFP4 GGUF tiers target 16–24 GB single-GPU cards; iQ4_XS/iQ4_NL tiers and the 4B decision-model GGUF run on CPU/Apple Silicon.
-
-Source: Hugging Face models API (createdAt-sorted, in-window entries), 2026-12-03 — https://huggingface.co/api/models?filter=gguf&sort=createdAt&direction=-1&limit=100
+**Qwen4 day-0 quant wave: first-party GGUFs + low-bit/AMD builds land same-day**
+*Event date: 2026-12-04 (all repos created in-window, 10:00–14:10Z).*
+Within hours of the weights, the quant layer moved. First-party GGUFs appeared under ggml-org and Unsloth (Unsloth Dynamic v3.1, MTP head retained in every quant). Huawei Computing Systems Lab published official MACaQ-R refines at 2.75-bit (23.85 GB) and 3-bit, running on stock llama.cpp — the 2.75-bit file is a single 56B-param qwen4exp GGUF under Apache-2.0. kingjones777 shipped a ROCmFP4 "STRIX_LEAN" build for Ryzen AI Max+ 395 (gfx1151, 128 GiB unified): 95.5 tok/s generation and 2,716 tok/s prompt processing on a 3,231-token prompt vs 72.6/1,599 for official Q4_K_M, at ~1% perplexity delta — needs Super ROC 0.22.0+. markldn re-laid the unsloth Q8_0 into Strata's format for a single Radeon AI PRO R9700 32GB + 123GB RAM, reporting ~55 tok/s decode (75–90 with DFlash2, peak 112 on code) and passing a long-context "code word" test out to 837k tokens. A cluster of abliterated/uncensored spins (SC117, aimeri, OpenferenceLabs, dmognie/OBLITERATED, carsenk/ROGUE) also uploaded in-window.
+- **Why it matters:** These are the tiers that decide whether Qwen4 actually runs on a 16–32GB card or only on 48GB+/Spark hardware. The Huawei 2.75-bit and AMD FP4 builds are the first credible sub-24GB and AMD-native paths, respectively.
+- **Local inference:** 2.75-bit MACaQ-R 23.85 GB → 24GB card class; ROCmFP4 34.51 GB → Strix Halo / 128GB unified; Strata Q8_0 37 GB + 21.8 GB n-gram shard → 32GB R9700 + big system RAM. Note the markldn author reports the Strata pack is not bit-exact vs reference and no PPL/KL comparison was run — treat speed as indicative.
+- Sources: "Qwen4-35B-A3B-MACaQ-R-2.75bit-GGUF", Huawei CSL / Hugging Face, created 2026-12-04 11:38Z https://huggingface.co/huawei-csl/Qwen4-35B-A3B-MACaQ-R-2.75bit-GGUF ; "Qwen4-35B-A3B-ROCmFP4-GGUF", kingjones777 / Hugging Face, created 2026-12-04 13:26Z https://huggingface.co/kingjones777/Qwen4-35B-A3B-ROCmFP4-GGUF ; "Qwen4-35B-A3B Q8-Strata", markldn / Hugging Face, created 2026-12-04 12:11Z https://huggingface.co/markldn/Qwen4-35B-A3B-Q8-Strata ; HF GGUF createdAt feed (in-window sweep) https://huggingface.co/api/models?sort=createdAt&direction=-1&limit=100&filter=gguf
 
 ## Inference software and benchmarks
 
-**Unmodified 748B DeepSeek-V4.1-Flash on one RTX 4090 — 78.8 tok/s, with a filmed receipt**
-*Event date: 2026-12-03 (Axel Labs research post; HN 15:30 EST; founder Q&A 16:15 EST)*
+**Day-0 engine support: vLLM and SGLang recipes, llama.cpp v1.1.1 bump**
+*Event date: 2026-12-04 (commits 02:00–13:40Z).*
+vLLM merged "[Recipe] Add Qwen4-35B-A3B" (#71737, 02:14Z) and "Enable Qwen4-35B-A3B FP8 on M890" (#71741, 03:04Z), alongside a Kimi-K3.1-Pro B200 AgentX preset (#71796). SGLang added the Qwen4 cookbook (#55185, 02:09Z), a follow-up verifying Qwen4 FP8 on M890 and disabling it on 810E (#55188, 06:15Z), and a nine-PR quantized-MoE LoRA series (#51917–#51924). llama.cpp bumped to v1.1.1 (07:17Z), with a same-day fix recognizing Q4_K in the `-hf` default quant preference (#33686), BF16 K/V support in Metal (#33608), and a hexagonal CONV_2D/3D chunked tile solver (#32989).
+- **Why it matters:** Server-side Qwen4 serving and consumer-side quant default handling are no longer "preview" — they are in mainline release branches the day the weights appeared.
+- **Local inference:** llama.cpp v1.1.1 + Unsloth/ggml-org GGUFs are the 16–48GB path; vLLM/SGLang Qwen4 recipes target H200/M890/B300-class GPUs and Spark-class unified memory.
+- Sources: vLLM commit stream (Qwen4 recipes #71737/#71741), GitHub, 2026-12-04 https://github.com/vllm-project/vllm/commits/main ; SGLang commit stream (Qwen4 cookbook #55185/#55188, LoRA series), GitHub, 2026-12-04 https://github.com/sgl-project/sglang/commits/main ; llama.cpp commits (v1.1.1 #33672, Q4_K pref #33686), GitHub, 2026-12-04 https://github.com/ggml-org/llama.cpp/commits/master
 
-Axel Labs published a demo of its closed-source Axel Engine serving the full 748-billion-parameter DeepSeek-V4.1-Flash at its original release precision (510.3 GB of FP8+MXFP4 weights) on one machine with a single active 24 GB RTX 4090 and one AMD EPYC 9534 socket, using 468.1 GiB of resident host RAM. A filmed run generating 6,862 tokens took 91.61 s — 78.76 tok/s decode and 74.91 tok/s end-to-end including a 4.50 s first token; a separate set of 18 short prose and code requests averaged 42.81 tok/s aggregate decode with DSpark speculative decoding enabled. A second test over a 127,993-token log retrieved three exact values with a 196.90 s time-to-first-token. The post includes original-speed video, exact prompt, raw SVG, and SHA-256 checksums. HN reaction was sharply focused on cost: commenters estimated ~$26,000 just for 12×48 GB ECC-registered DDR5, putting the whole machine near $30–35k, with several arguing a 512 GB M5 Ultra Mac Studio would be a faster comparator.
+**Same-day H200 benchmark: Qwen4-35B-A3B vs Qwen3.8-27B**
+*Event date: 2026-12-04 (measured and published 2026-12-04).*
+Gurubase benchmarked both models on one H200 SXM 141GB with vLLM and SGLang, real text, MTP on/off. Single-user decode (vLLM, MTP3, 1k/1k English prose): 353 vs 219 tok/s (1.6×); source code 442 vs 245; 128 concurrent: 5,813 vs 3,499 tok/s/GPU (1.6×), and 8,266 vs 4,238 on 1k/8k where 8 Qwen3.8 requests timed out. A 32k prompt reached first token in 0.71s vs 2.04s (2.9× sooner); at 32 concurrent long prompts, 1,044 vs 367 tok/s/GPU. Under MLPerf-style interactive limits (TTFT p99 ≤500ms, TPOT p99 ≤30ms) with one draft token, Qwen4 held 6 req/s vs Qwen3.8's 3.5. vLLM reported 4.29M tokens of NVFP4 KV cache for Qwen4 vs 0.96M for Qwen3.8's BF16 — 4.5× on the same card. Caveats: one H200, FP8 weights, one run per point (~3% noise), quality not evaluated, Blackwell/NVFP4 weights out of scope.
+- **Why it matters:** It is an unusually complete, reproducible same-day measurement of what the new architecture buys: the win is concentrated in long context and under load, not just single-stream decode. It also shows SGLang materially behind vLLM here until its request cap and graph batch were retuned.
+- **Local inference:** H200 141GB, ~40GB FP8 weights + 20.5GB n-gram in host RAM; the 4.29M-token NVFP4 KV result points to why the sparse-attention design matters more than raw active-parameter counts for long-context serving. Not a 5060 Ti-class result.
+- Sources: "Qwen4-35B-A3B vs Qwen3.8-27B on one H200: vLLM and SGLang, benchmarked", Gurubase Blog, 2026-12-04 https://gurubase.io/blog/2026/qwen4-35b-a3b-vs-qwen3-8-27b-h200-vllm-sglang-benchmark/
 
-**Why it matters:** It is a careful, receipt-backed demonstration that full-precision 700B-class inference no longer needs a rack of HBM cards — but it moves the bill from GPUs to host memory, and the engine is proprietary, so the result is not reproducible by the community.
+### Also noted
+- **V-Color 128GB DDR5-8000 OC RDIMM (single-module workstation memory)** — TechPowerUp PR, 2026-12-04 11:27Z; capacity-per-module news relevant to RAM-offload workstations, but a press release with no AI benchmark. https://www.techpowerup.com/rss/news
+- **YMTC to overtake SK hynix in NAND output by Q4 2027** — TechPowerUp, 2026-12-04 06:59Z, citing Omdia; capacity/supply signal for KV-cache and model storage, no local-AI numbers. https://www.techpowerup.com/rss/news
 
-**Local inference:** One 24 GB RTX 4090 plus one EPYC 9534 and ~468 GiB of host RAM; ~78.8 tok/s decode on a long run, ~42.8 tok/s on short prompts. Not a 16 GB-card fit.
-
-Source: "Unmodified 748B DeepSeek-v4.1-Flash on one RTX 4090," Axel Labs, 2026-12-03 — https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090
-Source: HN thread 50751970 (113 points, founder comments), 2026-12-03 — https://news.ycombinator.com/item?id=50751970
-
-**Overnight engine merges: ROCm MXFP4, Blackwell indexer fixes, Cosmos3 perf, Vulkan pool1d**
-*Event dates: 2026-12-03, 13:37–18:12 EST (GitHub commit timestamps)*
-
-In-window default-branch merges: **vLLM** added routed-expert capture on monolithic MXFP4 experts (#70889) and fixed Mooncake KV-store save length counting scheduled spec-decode drafts (#68262), alongside a PP microbatch cap (#70906) and ROCm indexer despecialization (#71149). **TensorRT-LLM** fixed ThrowawayTopK races in the Blackwell DSA/CSA2 indexer with dynamic grid, zero-copy and FP4MQA L2-evict/PDL paths (#23149), refactored Kimi K3 weight loading (#20717), and migrated FLUX 3 to the VC attention config (#23326). **SGLang** landed Cosmos3 simulation-model perf work (#50961), DCP relayout pack-window splitting (#54812), AMD custom-all-reduce expandable-segment support (#49339), and Nemotron-labs diffusion AR/block-diffusion support (#48943). **llama.cpp** merged an RPC stale-alloc-size cache fix (#33611), a Vulkan subgroup shader for pool1d (#33221), and a Hexagon conv2d_dw split with f16/f32 mixed-type support (#32982); nightly b12972 published after the window close.
-
-**Why it matters:** The ROCm and Vulkan/Hexagon changes widen memory-bound MoE and mobile-NPU inference; none is a headline speedup, but together they change what runs where on AMD, Intel-adjacent Vulkan, and Qualcomm Hexagon hardware.
-
-**Local inference:** vLLM MXFP4 MoE (ROCm/MI-series) and TRT-LLM FP4MQA indexer paths are datacenter/Blackwell; llama.cpp Vulkan pool1d and Hexagon conv2d_dw target consumer GPUs and Snapdragon-class NPUs.
-
-Source: GitHub commit APIs (vLLM, TensorRT-LLM, SGLang, llama.cpp), 2026-12-03 — https://github.com/vllm-project/vllm/commits/main · https://github.com/NVIDIA/TensorRT-LLM/commits/main · https://github.com/sgl-project/sglang/commits/main · https://github.com/ggml-org/llama.cpp/commits/master
+## Just missed the window (footnote, first and only time)
+- **Marvell exits native UALink switch development** — Tom's Hardware published a detailed piece in-window (2026-12-04 12:00Z), but the underlying disclosure was Matt Murphy's remarks on Marvell's Q3 FY2027 earnings call on **Dec 1**, out of window and older than prior fires. Marvell keeps UALink-over-Ethernet, sees "no longer a market" for dedicated UAL switches; first Ethernet scale-up switches expected 2027. Event date governs — documented once, never re-listed. https://www.tomshardware.com/networking/ualink-adopters-drop-the-technology-as-marvell-cancels-native-ualink-switches-as-they-say-in-the-networking-business-ethernet-always-wins-says-ceo-during-earnings-call
 
 ## Coverage notes
-
-- **4 verified report units** (1 hardware lead, 1 benchmark lead, 1 quant roundup, 1 engine-merge roundup); 0 new base-weight releases; 0 "just missed the window" footnotes added.
-- **Ledger dedupe:** ~12 candidates suppressed as already reported — MedGemma 2, Qwen4 support (#51678/#33626), StreamAPD-4B/Flint first-party GGUFs (13:26 fire), the 08:50-fire overnight merge waves, majestic-prometheus, and Canva's Qwen3.5-4B self-host pipeline. ~6 suppressed as out-of-scope or out-of-window: FLUX 3.1 Image (API-only), Jensen/export-control/NSA-crypto policy items, MiniMax M4 (pre-window), and the IDC memory-price story (pre-window).
-- r/LocalLLaMA lane dead (anonymous Atom 404 + 429); HN river and Techmeme carried no additional in-window local-AI stories; VideoCardz, Tom's Hardware, ServeTheHome and The Register had no other in-window hardware items. web_search backend returned no results on two of four queries. Hugging Face createdAt feed partial (~100-record cap); GitHub commit JSON capped near 40k chars, so per-repo counts are lower bounds.
+- **Verified in-window report units:** 8 (1 model release, 1 community-quant roundup, 2 inference-software/benchmark, 2 also-noted hardware/supply, 1 first-time just-missed footnote; the engine-support item bundles several commits). Counting unit = distinct underlying event/roundup, not individual repos or commits.
+- **Candidates suppressed as already-reported (ledger):** Qwen4 architecture support (Transformers #51678, llama.cpp #33626), Amazon Ergo (#71117/#54468 + GGUF ladders), MedGemma-2, retail RTX 5060 Ti deal, "16 A800 GPUs trained military-spotting AI" (out of scope), NVIDIA CEO/export-control/policy items, SimplyAnalyzer open-weight commentary (no local-AI event). Repeat "Just missed" footnotes from prior fires were not repeated.
+- **Coverage limitations:** web_search backend failed all queries ("No results found / Nous account unavailable"); recovered via Bing HTML and direct outlet RSS rivers. r/LocalLLaMA lane dead (anonymous Atom 404 + search.rss 429/404) — community lane covered via HN Algolia by-date river and HF createdAt API instead. HF createdAt feed is capped (~100 records/query) — the quant wave is partial. VideoCardz feed returned empty on repeated fetches. Two deep-link guesses (V-Color, Register open-weight-China piece) 404'd; those items are cited to their in-window feed entry only and marked accordingly.
+- **Window integrity:** no item from before 2026-12-03 18:14 EST was promoted to a lead; the Marvell/UALink item is footnoted with its true Dec 1 event date.
