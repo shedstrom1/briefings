@@ -1,77 +1,72 @@
-# AI News Briefing — DeepSeek gates frontier open weights; Google ships MedGemma 2 for local GPUs
+# AI News Brief — December 3, 2026, 17:00 ET: One-GPU inference milestones, a free agent terminal, and robot-ethics rules
 
-**Window:** 2026-12-03 07:00 → 12:28 EST (12:00 fire, covering the previous 5 hours). New items only; deduped against the reported ledger.
+**Window:** 2026-12-03 12:00 EST → 17:00 EST (previous fire → now; new items only).
 
 **TL;DR**
-- **DeepSeek published a systemic-risk release policy** that can keep frontier models off the open-weight channel unless an internal safety margin is documented — a direct challenge to the assumption that every new DeepSeek flagship ships as MIT-licensed weights.
-- **Google released MedGemma 2**, an open Gemma-4-based clinical model in 26B-MoE (4B active) and E4B sizes with native tool calling and day-0 llama.cpp, Ollama, MLX and vLLM support; the E4B fits a 24 GB RTX 4090 or ~4–5 GB on-device.
-- **Mistral unveiled Crashtral**, a 1.5B physics foundation model that predicts vehicle-crash deformation in seconds from 40,000+ simulations, with open weights promised on Hugging Face in January 2027.
-- **Update:** at his first public Senate Banking testimony, Jensen Huang said he did not believe Megaspeed was diverting chips and that Nvidia put it on a no-ship list in 2025.
+- **A 748B model on one RTX 4090:** Axel Labs served the unmodified 510.3 GB DeepSeek-V4.1-Flash checkpoint at release precision on a single 24 GB card plus ~468 GiB of host RAM, sustaining ~79 tok/s decode — with a filmed proof packet.
+- **Obit Mallard 1.0-27B** cut the KV cache of Qwen3.8-27B by 5.2×, fitting the full 262K-token context in ~21 GB at 4-bit weights, with GGUFs for llama.cpp.
+- **Rex, a free self-hostable terminal built to be driven by agents**, dropped its waitlist and opened to everyone; the launch drew 529 points on Hacker News.
+- **China's MIIT proposed mandatory humanoid-robot standards** barring deliberate emotional dependence and requiring machine self-identification plus a user opt-out.
+- **Post-quantum work moved from pledge to shipping code** — Tailscale shipped PQC key exchange in v1.106 and Let's Encrypt published its algorithm-transition plan.
 
 ## Models and local inference
 
-**DeepSeek formalizes conditions for withholding frontier open weights** — LEAD
-Event date: 2026-12-03 (Reuters wire ~12:08 ET).
-DeepSeek published a summary of its Systemic Risk Management Policy, sorting candidate models into three tiers against the strongest available open-weight model and the leading closed model, across four risk domains: cyber-offense, chemical/biological, harmful manipulation and loss of control. L1 models (below the best open-weight reference) clear standard evaluation; L2 (at or above it) require red-team analysis, mitigations and sign-off from an AI Technology Ethics Committee of at least seven members; L3 (at the closed-model frontier) can reach the open-weight channel only if analysis concludes with an internally documented margin of safety, otherwise the model stays internal or API-only. Every open-weight candidate is retested with service-layer safeguards disabled, since those filters do not travel with downloaded weights. Already-downloaded MIT-licensed weights are unaffected — the policy governs future releases.
-**Why it matters:** DeepSeek is the most influential open-weight lab to put a written, channel-specific gate on its best models. Builders who assumed each new flagship would land as permissive weights should plan for an API-only release or a generation behind. This is a policy about what *may* happen; no current model has been reclassified.
-**Local inference:** the policy explicitly weighs local deployment and community safety tools as defensive value, but the practical effect is that a future frontier DeepSeek release may not produce downloadable weights at all. Existing R1/V-series weights remain yours under MIT.
-Sources:
-- "DeepSeek says it may withhold its most capable models from open release over safety risks" — Startup Fortune, 2026-12-03 — https://startupfortune.com/deepseek-says-it-may-withhold-its-most-capable-models-from-open-release-over-safety-risks/
-- "DeepSeek Requires Safety Margin for Frontier Open-Weight Releases" — Unite.AI, 2026-12-03 — https://www.unite.ai/deepseek-requires-safety-margin-for-frontier-open-weight-releases/
-- Reuters (Eduardo Baptista), "China's DeepSeek sets limits on open-source models as global AI safety fears mount," surfaced on Techmeme ~12:08 ET — https://www.techmeme.com/
+**Unmodified 748B DeepSeek-V4.1-Flash runs on one RTX 4090**
+*Event date: 2026-12-03 (afternoon ET).*
+Axel Labs reports serving the full 748-billion-parameter DeepSeek-V4.1-Flash at its release FP8 + MXFP4 precision — a 510.3 GB checkpoint — on one machine with a single 24 GB RTX 4090 and one AMD EPYC 9534 socket. The Axel Engine held 468.1 GiB of resident host RAM. On a filmed request the model emitted 6,862 tokens in 91.61 seconds (78.76 tok/s decode, 74.91 tok/s end to end); a separate 127,993-token needle-retrieval test returned three exact values with thinking enabled. A proof packet publishes the exact prompt, output and checksums. This is a vendor demonstration, not an independent benchmark.
+**Why it matters:** It shows a frontier-scale open model can be served interactively on one consumer GPU if you trade VRAM for a large host-memory pool — a concrete data point for CPU-offload builds.
+**Local inference:** The 24 GB GPU handles the hot path while capacity comes from ~468 GiB of system RAM; this is a host-RAM-bound recipe, not a 24 GB-only trick.
+Source: Axel Labs, "Unmodified 748B DeepSeek-V4.1-Flash on one RTX 4090," 2026-12-03 — https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090
+Source: Hacker News story (surfaced 15:30 EST, 84 points), 2026-12-03 — https://news.ycombinator.com/item?id=50751970
 
-**Google releases MedGemma 2 — open clinical model with tool calling, sized for local GPUs**
-Event date: 2026-12-03 (Google blog; HN submission ~12:22 ET).
-Google shipped MedGemma 2, built on Gemma 4, in two sizes: a 26B mixture-of-experts activating 4B parameters per token (~58 GB inference memory, for on-prem servers and single 80 GB GPUs such as RTX PRO 6000/H100/A100) and an E4B (~18 GB at 16-bit; ~4–5 GB in mixed 4/8-bit LiteRT-LM builds). It adds native chain-of-thought plus structured function calling so applications can query FHIR/electronic health records, generate sandboxed Python for clinical scores, and cite PubMed or hospital guidelines. Versus Gemma 4, Google reports relative gains of 6–9% on MedAgentBench, 31% F1 on AgentEHR for the 26B (over 2.5× for E4B), and 10–56% on MedCalc-Bench. HAI-DEF models are starting points requiring validation, not direct clinical tools.
-**Why it matters:** a fresh open model with day-0 support across llama.cpp, Ollama, Unsloth, MLX and vLLM — unusual for a release this specific about tool use and grounded citation.
-**Local inference:** E4B at 16-bit fits a single 24 GB RTX 4090/L4 or a 24 GB+ MacBook Pro; the mixed-precision build runs on phones and desktops via LiteRT-LM.
-Sources:
-- "Introducing MedGemma 2: our most advanced open model for healthcare" — blog.google, 2026-12-03 — https://blog.google/innovation-and-ai/technology/health/medgemma-2/
-- "Introducing MedGemma 2: Our most capable open model for health AI developers" — research.google, 2026-12-03 — https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/
+**Obit Mallard 1.0-27B: Qwen3.8-27B with a 5.2× smaller KV cache**
+*Event date: 2026-12-03 (early afternoon ET).*
+Obit Research published Mallard 1.0-27B, an Apache-2.0 conversion of Qwen/Qwen3.8-27B that leaves the 48 Gated-DeltaNet layers bit-identical and rewrites the 16 full-attention layers with multi-head latent attention, DeepSeek Sparse Attention (top-4,096) and on-policy distillation. The KV cache at 262,144 tokens is 3.32 GB versus 17.18 GB for the f16 original, and weights-plus-cache at 4-bit is ~21 GB versus ~35 GB. Paired benchmarks show MMLU-Pro 83.4 vs 80.8 and HumanEval+ 94.51 vs 91.46; IFEval strict falls 4.5 points, and hard math and science need an ~80K thinking budget. GGUFs span UD-Q2_K_XL to BF16 for llama.cpp. Self-published; agentic tool use and safety were not measured.
+**Why it matters:** Cache size, not weight size, is often the binding constraint for long-context local inference; a 5.2× reduction makes 262K context practical on 24 GB-class hardware.
+Source: Hugging Face model card, 2026-12-03 — https://huggingface.co/obitresearch/Obit-Mallard-1.0-27B
+Source: Hacker News "Show HN" (13:18 EST), 2026-12-03 — https://news.ycombinator.com/item?id=50750116
 
-**Mistral unveils Crashtral, a 1.5B physics model for crash simulation**
-Event date: 2026-12-03 (The Decoder, 09:00 ET).
-Mistral's first physics foundation model applies a transformer to vehicle crash mechanics, tokenizing digital meshes (including weld, joint and mount tokens) and predicting node-level deformation to the millimeter at five-millisecond intervals. Trained on 40,000+ full-vehicle simulations across eight designs, sizes from 29M to 1.5B parameters followed language-model-style scaling laws; the 1.5B beat comparably trained single-vehicle baselines and needed 44 simulations to adapt to a new truck design versus 108 for the baseline. A single H200 handles 30M-node meshes; Stellantis and TCS are testing it. Weights are slated for Hugging Face from January 2027.
-**Why it matters:** a domain-specific foundation model showing that transformer scaling transfers to engineering physics — but the open weights are a January 2027 promise, not a today download.
-**Local inference:** no local-hardware claim; H200-class compute is cited for production meshes.
-Source:
-- "Mistral AI applies language model architecture to vehicle crash physics" — The Decoder, 2026-12-03 09:00 ET — https://the-decoder.com/mistral-ai-applies-language-model-architecture-to-vehicle-crash-physics/
-
-**Majestic Labs books $600M+ in orders for memory-first Prometheus server**
-Event date: 2026-12-03 (industry coverage ~08:30 ET).
-Majestic Labs says it secured more than $600 million in customer orders for Prometheus, a memory-first AI server it claims sustains up to 23× as many "effective agents" per dollar as Nvidia's GB300 NVL72 on a 5T-parameter model at 200 tok/s per agent (7.6× versus Vera Rubin NVL72 at 250 tok/s). Each server is specified up to 256 TB of high-speed memory (up from 128 TB at the April unveiling), with custom Ignite ARM/RISC-V processing units and support for PyTorch, vLLM and Triton. The figures are projections from a performance model replaying 393 public AgentX sessions, not measurements on shipping hardware; lead customers get systems in 2027.
-**Why it matters:** a memory-first challenger with real order volume is a credible bet that agentic workloads are bound by KV/context memory, not raw FLOPs — though every performance claim is vendor-modelled.
-**Local inference:** the thesis (context residency over compute) is the same constraint local operators hit, but this is rack-scale 2027 hardware, not a desktop option.
-Source:
-- "Majestic Labs Books Orders for Memory-First Prometheus AI Server" — Unite.AI, 2026-12-03 — https://www.unite.ai/majestic-labs-books-orders-for-memory-first-prometheus-ai-server/
+**llama.cpp adds Qwen4 mainline support; vLLM, Ollama and SGLang quiet**
+*Event date: 2026-12-03 (afternoon ET).*
+The llama.cpp release river added several builds in the window, headlined by b12969 ("model: qwen4", #33626) and a Vulkan pool1d subgroup shader (#33221); b12971 fixed an RPC allocation-cache overrun that could reuse a small-src size for a larger tensor (#33611). No versioned vLLM, Ollama or SGLang GA landed in-window.
+**Why it matters:** Mainline Qwen4 support is the local-runtime precondition for the open-weight Qwen4 models Alibaba has promised.
+Source: GitHub releases page (timestamps as displayed), accessed 2026-12-03 — https://github.com/ggml-org/llama.cpp/releases
 
 ## Agent tools
 
-No major agent-framework release was disclosed inside this window. Minor self-published tooling that surfaced on Hacker News in-window (unverified, community-built):
-- Show HN: Orc — compose coding agents into inspectable workflows (~12:00 ET) — https://synapse.github.io/orc/
-- Rev.ng Studio — a decompiler for your agent (~12:02 ET) — https://rev.ng/blog/introducing-revng-studio
-- Show HN: tinyagent — a ~600-line TypeScript ReAct loop (~12:18 ET) — https://github.com/riverlee798/tinyagent
-- Dew, an Arc-alternative browser with MCP-connected AI agents, was covered in-window (Mac-first) — https://techcrunch.com/category/artificial-intelligence/feed/
+**Rex opens to everyone: a free, self-hostable terminal that agents can drive**
+*Event date: 2026-12-03 (12:20 EST surfacing).*
+Superlogical removed the waitlist for Rex, a terminal that pairs a native front end with a multiplexer back end and is designed to be driven by agents and scripts via a CLI (`rex run`, `rex wait`, `rex capture`) and Lua. Two months of beta sent invitations to just under 140,000 people; the team says Rex is now a daily driver for tens of thousands. Clients cover macOS, iPhone and iPad, with a Rex server for Linux, Windows and FreeBSD; sessions survive disconnects, crashes and reboots. It is free, needs no account, self-hosts, and ships with no telemetry. The launch drew 529 points and 201 comments on Hacker News.
+**Why it matters:** Agent tooling is moving down to the terminal layer where long-running jobs actually live; a durable, scriptable session substrate is directly useful for coding agents and remote workflows.
+Source: Superlogical, "Rex is now available to everyone," 2026-12-03 — https://www.superlogical.com/updates/rex-available-to-everyone
+Source: Hacker News story (12:20 EST, 529 points), 2026-12-03 — https://news.ycombinator.com/item?id=50749139
+
+**Also noted (agent tools):** OpenLune, "AI Development Environments as Code" (Show HN, 16:45 EST) — https://news.ycombinator.com/item?id=50752911 — and Zmb-audit, a zero-dependency Python AST auditor for AI-generated dead code (16:51 EST) — https://news.ycombinator.com/item?id=50752974. Both are self-published early releases.
 
 ## AI security and governance
 
-**Update on previously reported (ledger: megaspeed-entity-list saga): Huang's first public Senate testimony**
-Event date: 2026-12-03 (testimony ~10:45 ET onward).
-In his first public appearance before the Senate Banking Committee, Jensen Huang said he "did not believe Megaspeed was diverting chips," and that general counsel Tim Teter put Megaspeed on a no-ship list in 2025 after the company refused a boxed-server inspection during a site visit. He said the board "did not ask me to leave," described the Alice Huang relationship as running from late 2024 into early 2026, and said lawyers told him he need not disclose the affair to the government. Senators of both parties pressed him on China chip sales and alleged deception; he separately said he believes Nvidia chips are being smuggled.
-**Why it matters:** a material new development on a saga tracked across prior editions — an on-record account that conflicts with earlier private testimony and sharpens the export-control and investor-disclosure questions.
-Sources:
-- TechCrunch AI feed, "Huang explains why Nvidia banned Megaspeed in June 2025" (16:40 UTC / 11:40 ET) and related live coverage — https://techcrunch.com/category/artificial-intelligence/feed/
-- Techmeme live river (timestamped dispatches ~12:13 ET) — https://www.techmeme.com/
+**Update on previously reported (PQC-8-company-pledge): post-quantum work moves from pledge to shipping code**
+*Event date: 2026-12-03 (afternoon ET).*
+Tailscale shipped post-quantum key exchange in v1.106 (Hacker News, 232 points); Let's Encrypt published "Cryptographic Algorithm Plans and Recommendations"; and The Guardian framed the eight-company joint statement as "no longer a drill." Separately, a claim that a frontier AI found a classical attack on elliptic-curve discrete log circulated on X — unverified, and consistent with the earlier, still-unsubstantiated lattice-crypto claims in this saga. The primary Tailscale page could not be fetched from this host, so that release detail rests on the Hacker News listing.
+**Why it matters:** The cryptography story is shifting from a policy pledge to concrete implementation choices that operators now have to make.
+Source: Hacker News story (13:29 EST, 232 points), 2026-12-03 — https://news.ycombinator.com/item?id=50750276
+Source: Let's Encrypt, "Cryptographic Algorithm Plans and Recommendations," 2026-12-03 — https://letsencrypt.org/2026/12/03/crypto-algorithms
+Source: The Guardian, "'No longer a drill': OpenAI, Anthropic and Microsoft call for urgent switch," 2026-12-03 — https://www.theguardian.com/technology/2026/dec/03/microsoft-google-apple-anthropic-open-ai-joint-statement-urge-to-switch-to-advanced-encryption
+Source: Hacker News story on the ECDLP claim (13:50 EST), 2026-12-03 — https://news.ycombinator.com/item?id=50750600
 
-**Also noted (governance):** Amazon banned AI toys that taught children about bondage and finding knives (The Verge, 11:24 ET) — https://www.theverge.com/rss/ai-artificial-intelligence/index.xml . Cloudflare pulled its post-quantum migration target from 2029 to 2027 and Germany's BSI joined the transatlantic warning — a follow-up to the already-reported crypto saga (The Decoder, 09:21 ET).
+**China's MIIT proposes mandatory humanoid-robot ethics standards**
+*Event date: 2026-12-03 (consultation opens Thursday).*
+Citing the Financial Times and Xinhua, The Independent reports that China's ministry of industry and information technology published draft mandatory national standards requiring humanoid robots to identify themselves as machines, to avoid encouraging emotional dependence, and to let users switch off emotional features — including active confirmation before intimate physical interaction. The proposals also require encrypted biometric storage, time-limited data retention, irreversible data destruction at end of life, and an unalterable unique device ID. A separate science-and-technology-ministry guideline issued Monday targets emotional manipulation of children, older people and people with disabilities. Public consultation runs one week.
+**Why it matters:** This is among the first concrete regulatory proposals aimed at AI companionship and embodied agents, in a sector Beijing expects to exceed 100,000 units in 2026.
+Source: The Independent, "China proposes rules to stop people falling in love with humanoid robots," 2026-12-03 — https://www.independent.co.uk/asia/china/china-rules-people-love-humanoid-robots-b3096103.html
+Source: Hacker News story (16:03 EST), 2026-12-03 — https://news.ycombinator.com/item?id=50752450
 
 ## Just missed the window
 
-- The European Commission's preliminary DSA finding that Meta failed to stop AI-generated scam ads on Facebook and Instagram (fine up to 6% of global turnover) broke around 06:30 ET, just before the 07:00 window open — https://www.bing.com/search?q=EU+Meta+Digital+Services+Act+scam+ads+December+3+2026 .
+- A coordinated **morning wave of model releases disclosed before 12:00 EST**, which belongs to the prior fire's window and is footnoted once rather than re-listed: **MiniMax M4** (2.74T/66B-active MoE, 1M context, MSA2 sparse attention with SSD KV offload, weights "within a few weeks"; 364 points on HN), **Ai2 Molmo 3** (open 4B/8B VLMs for 3D grounding), **Black Forest Labs FLUX 3.1 Image** (3-second 1 MP generation, 4K editing), and **Microsoft MAI-Transcribe 2.5** (65 languages, $0.10/hour of audio).
 
 ## Coverage notes
 
-- **Verified count:** 9 in-window items (4 lead/full-read: DeepSeek policy, MedGemma 2, Crashtral, Majestic; 1 material update: Huang Senate testimony; 4 minor/also-noted). Sources: Google (two official posts), The Decoder, Unite.AI, Startup Fortune, TechCrunch feed, Techmeme, The Verge feed.
-- **Dedupe gate:** roughly 9 candidates suppressed as already reported or already-footnoted — the NSA/CISA/ONCD + eight-company post-quantum pledge (reported this morning and 12-02 17:00), the Gemini-4 distillation-China item (12-03 07:00), llama.cpp/vLLM/SGLang build housekeeping (12-03 07:00), the "Bash and JSON" FreeHand harness (footnoted 12-02), the OpenAI–Grok Build reversal (cursor-grok-build-rebrand, 12-01), the Riemann/prize saga, and the AISI monitorability report (a 12-02 event).
-- **Tooling limits:** the web_search backend failed repeatedly (DuckDuckGo/Nous fallback unavailable); discovery used search-engine result pages via extraction plus timestamped rivers (Techmeme, Hacker News Algolia, The Decoder, TechCrunch, The Verge) and direct page fetches. Several article deep-links (Reuters, CNBC, individual TechCrunch) were auth-walled or unresolved, so those items are cited to the aggregator/feed pages actually fetched.
-- No padding: a thin midday window, reported as such.
+- Verified in-window items: 6 substantive — two model/local-inference leads, one engine note, one agent-tools lead and two governance/security items — drawn from roughly ten independently fetched sources. This is a genuinely thin afternoon window; no padding added.
+- Ledger dedupe: 20 candidates were suppressed as already reported (including one repeat "Just missed" footnote, EU-DSA-Meta-scamads, already footnoted at the 12:00 fire). Heavily re-covered items held back include the post-quantum pledge, the Huang/Megaspeed testimony, Gemini 4 Live and the Meta–Crux TPU lease.
+- Dead ends and limitations: Reddit's public lanes failed on both paths in this run — `search.rss` 404'd for "MiniMax M4" in r/LocalLLaMA and the `sub ... --sort new` listings returned 404 for r/LocalLLaMA and r/singularity — so the community lane is unavailable this edition, not a negative finding. The Hacker News timestamped river was used instead to anchor disclosure times. The Eastside Watch Redmond surveillance story (153 points) and BleepingComputer's 21-year-old Linux firewall flaw were excluded as out-of-window or non-AI events. The Tailscale blog, workerd.dev and two Microsoft AI news pages could not be fetched from this host; those items are labeled accordingly.
