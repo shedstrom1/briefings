@@ -1,79 +1,78 @@
-# AI Hardware & Local Models Brief — Intel Arc Pro B65 Super, Qwen4 Lands on 4GB Cards
+# AI Hardware & Local Models Brief — Fujitsu PHOTON 10×, Ergo on 8× DGX Spark, Qwen4 NPU Quants
 
-**Window:** 2026-12-04 08:42 EST → 2026-12-04 13:14 EST (midday fire, ~4.5h)
+**Window: 2026-12-04 13:14 EST → 2026-12-04 18:06 EST** (17:45 fire, running late; previous fire → now)
 
-**TL;DR**
-- **Intel launched the Arc Pro B65 Super** workstation GPU at 09:34 EST: same 20 Xe2 cores and 32GB as the B65, but 2.75 GHz / 260 W and a claimed 91% of the B70's AI-inference performance.
-- **Qwen4 (reported this morning) is now running across the whole local-VRAM ladder** — a 4.125-bpw TurboQuant tier, a GPU-free CPU quant, and a Strata fork that puts a 35B MoE on a 4 GB laptop card — all from new in-window uploads.
-- **vLLM merged native Qwen4 MoE support** (12:23 EST) plus load-time NVFP4 planning; **llama.cpp tuned its Vulkan flash-attention for RDNA3/4** at 13:04 EST.
-- **Two novel quantization schemes** — `qsa-kit` (bolt-on sparse attention for any GGUF) and the Synchopate "drop-in engram" trunks — change what existing models can do without retraining.
-- No new base-weight flagship was first-disclosed in this window; the model section is community spins only.
+- **Fujitsu claims ~10× transformer-inference throughput** with its Kozuchi PHOTON architecture, which converts open-weight models into a hierarchical form; it also trained a Japan-developed PHOTON 35B A3B that it says beats Gemma 4 26B A4B across 26 benchmarks.
+- **ServeTheHome got Amazon's 1.1T Ergo running on an 8× GB10 (DGX Spark) cluster** — 15.5–18.9 tok/s decode, ~890–1080 tok/s input, a 524K-token prompt in ~9m50s — after a 512GB Mac Studio couldn't hold it.
+- **Allwinner's V883** pairs a 4 TOPS INT8 NPU with five RISC-V cores and 4K AI-ISP for industrial vision, and **Minisforum cut the 192GB MS-S1 Max** (Ryzen AI Max+ 495) from $7,399 to $6,599 while swapping in the non-Pro APU.
+- **Qwen4 community quants moved to hardware-specific territory**: a Hexagon-NPU Q4_0 build needing 48GB+ Snapdragon, a DFlash2 speculative-decode draft, and an NVFP4 decensored quant hitting ~56 tok/s on DGX Spark.
 
 ## AI hardware and silicon
 
-**Intel launches Arc Pro B65 Super: 32GB, 2.75 GHz, 91% of B70 AI inference for workstation builds** — Event date: 2026-12-04 (09:34 EST). Intel added a higher-clocked variant of its Arc Pro B65 workstation GPU, keeping the 20 Xe2 cores, 160 XMX engines and 32GB GDDR6 on a 256-bit bus at 608 GB/s, but raising boost clock from 2.4 to 2.75 GHz and board power from 200 to 260 W. Intel's own benchmark suite puts the card at up to 91% of the Arc Pro B70's AI-inference performance despite the B70's 32 Xe2 cores and 256 XMX engines — a clock-and-power play, not a silicon change. Cards ship through AIB partners starting December 3; ASUS already has a UGen 32GB blower model, and pricing is partner-dependent (the standard B65 listed around $910–$1,450).
-- **Why it matters:** It targets the exact 32GB single-card slot where 27B-class and now 35B-A3B models fit, offering a cheaper route to B70-class inference throughput. The 91% figure is a vendor claim on a specific inference suite, not a general workstation or gaming result.
-- **Local inference:** 32GB VRAM class, ~608 GB/s; a single card holds Qwen3.8-27B / Qwen4-35B-A3B class models at 4-bit, and Intel promotes 4-card scaling for larger MoEs.
-- Source: "Intel Launches Arc Pro B65 Super Workstation Graphics Card", TechPowerUp, 2026-12-04 09:34 EST — https://www.techpowerup.com/355482/intel-launches-arc-pro-b65-super-workstation-graphics-card
-- Source: "Intel Arc Pro B65 Super Pushes Boost Clock To 2.75 GHz…", Wccftech, 2026-12-04 09:53 EST — https://wccftech.com/intel-launches-arc-pro-b65-super/
+**Fujitsu Kozuchi PHOTON: ~10× inference throughput via open-weight model conversion** (event: 2026-12-04)
+Fujitsu announced Kozuchi PHOTON, an architecture that restructures any transformer-based open-weight model into hierarchical "meaningful units" to cut inference compute and memory. In Fujitsu's own GPU tests (one PRIMERGY GX2580 M8s node, 4 of 8 NVIDIA B300s, 15:1 input:output, 90% KV-cache hit rate), converting Laguna S 2.1 (118B) yielded 11.4× inference throughput at ~1M-token long-document workloads and Inkling 2 Small (594B) 9.3×; the headline is "~10×." Fujitsu also trained PHOTON 35B A3B from scratch, scoring a 56.5% geometric mean over 26 benchmarks vs Gemma 4 26B A4B's 37.6%, and says the technique can collapse a ten-GPU-server coding workload to one. These are vendor-reported PoC numbers; customer trials began December 4.
+- Why it matters: it targets the inference-cost wall directly — if it generalizes beyond Fujitsu's stack, it changes how much hardware a given open-weight model needs.
+- Local inference: conversion applies to open-weight checkpoints; measured on 4× B300, with Fujitsu pledging future validation on its many-core, SVE2-equipped MONAKA CPU. No weights or converted artifacts have been published yet.
+- Source: Fujitsu Newsroom, "Fujitsu accelerates transformer-based LLMs up to 10x with new AI architecture and model conversion technology," 2026-12-04 — https://global.fujitsu/en-global/pr/news/2026/12/04-02
+- Source (surfacing): Hacker News, 2026-12-04 14:56 EST — https://news.ycombinator.com/item?id=50765976
+
+**Allwinner V883: 4 TOPS INT8 NPU industrial-vision SoC** (event: 2026-12-04)
+CNX Software detailed the V883, a five-core RISC-V vision SoC (quad XuanTie C907 at 1.8 GHz plus a 600 MHz E907 MCU) with a 4 TOPS INT8 NPU, 4K@30 AI-ISP, and interfaces for up to 16 HD cameras and two HD displays. A pin-compatible V883M variant drops to a 3 TOPS NPU. Allwinner is pitching it with ThunderWorkbench, an AI-assisted driver/tuning toolchain; SBCWiki found the extra V883M detail.
+- Why it matters: another low-power edge NPU option for multi-camera on-device inference, with the toolchain story aimed at shortening bring-up.
+- Local inference: embedded, 32-bit DDR3/LPDDR4X class, −40 to +85 °C; edge-camera class, not a workstation GPU target.
+- Source: CNX Software, "Allwinner V883 SoC features five RISC-V cores and a 4 TOPS NPU for industrial 4K AI vision applications," 2026-12-04 — https://www.cnx-software.com/2026/12/04/allwinner-v883-soc-features-five-risc-v-cores-and-a-4-tops-npu-for-industrial-4k-ai-vision-applications/
+
+**Minisforum cuts 192GB Ryzen AI Max+ 495 mini PC to $6,599, swaps in non-Pro APU** (event: 2026-12-04 15:59 EST)
+TechPowerUp reports Minisforum's MS-S1 Max line now offers the Ryzen AI Max+ 495 (non-Pro) alongside the Pro 495, with the 192GB unified-memory / 2TB-SSD config dropping from as high as $7,399 to $6,599 on Minisforum's shop. The chassis uses phase-change cooling for a claimed 160 W peak / 120 W sustained on the Radeon 8060S iGPU, with dual 10 GbE, dual USB4 V2 (80 Gbps), and a vacant PCIe Gen4 x4 slot.
+- Why it matters: price/perf movement on a 192GB unified-memory local-AI box matters for anyone sizing big-quant or long-context inference without discrete VRAM.
+- Local inference: up to ~160GB allocatable to the iGPU; desktop-class, expandable storage/network — a DGX-Spark-adjacent price point.
+- Source: TechPowerUp (Cpt.Jank), 2026-12-04 15:59 EST — https://www.techpowerup.com/355501/minisforum-swaps-out-ryzen-ai-max-pro-495-and-drops-price-on-ryzen-ai-max-495-mini-pc
+
+### Also noted (hardware)
+- ASUS unveiled the UGen Arc Pro B65 Super 32GB custom card — 20 Xe2 cores, ECC GDDR6, dual-slot blower, 2,750 MHz (14.6% above the 2,400 MHz reference) — a new AIB implementation of the previously reported Arc Pro B65 Super (TechPowerUp, 2026-12-04 15:45 EST).
 
 ## Model releases
 
-No new open-weight flagship was first-disclosed in this window. Qwen4-35B-A3B, its first-party GGUFs and day-0 recipes were already reported in the 08:42 and earlier fires; only community spins on those weights (below) are new here.
+No new first-party base-weight flagship was disclosed inside this window. The Qwen4-35B-A3B family, MedGemma 2, and Amazon Ergo were all reported in earlier fires; today's activity is community quantization and benchmarking of those weights (below), not a new release. Fujitsu's PHOTON 35B A3B (above) was announced but its weights were not published.
 
 ## Community spins and quantizations
 
-**YTan2000 ships two bespoke Qwen4 quant formats — TQT and FNT-512 — with the MTP draft baked in** — Event date: 2026-12-04 (12:58 EST). The repo quantizes Qwen4-35B-A3B to TurboQuant Trellis (TQT, 4.125 bpw, 31.36 GB, KLD 0.0580 vs BF16) and FNT-512 (TQ_XS, ~3.1 bpw, 27.19 GB, KLD 0.1074), both using Hadamard rotation before low-bit quantization and both embedding the native IQ4 MTP draft layer plus a 40,960-token pruned draft vocabulary. The custom `TQT` (type 306) and `FNT-512` tensor types require tqLLM 2.0.0+ and will not load in stock llama.cpp, Ollama or LM Studio; Apache-2.0.
-- **Why it matters:** A new quantizer family with published KLD figures, and the built-in MTP drafter means speculative decoding works without a separate draft file.
-- **Local inference:** TQ_XS targets 16 GB V100 / 24 GB GPUs; with `--qsa-from 4096` the TQT tier reaches 256K context on a single 24 GB RTX 3090 or Apple Silicon Mac.
-- Source: HF model card "YTan2000/Qwen4.0-35B-A3B-TQ", created 2026-12-04 17:58 UTC — https://huggingface.co/YTan2000/Qwen4.0-35B-A3B-TQ
+**Qwen4-35B-A3B quants go hardware-specific: Hexagon NPU, DFlash2 draft, NVFP4** (events: 2026-12-04 15:15–17:45 EST)
+The post-release Qwen4 quant wave turned toward specific accelerators in this window. `expedient-ai/CTRL-35B-A3B-NPU-Preview` (20:34Z) is a Qwen4-35B-A3B history-QA VLM finetune packed as a Q4_0 GGUF (36.2GB) in the two block formats llama.cpp's Hexagon HTP kernels implement, with the 20B n-gram engram kept in IQ4_NL on CPU; it needs a 48GB+ Snapdragon X system and has not yet been benchmarked on hardware. `linsonkurian/Qwen4-35B-A3B-Dflash2-GGUF` (22:40Z) converts the RadixArk DFlash2 checkpoint into a 0.4B BF16 speculative-decode draft sidecar (block size 8, `--spec-draft-n-max 7`). `BelleBall123/Qwen4-35B-A3B-heretic-NVFP4-GGUF` (20:15Z) abliterates Qwen4 (83→2 refusals/100, KL 0.036) and quantizes routed experts to NVFP4 at 43.8GB with MTP kept, reporting ~56 tok/s on a DGX Spark.
+- Why it matters: these are examples of quantization targeting a particular silicon path (Hexagon NPU, NVFP4, speculative decode) rather than generic GGUF ladders — the hardware fit is the point.
+- Local inference: 48GB+ Snapdragon X for the NPU build; ~44GB for the NVFP4 build; the DFlash2 draft is a companion to a Qwen4 target on ordinary local GPUs.
+- Source: Hugging Face model cards — https://huggingface.co/expedient-ai/CTRL-35B-A3B-NPU-Preview ; https://huggingface.co/linsonkurian/Qwen4-35B-A3B-Dflash2-GGUF ; https://huggingface.co/BelleBall123/Qwen4-35B-A3B-heretic-NVFP4-GGUF
 
-**Synchopate's MaxQ line runs Qwen4-35B-A3B with zero GPU, using swappable "engram" shards** — Event date: 2026-12-04 (12:42 EST). A donor-free GGUF lineup (Q8-Smart, MaxQ-32GB, MaxQ-24GB) built for commodity 24/32/64 GB CPU workstations, paired with llama-modchip v3.3.0. The trick is a modular `--ple` engram shard (MXFP4, SignedQ2_0, or a custom VQ3_64 type) that gets around Qwen4's 160M×128 PLE table being unquantizable by standard QK_K=256 K-quants; the 2.01 GB standalone MTP file is folded into `blk.40`, saving 0.8–1.1 GB and enabling RouteCrack 2.0 speculative decoding. Most trunks run on unmodified llama.cpp (b12981+); the 24 GB / VQ3_64 tier needs llama-modchip. Not loadable in Ollama or LM Studio.
-- **Why it matters:** It is a concrete path to running the day's flagship MoE on RAM alone, with published SHA-256 checksums and explicit runtime caveats.
-- **Local inference:** 24 GB / 32 GB / 64 GB system RAM, no GPU required for two of the three trunks; the 24 GB tier needs the custom-modchip runtime.
-- Source: HF model card "Synchopate/Qwen4-35B-A3B-MaxQ-GGUF", created 2026-12-04 17:42 UTC — https://huggingface.co/Synchopate/Qwen4-35B-A3B-MaxQ-GGUF
-
-**ANTRUhub's 4gbVramStrata puts a 35B/40B MoE on a 4 GB laptop GPU** — Event date: 2026-12-04 (12:37 EST). An MIT-licensed Strata fork (v0.1.67, snapshot dated today on branch `feat/qwen4-1m-context`) that keeps the whole model in system RAM and streams only the hottest expert slice over PCIe into a 4 GB card, with the CPU computing what will not fit. Reference hardware is an RTX 3050 Laptop 4 GB + Ryzen 5 5500U + 32 GB DDR4-3200; the project says every speed number comes from eight runs on a quiet machine with an append-only log, and that a route-tail skip alone is worth 13–16% of decode on the small card. It is software, not weights.
-- **Why it matters:** It pushes the floor for Qwen4-class 1M-context MoEs below the 16 GB cards most local-AI advice assumes.
-- **Local inference:** 4 GB VRAM + 32 GB RAM minimum; expert streaming over PCIe 3.0 with three measured memory tiers (VRAM ~150 GB/s, RAM ~45 GB/s, PCIe 6–8 GB/s).
-- Source: HF model card "ANTRUhub/4gbVramStrata", created 2026-12-04 17:37 UTC — https://huggingface.co/ANTRUhub/4gbVramStrata
-
-**`qsa-kit` grafts Qwen sparse attention onto an existing GGUF without retraining** — Event date: 2026-12-04 (12:33 EST). A toolkit that copies a GGUF unchanged, adds FP32 indexer weights trained against the model's own attention maps, and writes the metadata a patched llama.cpp needs. The patch extends the qwen35 block-sparse CUDA kernel to head dimensions 64/128/256 and enables QSA for llama, qwen2, qwen3 and qwen35 on CUDA and CPU; `LLAMA_QSA_DENSE=1` restores full attention on the same file. It ships pretrained indexers for Ternary-Bonsai-2.5-27B; Apache-2.0 toolkit, MIT patch.
-- **Why it matters:** Sparse attention becomes a bolt-on for existing local models rather than an architecture you must train in, with a documented fallback.
-- **Local inference:** Applies to any GGUF of the four supported architectures; adds small FP32 indexer tensors, no re-quantization of base weights.
-- Source: HF model card "sahenjp/qsa-kit", created 2026-12-04 17:33 UTC — https://huggingface.co/sahenjp/qsa-kit
-
-**fajardc applies GSQ-RCO end-to-end tuning to Inkling-2-Mini** — Event date: 2026-12-04 (12:59 EST). A single 11.60 GB (10.80 GiB) IQ3_S GGUF at 3.56 bpw over 26.07B weights, built by one person on a home desktop (Ryzen 9 5900X, 64 GB RAM, RTX 3090 + 3070 Ti). It follows ISTA/DAS Lab's RCO allocation at 3.50 bpw, then uses GSQ (Gumbel-Softmax Quantization) refined against Hessians from 393,216 tokens and a final end-to-end tune of block scales, norms and routers against BF16 outputs. 1M context; vision needs ISTA's separate mmproj; Apache-2.0.
-- **Why it matters:** A reproducible low-bit recipe for a looped reasoning MoE that fits comfortably on one 16 GB card.
-- **Local inference:** 11.6 GB weights — 16 GB GPU class; 1M-token context; DSpark draft GGUF available separately.
-- Source: HF model card "fajardc/Inkling-2-Mini-GSQ-RCO-GGUF", created 2026-12-04 17:59 UTC — https://huggingface.co/fajardc/Inkling-2-Mini-GSQ-RCO-GGUF
-
-*Also noted (community, all created in-window):* attention-is-all-i-want's Qwen4-35B-A3B-Uncensored-MSA (09:55 EST) and Qwara's Qwen4 Unsloth-abliterated GGUF are fresh abliteration spins on today's flagship; mradermacher's Mzansi-Qwen3.5-2B (09:53 EST) is a South-African multilingual quant; Cold-ServeLabs' Kessan-15B-A2.5B (12:42 EST) is a Japanese-finance MiniCPM5 quant; Cudecnik's Qwen3.8-Flash-Next steering matrix (13:13 EST) adds activation-steering control vectors. Several other Qwen4 uploads (ds41 base, cvgro Heretic, anik-jha 16GB REAP) landed after the 13:14 wall and are excluded.
+**Broader Qwen4 quant cluster** (events: 2026-12-04 15:34–17:45 EST)
+A wider cluster of Qwen4-35B-A3B spins landed in-window: `soyaakinohara/...-Uncensored-ja-fixed-MXFP4-GGUF` (19:49Z, 3 likes), `FreedomAISVR`'s MTP-NVFP4 and MTP-MXFP4-MoE builds (20:08Z), `Aurealibe`/`PersonneAdmin` OBLITERATED GGUFs, `InterpreticAI` Uncensored-v2 IQ3_XXS/Q8_0 tiers, and abliterated/refusal-projection LoRAs. `Xylolabs` posted GGUFs of MedGemma 2 26B-A4B and E4B (22:15–23:05Z), and `mradermacher` added imatrix tiers (Mzansi-Qwen3.5-4B, OpenFrogNano-4B, Neuron-27B).
+- Why it matters: breadth, not a single breakout — the community is saturating the new 35B MoE with every format and alignment spin.
+- Local inference: mostly 24–48GB-class GGUF tiers; Nvidia/AMD GPUs and Apple Silicon via llama.cpp/MLX.
+- Source: Hugging Face models API, created 18:14–23:06Z (partial, ~60-record cap) — https://huggingface.co/api/models?filter=gguf&sort=createdAt&direction=-1&limit=60
 
 ## Inference software and benchmarks
 
-**vLLM lands native Qwen4 MoE support and load-time NVFP4 planning** — Event date: 2026-12-04 (12:23–13:13 EST). In-window merges include #71659 "Add Qwen4 MoE" (12:23 EST, with AMD co-authors), #64766 which plans b12x NVFP4 W4A16 linear token counts at load time (13:13 EST), #65254 MegaMoE NVFP4 per-scale loading, #63800 routing AITER Triton MXFP4 MoE over local experts under EP, plus Gemma4 MTP KV-sharing targets (#71205), NVFP4 loading under NVIDIA Confidential Computing (#69945) and a Kimi-K3 thinking-effort 400-vs-500 fix (#69623).
-- **Why it matters:** Native Qwen4 MoE support in vLLM closes the loop on this morning's open-weight release; the NVFP4 fixes are the practical path to serving it at low precision on Blackwell-class hardware.
-- **Local inference:** Qwen4 MoE serving is datacenter-first (FP8 ~40 GB + host-resident n-gram table); the NVFP4 paths target SM100/SM110 and ROCm EP configurations.
-- Source: vLLM commit feed, 2026-12-04 12:23–13:13 EST — https://github.com/vllm-project/vllm/commits/main/
+**Amazon Ergo 1.1T on an 8× GB10 cluster: 15.5–18.9 tok/s decode, 524K-token prompt in ~9m50s** (event: 2026-12-04 14:00 EST)
+ServeTheHome ran Amazon's 1.1T-parameter, 55B-active open-weight MoE on an 8× NVIDIA GB10 (DGX Spark) cluster with ~1TB effective memory, using the Arm64 vLLM image with official MXFP4 Ergo and BF16 DSpark checkpoints held on NAS. With the supported draft model, decode landed at 15.5–18.9 tok/s and input at ~890–1080 tok/s; a 524,000-token test finished in ~9m50s. A Mac Studio M5 Ultra 512GB plus a 256GB Studio over Thunderbolt only managed 10–11 tok/s and could not fit the MLX conversion — a direct DGX-Spark-class win for very large MoEs.
+- Why it matters: a concrete, reproducible local-hardware ceiling for the largest open MoEs — and a note that even $46K of Mac Studio cannot match the GB10 cluster here. (Ergo itself was reported 2026-12-01; this is a new in-window benchmark.)
+- Local inference: 8× GB10 / ~1TB aggregate; sub-20 tok/s decode — usable for infrastructure-agent tasks, not interactive.
+- Source: ServeTheHome (Patrick Kennedy), "Amazon Ergo 1.1T MoE Model Running on the 8x NVIDIA GB10 Cluster," 2026-12-04 14:00 EST — https://www.servethehome.com/amazon-ergo-1-1t-moe-model-running-on-the-8x-nvidia-gb10-cluster/
 
-**llama.cpp tunes Vulkan flash-attention for RDNA3/4 and hardens OpenVINO NPU support** — Event date: 2026-12-04 (13:04 EST). Builds after v1.1.1 include #33683, a tuned Vulkan flash-attention "flip" shader for RDNA3/4 large ubatches (13:04 EST), #33652 bringing OpenVINO CI fixes, new models, NPU improvements and Q2_0 support, plus a workaround for misplaced `layernorm_rms_eps` metadata (#33693), a GPT-2/StableLM conversion fix after the generator migration (#33677) and optimized s390x CPU kernels (#33260).
-- **Why it matters:** AMD Vulkan and Intel NPU users get directly usable throughput and compatibility improvements in the stock build.
-- **Local inference:** Vulkan RDNA3/4 (e.g. RX 9070/7900 class) large-batch prefill/decode; OpenVINO NPU and CPU; no discrete NVIDIA GPU needed.
-- Source: llama.cpp commit feed, 2026-12-04 13:04 EST and earlier in-window — https://github.com/ggml-org/llama.cpp/commits/master/
+**SEMQ AI Reproducibility Index: self-hosted embeddings hold at FP32, collapse at BF16** (event: 2026-12-04 15:46 EST)
+The Register covered SEMQ Group's AI Reproducibility Index, an initial benchmark of 14 embedding models (5 hosted, 9 self-hosted). Self-hosted models hit 100% output agreement at FP32, but dropped to near-zero agreement when switched to BF16; hosted models varied widely (Gemini Embedding 001 100%, OpenAI text-embedding-3-large 84.5%, Mistral Embed 69.9%, Voyage-4-large 50%, Cohere Embed v4 16.9%). SEMQ's point is that consistency is a property of the serving stack, not simply of self-hosting.
+- Why it matters: directly relevant to anyone running local embedding/RAG stacks — precision choice can silently change retrieval behavior even when "self-hosted."
+- Local inference: on-prem embedding servers; the FP32-vs-BF16 finding is a hardware/precision decision with reproducibility consequences.
+- Source: The Register (Thomas Claburn), 2026-12-04 15:46 EST — https://www.theregister.com/ai-and-ml/2026/12/04/researchers-try-and-pin-down-exactly-how-fickle-ai-is-with-its-changing-answers/5314777
 
-**SGLang fuses Kimi-K3 and KDA decode paths; TRT-LLM adds VisualGen FP8** — Event date: 2026-12-04 (12:21–12:39 EST). SGLang merged #54866 (SM107 MTP decode-verify and ReplaySSM fold, 12:39 EST) and #54542 (fused cluster-per-token Lamport AR + residual + attention-residual + RMSNorm for Kimi-K3, 12:37 EST), plus KVShard-over-Mooncake storage (#46943) and linker-layer pipeline parallelism (#53143). TensorRT-LLM added a VisualGen warp FP8 per-token quant tactic with a cache-miss fix (#22652, 12:21 EST) and PyTorch-inference workflow annotations (#20856). Ollama had no in-window commits.
-- **Why it matters:** Continued per-kernel optimization on Blackwell's SM107 and Kimi-K3, with KV offload to shared storage for longer contexts.
-- **Local inference:** SM107 (Blackwell/Rubin) and ROCm datacenter paths; KVShard/Mooncake target multi-node KV tiers rather than single-GPU desktops.
-- Source: SGLang commit feed — https://github.com/sgl-project/sglang/commits/main/ ; TensorRT-LLM commit feed — https://github.com/NVIDIA/TensorRT-LLM/commits/main/
-
-## Just missed the window
-
-None this run. (An overclocker used Claude to find a hidden 37.5 W VBIOS limit on an RTX 3050 — Tom's Hardware published it at 05:00 EST, well before this window, and HN resurfaced it at 10:44 EST; it stays out.)
+**Inference-engine merge wave (in-window commits)** (events: 2026-12-04 18:14–23:06Z)
+- llama.cpp: Hexagon FlashAttention optimizations and MatMul quant-scale follow-up (#33741, 22:14Z), fused GLU + W8A8 rescale matmul optimization (#33581, 19:14Z), chat media tagging via jinja bitmask (#33555), qwen3-coder named `tool_choice` (#33701).
+- vLLM: Qwen4Exp small-M HC up/gate/mix kernel on SM120 (#71783, 22:55Z), AITER bumped to 0.1.30.post2 (#69442), MiniMax-M3.1 ROCm Mono decode over NVFP4 K/V/index caches (#69734), SM90 FP8-KV attention on native FA4 (#63139).
+- SGLang: `inkling2` routed-quant rcp kernel (#52630), Nemotron 3.5 Parse support (#47500), DSA prefill split by rows across head-sharded ranks / ShardQ (#53167), loading community GGUF transformers by checkpoint name (#55205).
+- TensorRT-LLM: MiniMax-M3 SM103 fullgraph prefill support (#23090).
+- Ollama: Qwen4 reasoning-effort levels in renderers (#20178), Inkling 2 Mini Metal speedup (#20127).
+- Why it matters: Qwen4, DFlash2-style spec decode, Hexagon/NPU and NVFP4 paths are being hardened across all major engines the day after the weights landed.
+- Local inference: consumer-GPU and NPU-friendly paths (SM120, ROCm R9700/Strix Halo CI, Hexagon HTP) plus datacenter SM90/SM103.
+- Source: GitHub commit APIs — https://github.com/ggml-org/llama.cpp/commits , https://github.com/vllm-project/vllm/commits , https://github.com/sgl-project/sglang/commits , https://github.com/NVIDIA/TensorRT-LLM/commits , https://github.com/ollama/ollama/commits
 
 ## Coverage notes
 
-- **Verified report units:** 14 — 1 hardware lead (Intel B65 Super), 0 new base-weight releases, 6 community/quant units, 4 inference-software units, 3 also-noted community items. No audio or email was suppressed; report written and delivered.
-- **Dedupe:** ~10 candidates suppressed as already-reported from the 08:42 and earlier fires — Qwen4 base release, its first-party GGUFs and day-0 recipes, Qwen4 arch support (Transformers #51678 / llama.cpp #33626), V-Color 128GB RDIMM, YMTC NAND-overtake, and the Qwen4 recipe #71737. Five Qwen4 quant uploads created 18:19–18:42 UTC were past the 18:14 UTC wall and excluded. No repeat "just-missed" footnotes.
-- **Out-of-scope/out-of-window:** Intel Foundry equity-investment chatter (finance), Ryzen 5 7525U rebadge (no AI silicon), the Jensen Huang chip-smuggling hearing and Chinese-satellite A800 story (policy), GIGABYTE IITSEC demo (08:25 EST, pre-window), enterprise-SSD roadmap roundup (08:00 EST, pre-window).
-- **Lane health:** web_search backend down all run; discovery ran on Tom's Hardware, TechPowerUp, ServeTheHome, The Register, HN/Algolia, HF model API and the GitHub commit APIs (Bing HTML used only to resolve article URLs). r/LocalLLaMA dead (captcha), VideoCardz feed failed, Register hardware feed 404; HF createdAt is capped around 100 records so the community sweep is partial. Leading stories read in full from multiple independent sources.
+9 verified report units (2 hardware leads, 1 hardware also-noted, 1 benchmark lead, 3 community-quant/ladder roundups, 1 reproducibility benchmark, 1 engine-merge roundup); 0 re-listed. Ledger dedupe suppressed ~12 as already reported from the 08:42 and 13:14 fires (Qwen4 base + first-party GGUFs + day-0 recipes, Qwen4 ablit cluster, Arc Pro B65 Super reference, V-Color 128GB RDIMM, YMTC NAND) plus the previously reported Ergo and MedGemma 2 base weights. No new base-weight flagship and no just-missed footnotes this run. r/LocalLLaMA lane dead (both `search.rss` and `sub` .rss returned 404); web_search flaky (several queries failed); VideoCardz feed failed to fetch; HF `createdAt` list capped near 60 records (partial); Techmeme river dominated by NVIDIA CEO/governance/export-control items, out of scope. Fujitsu's performance claims are vendor-only — no independent second source found in-window.
