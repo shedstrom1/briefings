@@ -1,60 +1,40 @@
-# AI News Briefing — OpenAI's four-sphere disproof and the OpenHands agent-token breach
+# AI News Briefing — Labs Confirm Crypto Flaws, MI6 Urges AI Hotlines
 
-**Window:** 2026-12-04 17:00 EST → 2026-12-05 07:00 EST (previous fire → now; new items only). Event date, not article date, governs.
+Window: 2026-12-05 07:00 → 12:33 EST (12:00 fire; previous-fire → now; new-items-only). All times ET.
 
-## TL;DR
-
-- OpenAI's public math repository merged six manuscripts claiming a disproof of the smooth four-dimensional Poincaré conjecture by two independent routes — unreviewed, and OpenAI's own pull request concedes the accompanying 326,000-line Lean proof was never actually run.
-- OpenHands disclosed that an automated, multi-zero-day attack mined agent traces for OpenAI and Anthropic API keys; users were told to rotate secrets. The public disclosure landed late overnight.
-- Inference-engine housekeeping: llama.cpp, vLLM and SGLang shipped roughly ten in-window commits, including NVFP4 Beam serving on RTX PRO 6000 (SM120) and vLLM enabling direct weight reload by default.
-- Agent tools: no item cleared the in-window verification bar in this overnight sweep.
+**TL;DR**
+- **Update:** Anthropic and OpenAI jointly confirmed that researchers testing *unreleased* models separately found weaknesses in internet cryptography; both pull their own post-quantum migration forward to H1 2027.
+- UK MI6 chief Blaise Metreweli, speaking at the Doha Forum, urged West–China AI crisis hotlines and mandatory pre-release independent testing, warning of "broad, complex cyber disruption."
+- No closed- or open-weight model and no new agent framework was first-disclosed inside the window — the only fresh tooling was inference-engine housekeeping and a small Show HN security demo.
 
 ## Models and local inference
 
-**OpenAI's math repo claims a disproof of the smooth 4D Poincaré conjecture**
-*Event: 2026-12-04 (merged to openai/math at 20:03 EST; first coverage 22:10 EST) — in-window.*
-
-OpenAI merged six manuscripts, collectively "family 381," into its public `openai/math` repository. The lead 177-page paper, "Exotic four-spheres detected by Khovanov homology," asserts in its first line that the smooth four-dimensional Poincaré conjecture is false. Its Theorem 1.1 builds an infinite sequence of smooth homotopy four-spheres whose embedded-torus classes stay linearly independent in the rational skein lasagna module, requires both one- and three-handles in every handle decomposition (a negative answer to Kirby Problem 4.18), and yields an exotic compact four-ball that cannot smoothly embed in the standard sphere. A companion paper takes a second, independent route via nonabelian monopoles, deriving infinitely many pairwise nondiffeomorphic smoothings and pinning one sphere's Yamabe invariant at exactly negative eight times the square root of two times pi.
-
-The evidence is not verified. A roughly 326,000-line Lean formalization ships with the claim, but OpenAI's own pull request states that "Lean and Comparator were not run as part of preparing this PR," and no external party had built it by Friday morning UTC. The producing model is unnamed and unreleased; the repo describes about 4,000 posed open problems at roughly three hours of ChatGPT Pro thinking compute each, 736 manuscripts across 376 families, and a warning that "some of the unformalized results could have issues." This is not the Millennium Prize problem — that was the three-dimensional case, settled by Perelman — but it is a decades-old open question in dimension four.
-
-**Why it matters:** If it survives review, it is a frontier-model capability milestone on a problem human mathematicians have chased for decades. Just as significant is the systems lesson: the model emits research claims far faster than any referee, and the one mechanical check that scales was skipped at merge — the asserting artifact and the checking artifact are different files.
-
-- Source: "OpenAI Model Claims Exotic Four-Spheres Disprove the Smooth 4D Poincaré Conjecture," AI Bacon, 2026-12-05 03:10 UTC — https://aibacon.net/posts/openai-model-exotic-four-spheres-smooth-poincare-conjecture-dec-4.html
-- Source: "OpenAI math repo posts a Dec 4 preprint on exotic 4-spheres via Khovanov homology," Explainx.ai, 2026-12-05 — https://www.explainx.ai/blog/openai-exotic-four-spheres-khovanov-smooth-poincare-december-2026
-- Source: openai/math merge commit 231fff3, 2026-12-05 01:03:54 UTC — https://github.com/openai/math/commit/231fff3d84657fd4e36282e32c099d048bbe6b68
+No qualifying release. Every model tracker checked (LLM-Releases, llm-stats, Silicon AI News, The Open Weights) lists the newest dated entries as December 4 — Qwen4-35B-A3B, Tinsel Alpha and Nemotron 3.5 Bolt E2B — all from the prior fire's window and/or already in the reported ledger. The morning's heavy Qwen4 benchmark discussion is community re-coverage of that December 4 release, not a new event.
 
 ## Agent tools
 
-No new agent-framework or tooling release cleared the in-window verification bar in this overnight sweep. Community Show-HN posts (an agent "roundtable" for Android, a local-first Markdown vault with reversible agents, an enterprise agent-governance writeup) were all self-published with negligible corroboration and are not listed.
+No new agent framework or tooling was first-disclosed in-window. OpenAI's **mcpfs** (an Apache-2.0 Rust workspace that mounts MCP servers as a read-only Linux filesystem via FUSE or vhost-user virtio-fs) reached the HN front page at 08:06, but explainx and the repo history date the release to December 1. Mistral **Vibe** resurfaced at 10:38, but that product is the May 2026 Le Chat rebrand with a November desktop app. Both are out-of-window re-coverage, so neither is listed as a new item.
 
 ## AI security and governance
 
-**OpenHands Cloud breach: automated attack harvested provider keys from agent traces**
-*Event: 2026-12-05 (first public disclosure 01:29 EST) — in-window. Detected 2026-12-03, pre-window.*
+**Update on previously reported — Anthropic and OpenAI jointly confirm the crypto weaknesses and accelerate their own migration** (event date: December 5, 2026)
+In a coordinated statement published by both labs, Anthropic and OpenAI confirmed that researchers testing unreleased models *separately* found weaknesses "in some of the cryptography that protects the internet." They stress the flaws are in the underlying mathematics, have always existed, pose no immediate public threat, and do not affect NIST post-quantum standards. The new, reportable element is the labs' own public confirmation and commitment: both are pulling migration of their systems from several years out to the **first half of 2027**, restricting access to the findings, tightening safeguards on capable models, and withholding methods and timelines. White House SI Force chair Jay Clayton said the administration coordinated with the companies. This updates the ledger's long-running PQC saga (PQC-8-company-pledge / NSA-CISA-ONCD-crypto-statement); it is not a fresh break.
+Why it matters: the two labs move from "reported a disclosure" to named owners of the finding with a dated deadline for their own stacks — a concrete signal to defenders on how fast to run post-quantum migration. No local-inference impact; this is infrastructure and policy.
+Sources: OpenAI, "Joint statement from OpenAI and Anthropic on recent advances in cryptography," Dec 5, 2026 — https://openai.com/index/joint-statement-recent-advances-cryptography/ ; Anthropic, "Joint statement from Anthropic and OpenAI on recent advances in cryptography," Dec 5, 2026 — https://www.anthropic.com/news/joint-statement-cryptography ; Unite.ai, Dec 5, 2026 — https://www.unite.ai/anthropic-and-openai-move-up-post-quantum-migration-after-ai-discoveries/ ; Techmeme river (12:35 PM) — https://www.techmeme.com/river
 
-OpenHands notified users by email that unauthorized access to parts of its cloud infrastructure was detected on December 3. Affected services were taken offline, production credentials rotated, and holes patched in both third-party and first-party services, with service restored by the morning of the disclosure. The company said the attack focused on token harvesting — it mined agent traces for leaked OpenAI, Anthropic and other LLM keys in an attempt to exfiltrate them. Stored user keys were encrypted at rest and believed not accessed, but users were told to rotate any API keys, secrets, MCP variables and LLM keys connected to OpenHands Cloud. Two third-party vendors were notified of zero-day vulnerabilities involved in the chain.
-
-In its letter, CEO Robert called it "a sophisticated, automated attack... escalating through several zero-day vulnerabilities" and said "this attack would have been infeasible only a year ago," warning that attack volume and sophistication will keep rising.
-
-**Why it matters:** Agent platforms concentrate high-value credentials inside trace logs, making them a single rich target. An automated, multi-zero-day chain hitting a developer-tool SaaS — with a public "rotate your secrets" advisory — is the agent-era supply-chain risk made concrete, and it echoes the run of agentic attacks tracked in earlier editions.
-
-- Source: "OpenHands Cloud Security Incident (Dec 3, 2026)," Hacker News (company email reproduced verbatim), 2026-12-05 06:29 UTC — https://news.ycombinator.com/item?id=50770897
-- Source: InfraStack post, 2026-12-05 ("First public Dec 5") — https://x.com/infrastack_ai/status/2129108078868246543
+**MI6 chief calls for AI crisis hotlines with China and pre-release testing** (event date: December 5, 2026)
+Speaking at the 24th Doha Forum, MI6 chief Blaise Metreweli said the world should expect "a period of broad, complex cyber disruption" as defenders race to patch AI-discovered vulnerabilities, and called for crisis hotlines and incident reporting between the West and China. She asked frontier developers — open-weight labs included — to open models to independent evaluators before release ("released models cannot be recalled … a one-way door"), put defenders first (the UK AISI gets roughly 0.004% of global AI spend), and keep a human at the decision point. She called recursive self-improvement "imminent" and welcomed the King's Dumfries House Principles published Friday.
+Why it matters: it is a major intelligence service putting concrete, testable demands — pre-release eval access and hotlines — on the same agenda the labs are setting, and it ties directly to the week's AI-found crypto flaws. No local-inference angle.
+Sources: The Next Web, "MI6 chief wants crisis hotlines with China and AI testing before release," Dec 5, 2026, 5:30 PM GMT (12:30 PM ET) — https://thenextweb.com/news/mi6-chief-ai-crisis-hotlines-china-testing-before-release ; Bloomberg via Techmeme (11:01 AM) — https://www.bloomberg.com/news/articles/2026-12-05/mi6-chief-urges-ai-crisis-hotlines-for-unprecedented-danger
 
 ## Also noted
-
-- **Inference-engine overnight commits (in-window):** llama.cpp merged a Gemma 4 assistant-attention fix for `-sm` tensor splits (#33659), an `rdma_cm` setup path for InfiniBand/iWARP RPC (#28494), and a Vulkan `rms_norm_mul_rope` out-of-bounds clamp (#33705). vLLM allowed routed experts with decode context parallelism (#70954) and enabled direct weight reload by default under `VLLM_RELOAD_MODE=auto` (#71565). SGLang added NVFP4 Beam serving on RTX PRO 6000 / SM120 (#52910) and a Marlin MXFP4 MoE runner with block-sharded tensor parallelism for gpt-oss on SM90 (#54712).
+- Inference-engine housekeeping inside the window: llama.cpp b13016 (11:19) and Ollama v0.40.22-rc0 (11:41); vLLM quiet. No human-tagged non-prerelease release. (GitHub releases.)
+- Show HN, 07:51: "Post-quantum secure boot for the ESP32 and Pico 2" — a small self-published demo, in-window but unverified. https://github.com/microtun/microtun-boot
 
 ## Just missed the window
-
-- Anthropic co-founder Jared Kaplan published "Measuring model capabilities for pacing the frontier," sharing Anthropic's pretraining loss curve as a reply to OpenAI's Pachocki — but at 14:31 EST on 2026-12-04, about 2.5 hours before this window opened. Footnoted once.
-- ARC Prize published its 2026 results (four teams above 85% on private ARC-AGI-2, Fields Model's 91.25% claiming the $275,000 Grand Prize) on 2026-12-04 during the day, outside the window. Footnoted once.
+- OpenSSH switches ssh-keygen's default key from ed25519 to ECDSA NIST P-384 — OpenBSD commit dated Dec 3, mirrored to GitHub at 04:43 ET (pre-window); HN surge 07:51. https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8
+- SGLang ships v1.0.0 — a non-prerelease 1.0, published Dec 4 17:25 ET (prior fire's window). https://github.com/sgl-project/sglang/releases
+- OpenAI researcher Vie McCoy resigns over "permanent human disempowerment," to pursue Coevolution — X post dated Dec 4. https://x.com/viemccoy/status/2128999039001915859
 
 ## Coverage notes
-
-- **Verified items this run: 3** distinct in-window events (2 leads read in full, 1 "also noted" engine roundup aggregating ~10 commits). Counting unit: underlying events, not articles.
-- **Ledger dedupe: roughly 9 candidates suppressed** as already reported or already-footnoted — Qwen4-35B-A3B and its community-quant follow-up, the EU formal probes into OpenAI/Anthropic, Salesforce Agent Identity/Memory, the OpenAI $50B-revenue/Q4-target shortfall (an update on an already-reported item), the iPhone 18 Pro local-LLM benchmark (Millie-2 already footnoted), the Gates open letter, the Buckingham Palace AI principles, and the Sanders national-emergency speech.
-- **Community lanes:** HN river walked across multiple queries (model / llama.cpp / agent) — two leads surfaced here (the math drop and a security item), most other posts were self-published Show-HN material. Reddit lane unavailable this run (anonymous Atom feeds returned HTTP 404 on both `search` and subreddit listing), so no Reddit corroboration; logged, not chased.
-- **Sources consulted:** AIBriefs, The World of AI (149-outlet river), Silicon AI News release tracker, AI Agent Store, Crypto Briefing, AI Bacon, Explainx, App Developer Magazine, AIBacon, ARC Prize, VibeLeaderboard, GitHub commits API (llama.cpp / vLLM / SGLang / openai/math), Hacker News Algolia. Multiple DDGS queries returned empty and were dropped rather than reword-looped.
-- A thin overnight window is a valid window; no padding with pre-window or unverified material.
+Verified in-window items: **2** (1 update on a reported event + 1 new), both in AI security and governance; **0** new models and **0** new agent tools first-disclosed in the window. Ledger dedupe: roughly **17** candidates were suppressed as already reported or as out-of-window re-coverage (Qwen4-35B-A3B, MiniMax M4, FLUX 3.1/FLUNG-8B, MedGemma 2, Nemotron Bolt E2B, Tinsel Alpha, DoorDash breach, ARTEX/FBI autonomous-AI warning, NEXCOL Canada, the earlier PQC-pledge entries, Anthropic pacing/Kaplan, Gemini-4 distillation, OpenEMR exploitation, mcpfs, Mistral Vibe, exotic-four-spheres, OpenHands breach). No repeat "Just missed" footnote was reused; items above are footnoted for the first time. Dead ends logged, not chased: the Reddit lane (both `search.rss` and `sub .rss` returned 404 on the anonymous Atom backend) and the Bloomberg/India Today article fetches (paywall/TLS failures) — corroborated via TNW and Techmeme instead. Window anchored once from the helper at 12:33; not re-stretched after the clock advanced.
