@@ -1,42 +1,63 @@
-# AI Hardware & Local Models Brief — Ai2's Next Open Olmo Trained on Cloud TPUs; HP Dates Zen 6 Mobile & a 70-TOPS NPU
+# AI Hardware & Local Models Brief — December 10, 2026 (17:45 EST fire)
 
-**Window:** 2026-12-10 08:16 → 13:03 EST (prior 07:45-slot fire → this 12:45-slot fire; ~4h47m). New-items-only — the event date anchors each item, not article freshness.
+**Window:** 2026-12-10 13:03 → 17:45 EST (previous fire → this fire). New items only; deduped against the ever-reported ledger.
 
 **TL;DR**
-- Ai2 disclosed at NeurIPS (Dec 10) that its next fully-open Olmo — a 72.6B-total / 4.1B-active mixture-of-experts — was pretrained on a single slice of 3,072 Google Cloud TPU v4 chips (14T tokens in 17.8 days, ~30% peak MFU) with hardware-aware co-design, targeting an early-2027 open-weight release.
-- HP confirmed (Tom's Hardware, Dec 10) the EliteBook X G3a will ship with a next-gen AMD Zen 6 mobile part (Medusa Point) by summer 2027 — the first concrete consumer timeline for Zen 6 — and the G3i with Intel Nova Lake carrying a confirmed 70-TOPS NPU. A material development on this ledger's Nov 30 Medusa Point thread.
-- No new open-weight base weights, and no reportable community-quant or inference-software shift in this short midday window; llama.cpp/vLLM/SGLang/TRT-LLM commit activity was incremental and is already covered by prior fires.
+- InterpreticAI's GALA-6 re-implementation of Inkling-2-Mini claims a 6.55x KV-cache compression (18 → 2.75 KiB/token) and a 1,048,576-token context with image input on a single RTX 3090 — W4A16 GPTQ and NVFP4 tiers, Apache-2.0, author-reported.
+- Quiet hardware window: no new silicon, GPU, or device announcements landed inside the window; Tom's/STH in-window items were out-of-scope or already reported.
+- The afternoon belonged to the inference stacks: vLLM merged the MI355X Kimi-K3.1 disaggregated-inference stack, SGLang added an NVLink vocab-parallel LM head and an SM100 tcgen05 ReplaySSM verify kernel, llama.cpp landed Hexagon IQ4_XS and macOS moe-cache direct I/O.
+- HF afternoon quant wave: 690 new public repos in-window (full-coverage sweep), led by Ideogram-4.6 mflux tiers, Looped-Qwen4 GGUF/MLX tiers, a 91GB GLM-5.3-Flash EXL3 build, and a fresh Nanbeige4.3-3B uncensored/MLX cluster.
 
 ## AI hardware and silicon
 
-**Ai2's next open Olmo is trained on Google Cloud TPUs** — event date 2026-12-10 (Ai2 blog + NeurIPS presentation).
-Ai2 shared early results of training its next fully-open language model on Google Cloud TPUs: a 72.6B-total / 4.1B-active MoE (8-of-256 routed experts plus one shared expert, a 7:1 hybrid of Kimi Delta Attention linear layers and full attention every eighth layer) pretrained on 3,072 Cloud TPU v4 chips for 14T tokens in 17.8 days, with peak MFU rising from 12% to ~30% and hardware-aware co-design of expert granularity and attention ratio. Ai2 says it performs on par with or better than Olmo 3 32B on roughly 70% less training compute, and is targeting an early-2027 open-weight release (weights, data, and code, as with every Olmo).
-*Why it matters:* It is a working demonstration that a frontier-class fully-open training recipe ports cleanly to a non-NVIDIA accelerator stack (MaxText / Cloud Pathways / Pallas), which matters for hardware diversity in open-model training — and it deepens the Ai2–Google Cloud co-design thread rather than being a pure cloud-API story.
-*Local inference:* Training is datacenter TPU, not local. The open-weight next-Olmo (early 2027) is a 72.6B-total / 4.1B-active MoE; at 4-bit its ~36–40GB footprint needs 48GB+ VRAM or 128GB unified memory (DGX Spark / M-series) or expert offload — the 4.1B-active design keeps decode efficient on such hardware, but it is not a 16GB-class fit.
-Sources:
-- Ai2, "Training the next Olmo with Google Cloud TPUs," 2026-12-10 — https://allenai.org/blog/google-cloud-neurips
-- Hacker News (item 50840231), 2026-12-10 16:18Z — https://news.ycombinator.com/item?id=50840231
-
-**HP dates Zen 6 mobile (Medusa Point) for summer 2027; Intel Nova Lake 70-TOPS NPU confirmed** — event date 2026-12-10 (Tom's Hardware; update on this ledger's 2026-11-30 Medusa Point entries).
-HP confirmed its EliteBook X G3a business laptop will offer "a next-generation AMD processor" by summer 2027 — the first concrete OEM timeline for AMD's Zen 6 mobile platform (codenamed Medusa Point), which AMD has so far detailed only for EPYC Venice datacenter parts. HP also confirmed the EliteBook X G3i will use Intel Core Ultra Series 4 (Nova Lake) with a 70-TOPS NPU, a previously-rumored figure; neither model has firm pricing, SKUs, or ship dates, and AMD's Jack Huynh is teeing up a CES 2027 (Jan 5) "next era of computing" keynote.
-*Why it matters:* It converts the November Medusa Point naming/iGPU leaks into an OEM-anchored availability window (summer 2027) and pins a concrete 70-TOPS NPU for Nova Lake — useful markers for AI-PC procurement planning, though TOPS alone does not establish real-workload speed.
-*Local inference:* Nova Lake's 70-TOPS NPU and Zen 6 mobile are on-device AI-PC silicon — NPU-accelerated local inference on thin-and-light business laptops, not discrete-GPU local-LLM rigs; 70 TOPS supports small/quantized local models on-device.
-Sources:
-- Tom's Hardware (Jake Roach), "HP confirms next-gen AMD Zen 6 mobile processors will arrive by summer next year," 2026-12-10 15:02Z — https://www.tomshardware.com/pc-components/cpus/hp-confirms-next-gen-amd-zen-6-mobile-processors-will-arrive-by-summer-next-year-elitebook-x-g3-launches-with-amd-and-intel-nova-lake-in-2027
-- TMC Insight (Rich Tehrani), "HP Sets 2027 EliteBook X G3 Path Across AMD and Intel Chips," 2026-12-10 — https://insight.tmcnet.com/insight/hp-sets-2027-elitebook-x-g3-path-across-amd-and-intel-chips-a74b2d
-- Gadget Review (Rex Edison), earlier reporting, 2026-12-09 — https://www.gadgetreview.com/hp-plans-elitebook-x-g3-variants-around-nova-lake-and-amd-medusa-processors
+No verified in-window items. The 13:03→17:45 EST slot (US Wednesday afternoon) carried no new GPU, accelerator, memory, or device announcements: Tom's Hardware's only in-window posts were out-of-scope (Cloudflare DNS resolver, a hacking story), ServeTheHome had nothing newer than Dec 9, and VideoCardz's feed remained captcha-blocked. The window's hardware-adjacent news (HP Zen 6 mobile timeline, Rapidus/Nvidia digital twin, memory-fulfillment figures) was already reported by earlier fires today.
 
 ## Model releases
-None in window — 0 new open-weight base weights. HF trending remains the already-reported Qwen4-35B-A3B ecosystem; Ideogram-4.6-dev, Ergo, Cohere Transcribe 2.0, MedGemma-2, and Nanbeige4.3-3B were all reported by prior fires.
+
+No new base weights in-window. Qwen4-35B-A3B, Amazon Ergo, Inkling-2-Mini, Ideogram-4.6-dev, Nanbeige4.3-3B, MedGemma-2 and Cohere Transcribe 2.0 all remain as previously reported — their in-window activity is quant and spin tiers, below.
 
 ## Community spins and quantizations
-No reportable item. In-window HF uploads (createdAt sweep, partial) were low-traction experimental quants — e.g., a zero-like, un-carded "TensorFold SiOQ" cross-hardware cluster (Qwen4 / Flint / Inkling / Ergo / GLM-5.3 across sm12x, gfx115x, and Apple nax) — not trending, record-quant, or novel-merge material.
+
+**GALA-6: a 6.55x KV-cache-compressed Inkling-2-Mini claiming 1M-token context on one RTX 3090** — event date 2026-12-10 (repos created 17:05–17:07 EST)
+
+INTERPRETIC AI released GALA-6, a re-implementation and re-release of Thinking Machines' Inkling-2-Mini that claims to cut the full-attention KV cache from 18 KiB to 2.75 KiB per token (6.55x). The W4A16 GPTQ build (group size 128) stores routed experts as INT4 for 24 GB GPUs and, per the model card, serves a 1,048,576-token context with image input and the DSpark draft model on a single RTX 3090; a companion NVFP4 tier targets 50-series/Spark-class hardware. Apache-2.0.
+
+Why it matters: KV cache — not weights — is what caps context on consumer cards. A 6.55x compression that holds accuracy would put million-token sessions, with vision, on used 24 GB hardware. The 1M-context-on-a-3090 claim is author-reported and unreplicated; treat it as a strong lead, not a verified result.
+
+Local inference: W4A16 GPTQ tier = 24 GB class (RTX 3090/4090; demoed on a 3090); NVFP4 tier = RTX 50-series / DGX Spark class.
+
+Source: InterpreticAI/GALA-6-W4A16-GPTQ model card, created 2026-12-10T22:07:06Z — https://huggingface.co/InterpreticAI/GALA-6-W4A16-GPTQ ; InterpreticAI/GALA-6-NVFP4, created 2026-12-10T22:05:51Z — https://huggingface.co/InterpreticAI/GALA-6-NVFP4
+
+**HF afternoon quant wave: 690 new public repos, Qwen4/Inkling/Nanbeige tiers lead** — event date 2026-12-10 (13:03–17:45 EST window; full-coverage sweep)
+
+The full HF sweep (limit=1000; 690 repos created in-window, GGUF-tagged search fully covers the window with 70 repos) shows the spin machinery running hot. OsaurusAI shipped mflux 4/6/8-bit MLX tiers of Ideogram-4.6-dev (update on the Dec 9 launch); jayyun98 posted GGUF/FP8/BF16/MLX-8bit tiers of the Looped-Qwen4-35B-A3B recurrent-depth adapter — a 24.4 MB zero-LoRA between-pass recurrence bridge that is bit-identical to stock at T=1, now at 481 likes and trending, with the GGUF built on the Synchopate MaxQ base for llama.cpp/modchip use; tekosML posted a 91 GB EXL3 tier of GLM-5.3-Flash (MIT); zviratko posted an abliterated oQ6h-MTP MLX trellis quant of Qwen4-35B-A3B; degenmeowster posted a Qwen3.8-Flash-Next NVFP4 GGUF; OceanZ posted DFly2-KV variants of Qwen4 and Inkling-2-Mini; hyukudan posted Strix rotation-LUT tiers for Qwen4 and Inkling-2-Mini; master-is-six and Xylolabs posted a fresh Nanbeige4.3-3B RP-Uncensored GGUF plus MLX 4/6/8-bit cluster. Mradermacher's ladder covered IteraCoder-Adaptive 0.8B/2B/4B, PromptMate, Gemma-4-31B-JP-VanillaChan-v3, a Nemotron agent-context reranker GGUF (base repo gated), medgemma-1.5-4b abliterated, Tamil/Tanglish retrieval embeddings (thedal-v1), and Nejtron-50M/100M base models. Also in-window: agibeliver's GigaChat4-37B abliterated GGUF, luvette's ZAYA1.5-8B-Diffusion abliterated GGUF (base Dec 9), coffeecatai's Cohere Transcribe 2.0-nano GGUF, and BH-Language-AI's Bosnian Qwen3.5-9B decision-model merge.
+
+Why it matters: the community is saturating the reported base models with hardware-specific tiers (Strix rotation-LUTs, MaxQ/modchip GGUFs, mflux MLX image tiers) within hours of launch — the quant ecosystem, not the labs, is where consumer-hardware fit is decided.
+
+Local inference: tiers span 8GB-class laptop GPUs (Nanbeige/Nejtron small models), 24 GB cards (Qwen4/Inkling quants), 91 GB EXL3 (GLM-5.3-Flash, 5090/multi-GPU class), and Apple Silicon MLX tiers throughout.
+
+Source: HF API createdAt sweep, 2026-12-10T18:03–22:49Z, limit=1000 (690 in-window; GGUF search full-window coverage) — https://huggingface.co/models?sort=createdAt ; representative repos: https://huggingface.co/OsaurusAI/Ideogram-4.6-dev-mflux-8bit , https://huggingface.co/jayyun98/Looped-Qwen4-35B-A3B-GGUF , https://huggingface.co/tekosML/GLM-5.3-Flash-EXL3-91GB , https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B
 
 ## Inference software and benchmarks
-No material shift. In-window llama.cpp / vLLM / SGLang / TRT-LLM / Ollama / ComfyUI commits were incremental (ZenDNN Q4_0 #32939, server service-mode .sock #31489, Vulkan flash-attention fixes, Blackwell MXFP8/MoE tactic tuning, Ling-3.2 VLM and ZAYA1.5-8B-Diffusion recipe support) and continue waves already reported by the 2026-12-10 08:16 fire; Ollama had 0 in-window commits.
+
+**Merge wave: vLLM's MI355X Kimi-K3.1 disaggregated stack, SGLang's NVLink LM head + SM100 verify kernel, llama.cpp's Hexagon IQ4_XS + macOS moe-cache direct I/O** — event date 2026-12-10 (merges 13:03–17:45 EST)
+
+GitHub merge search for the window returned 14 vLLM PRs, 14 SGLang PRs and 7 llama.cpp commits. vLLM's headline merge is #71055, integrating the MI355X disaggregated-inference stack for Kimi-K3.1 (merged 17:41 EST), alongside #72928 running Ergo's MXFP4×BlockFP8 experts with Humming on Hopper, #73171 adding Strix Halo and R9700 attention-kernel CI lanes, #68199 allowing Mamba/SSM hybrids under pipeline-parallel pull mode, and #72685 reading prompt embeddings from pinned host memory via UVA. SGLang landed #55025 an NVLink subgroup vocab-parallel LM head, #55046 an SM100 tcgen05 kernel for ReplaySSM verification, #55730 a versioned control-plane wire format over NIXL, #52590 ERNIE-5.5 FlashIndexer head selection with a HALOps prefill top-k, and #56547 64-bit-offset sparse-MLA KV rows on gfx950. llama.cpp added Hexagon IQ4_XS support (#34280), moe-cache direct I/O on macOS (#34226), vectorized Hexagon f32 dequant scale loads (#34257), and server-mode enforcement of --models-max/--models-memory-margin (#34328). No new release tags in-window from Ollama (v0.40.22-rc1, Dec 5), TensorRT-LLM (v1.4.0rc6, Dec 9) or ComfyUI (v0.48.0, Dec 9) — all previously reported.
+
+Why it matters: steady consolidation of the disaggregated prefill/decode and expert-offload paths that make big-MoE serving viable on AMD MI355X, Strix Halo and consumer multi-GPU rigs — the same machinery local users ride through llama.cpp's moe-cache and Hexagon quant lanes.
+
+Local inference: llama.cpp's macOS moe-cache direct I/O (#34226) lets Apple Silicon unified-memory rigs stream MoE experts from disk without reload penalty; Hexagon IQ4_XS (#34280) targets Snapdragon X-class NPUs.
+
+Source: GitHub merged-PR search + commits API, window 2026-12-10T18:03–22:45Z — https://github.com/vllm-project/vllm/pull/71055 , https://github.com/sgl-project/sglang/pull/55025 , https://github.com/ggml-org/llama.cpp/pull/34280
+
+## Also noted
+
+- **EmperoAI/mesa-p1** (created 17:22 EST): decision-model feature-extraction build on Yandex's AliceAI-Foundation-80B-A3B-Base, 2 likes, non-standard license — early and unverified. https://huggingface.co/EmperoAI/mesa-p1
+- **glossia/Rambley-Exp-10m-OWT-Ascend** (created 17:10 EST): 10M-parameter SLM tagged for Huawei Ascend 910C, CC-BY-SA-4.0 — a rare non-NVIDIA local-inference upload. https://huggingface.co/glossia/Rambley-Exp-10m-OWT-Ascend
 
 ## Coverage notes
-- **Verified:** 2 report units (1 new lead read in full — Ai2 Olmo/TPU; 1 update-on-previously-reported — HP Zen 6 / Nova Lake). 0 "just missed the window" footnotes. Counting unit = distinct underlying events.
-- **Ledger dedupe:** ~18 candidates suppressed as already-reported or out-of-scope continuations — Qwen4-35B-A3B base + quant/ablit waves, Ideogram-4.6-dev, Ergo, Cohere Transcribe 2.0, MedGemma-2, Nanbeige4.3-3B, Arc Pro B65 Super / ASUS UGen, Rapidus DREAM (footnoted), NVIDIA Reflex 2 & RTX 3070 Ti restart (gaming/governance, ledger-excluded), TrendForce 3Q26 foundry, GIGABYTE IITSEC, Dell XPS 16 RTX Spark, Samsung DRAM / CXMT HBM / memory-60pct, MFlashKV & Theta-3B (footnoted), and prior llama.cpp/vLLM/SGLang/TRT-LLM waves. The Medusa Point thread is updated (not suppressed) by the HP item.
-- **Out of scope / out of window (considered, not included):** vramshare cross-vendor VRAM-sharing tool (repo created 2026-11-25, pre-window; surfaced on HN in-window — re-coverage of an older project); Larch inference engine (HN post 13:11 EST, ~8 min past the 13:03 window end, repo 2026-11-25); Zyphra ZAYA1.5-8B-Diffusion (weights 2026-12-09, pre-window; in-window vLLM recipe only); OnLogic Karbon K420 fanless edge PC (in-window but industrial edge computing with a weak AI-silicon angle); Phoronix AMD EPYC 9996/9686F benchmarks (follow-on to reported Venice availability); KernelBench evolutionary GPU-kernel research (1 HN point, cost/research angle); Proton Lumo Code (AI coding-agent product, not inference software/hardware). Out-of-scope clusters swept and excluded: NVIDIA governance/export-control/whistleblower, Anthropic copyright suit, AI-driven vulnerability discovery, data-center construction/zoning, AI-PC monitors/cases/SSDs, and general AI product/agent content.
-- **Index health / limitations:** r/LocalLLaMA dead (new.rss 404 + captcha, both lanes); VideoCardz feed captcha-blocked; web_search returned empty/failed for ~30–40% of queries this run; HF createdAt sweep hit its ~100–200-record cap (partial, last ~5h only); GitHub commit pulls under the 40k-char cap; ServeTheHome feed had nothing newer than 2026-12-09; Techmeme was dominated by NVIDIA-governance items (out of scope). This is a short midday window immediately after a large 08:16 catch-up fire, so a thin result is expected and is stated rather than padded.
+
+- 4 verified report units (1 community-spin lead read in full, 1 quant-wave roundup, 1 inference-software roundup, 1 also-noted bundle); 0 hardware/silicon items, 0 new base weights, 0 footnotes.
+- Ledger dedupe: ~20 candidates suppressed as already-reported or part of reported lines (Qwen4-35B-A3B base + ablit/uncensored/Strata/Basalt/GSQ-RCO/MaxQ cluster updates, Ergo, Inkling-2-Mini base + heretic cluster, Ideogram-4.6-dev base + day-0 quants, Nanbeige4.3-3B base + first quants, MedGemma-2, Cohere Transcribe 2.0 base, ZAYA1.5 base, Kvark-Sparkle 2.1 line, Ollama v0.40.22-rc1, TRT-LLM v1.4.0rc6, ComfyUI v0.48.0, llama.cpp b13141–b13145, prior engine waves). Out of scope: the NVIDIA governance cluster (Huang testimony, smuggling/export-fines coverage, the FT chip-rental story). Out of window: HP Zen 6 mobile, Rapidus/Nvidia twin, Dell XPS 16 RTX Spark, memory-fulfillment item, Olmo/TPU (all covered by earlier fires today).
+- Indexes: HF createdAt sweep FULL window coverage (690 in-window repos; GGUF search 70/70 in-window); GitHub merged-PR search + commits API exact; Tom's RSS in-window items reviewed (out-of-scope only); ServeTheHome feed nothing newer than Dec 9; VideoCardz captcha-blocked; r/LocalLLaMA dead (403); HN river thin (no in-window local-AI stories); Techmeme all NVIDIA governance; web_search ~30% fail.
+- GALA-6 claims are author-reported (model card), unreplicated.
