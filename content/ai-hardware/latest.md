@@ -1,68 +1,131 @@
-# AI Hardware & Local Models Brief — Ideogram Opens the 4.6 Dev Weights; llama.cpp and vLLM Ship In-Window Waves
+# AI Hardware & Local Models Brief — Dec 10, 2026: Inference-Stack Waves, Thin Hardware Window
 
-Window: 2026-12-09 12:45 → 17:45 EST (previous fire → this fire). New-items-only; the event date anchors each item, and the reported.md ledger is the dedupe gate.
+**Window:** 2026-12-09 17:45 EST → 2026-12-10 08:16 EST (07:45 slot running late; previous 17:45 fire → now). New-items-only; ledger `reported.md` dedupe applied.
 
-TL;DR
-- Ideogram released open weights for 4.6 Dev, a 9.3B image generation/editing model that runs on a single 24GB GPU. The 4-bit tier is 14GB, so a 16GB card like the RTX 5060 Ti can hold the weights with a small context budget. A day-0 community quant wave (GGUF, MLX, FineQuant, sdnq) landed within hours, and ComfyUI v0.48.0 ships support.
-- llama.cpp cut eight builds (b13107–b13132) in-window, headlined by an OpenCL decomposed-flash-attention and bin-FA selection improvement (#34148); the wave also packages Dec 8–9 optimizations for Inkling-2-Mini (Hexagon/CUDA), Vulkan GCN i/K-quant matmul, and SYCL NVFP4 decode.
-- vLLM's in-window merge wave adds Cohere Transcribe 2.0, KV offloading for Qwen3.6-35B-A3B, and ROCm W4A16 split-K tiling for gfx950 (MI300/MI350 class).
-- ComfyUI v0.48.0 released in-window, bundling previously-reported Ideogram 4.6 support, AMD spark attention, a Direct3D-V3 backend, and MiniMax-H3 VRAM chunking.
-- No new silicon this window. The hardware day is quiet: a fall-launched RTX Spark laptop review is in-window re-coverage and is excluded by the window rule.
+**TL;DR**
 
-## Model releases
+- An inference-stack commit wave dominates an otherwise quiet window: **llama.cpp** (3 builds + 21 commits), **vLLM** (65), **SGLang** (82), **TensorRT-LLM** (37) — heavy Qwen4-35B-A3B, DeepSeek-V4.1/DSpark, ROCm and Vulkan work. No new release tags on vLLM/SGLang/TRT-LLM/Ollama/ComfyUI in-window.
+- The **hardware lane is thin**: the two significant AI-silicon stories — Broadcom Q4 (AI semi revenue +245% to $22.3B, Tan's custom-XPU thesis) and Rapidus DREAM (Nvidia digital-twin fab) — were both disclosed **pre-window** (Dec 8-9) and are footnoted once.
+- **No new flagship open-weight base model** was first-disclosed in-window; the community-quant lane is routine (mradermacher i1 ladder; Qwen4 / Ideogram day-0 quants of already-reported bases).
+- In-window hardware traffic was aggregate memory/foundry market commentary (TrendForce 3Q26 foundry record; DIGITIMES ~60%-fulfillment report) — not promoted to discrete items.
 
-**Ideogram opens the weights of 4.6 Dev — a 9.3B open image-editing model for a single 24GB GPU**
-Event date: 2026-12-09 (launch announcement ~13:23 EST; Hugging Face quant wave 13:01–17:21 EST)
-
-Ideogram released 4.6 Dev as open weights: a 9.3B-parameter image generation and editing model (bf16 38GB, fp8 21GB, nf4 14GB) built for precise, one-instruction-at-a-time edits, with a permissive license that is free for businesses earning under $1M/year. It reads prompts through a Qwen3-VL-8B-Instruct text encoder (joining hidden states from 13 intermediate layers) and topped Rapidata's Multi-step Image Edit leaderboard dated Dec 8. This is distinct from the Nov 19 hosted-only Ideogram 4.6 — 4.6 Dev is the downloadable, locally-runnable release. A day-0 community quant wave landed within hours: GGUF ladders (prithivMLmods, Abiray, leejet, molbal), an MLX 8-bit (Sawfwair), FineQuant-for-ComfyUI (StudioYebisu-ship-it), sdnq dynamic 4/8-bit (OzzyGT), Mixed-INT quants (PotatoForge), and a TurboTime variant (akhaliq). ComfyUI v0.48.0, released in-window, adds Ideogram 4.6 support (#18322) for local workflows.
-
-Why it matters: this is the first truly open, permissively-licensed weights from Ideogram, and it puts a leaderboard-topping image editor on consumer hardware. The edit-then-keep-the-rest behavior plus a local MLX/GGUF path means precise image editing no longer requires a hosted API.
-
-Local inference: all quantized tiers are specified for a single 24GB GPU. The nf4 tier (14GB) is the smallest — a 16GB card such as the RTX 5060 Ti can hold the weights with only a small context budget; fp8 (21GB) fits a 24GB card (3090/4090); bf16 (38GB) needs 40GB+ (RTX PRO 6000 / DGX Spark class) or CPU offload. The Sawfwair MLX 8-bit targets Apple Silicon.
-
-Sources:
-- "Ideogram 4.6 Dev: Open-Weights Image Editing Model," Ideogram, dated 2026-12-09 — https://ideogram.ai/models/4.6-dev/
-- "Ideogram 4.6 Dev: Open-Weights Image Editing Model," Hacker News, 2026-12-09 15:04 EST (story 50828051) — https://news.ycombinator.com/item?id=50828051
-- Hugging Face day-0 quant wave (createdAt in-window, sweep-verified): prithivMLmods/Ideogram-4.6-dev-GGUF (20:23Z), Abiray/Ideogram-4.6-dev-GGUF (18:38Z, 5 likes), PotatoForge/Ideogram-4.6-dev-Mixed-INT-Quants (18:32Z), akhaliq/Ideogram-4.6-dev-TurboTime (19:45Z), Sawfwair/Ideogram-4.6-dev-MLX-8bit (22:21Z) — https://huggingface.co/models?search=Ideogram-4.6-dev
-- Code + ComfyUI integration: https://github.com/ideogram-oss/ideogram4.6 ; ComfyUI v0.48.0 #18322 — https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.48.0
+---
 
 ## Inference software and benchmarks
 
-**llama.cpp ships b13107–b13132 (8 builds), headlined by an OpenCL flash-attention improvement**
-Event date: 2026-12-09 (release tags published 14:16–17:07 EST)
+**llama.cpp — builds b13141 / b13144 / b13145 + 21-commit wave** · Dec 10 (builds 10:40 / 12:31 / 12:54 UTC; commits since 2026-12-09T22:45Z)
 
-llama.cpp cut eight release builds in-window (b13107, b13111, b13115, b13120, b13121, b13122, b13129, b13132). The standout in-window change is #34148, "opencl: improve decomposed FA and bin FA selection" (committed 19:11Z / 14:11 EST), which sharpens the OpenCL flash-attention path used by AMD and Intel GPUs. The wave also packages Dec 8–9 backend work carried into these builds: Inkling-2-Mini Hexagon and CUDA relative-position-bias fusions (#34144, #33726), a Vulkan GCN large-tile i/K-quant matmul (#33784), Vulkan topk_moe expert-selection optimization (#33170), and a SYCL NVFP4 decode-only optimization (#32981). The previous fire reported b13099–b13104, so this is a new build wave.
+Three builds shipped in-window atop a 21-commit wave. A large **Vulkan** batch landed: Q4_0 KV dequant+transpose fast path for flash attention (#30738), coopmat enabled on Intel Alchemist dGPU (#32706), bf16 ROPE/FILL + fusions (#34028), round-robin split-K sliding-window attention balancing (#32585), and an Intel Xe q8/q4 KV FA kernel (#30641). **qwen4exp** gained QSA selection through K/V row lists (#33007) and PLE conv via `ggml_conv_2d_dw_direct` (#34164). RISC-V picked up RVV F16/F8_E4M3 dot products (#33440); RDNA2 got Q4_K/Q5_K MMVQ-to-MMQ crossover tuning (#34209). b13144 adds DSV4 `hc_pre`/`hc_post` BF16 (CPU+CUDA) + CUDA REPEAT (#34062); b13145 adds deepseek41 prompt-processing optimization + DSpark model support (#33578). Also: a separate host weight copy per split (#33256) and ggml-et integer-code quantized block scales for subnormal FP16 (#33694).
 
-Why it matters: llama.cpp is the default local-inference path for consumer and edge GPUs, and these merges widen fast, low-VRAM coverage across OpenCL (AMD/Intel), Vulkan (GCN), SYCL, and Hexagon (Qualcomm/edge) backends — the same class of hardware the brief tracks.
+**Why it matters:** the Vulkan/RDNA2/RVV tuning broadens AMD + Intel + iGPU local-inference paths, while the DSpark + deepseek41 prompt-processing work accelerates DeepSeek-V4.1 speculative decoding — directly changing what runs on consumer GPUs.
 
-Local inference: targets consumer/edge GPUs across NVIDIA CUDA, AMD/Intel OpenCL+Vulkan+SYCL, Apple Metal, and Qualcomm Hexagon; the OpenCL and Vulkan GCN work directly benefits AMD/Intel cards in the 8–16GB class.
+**Local inference:** consumer-GPU focus throughout — RDNA2 MMQ tuning, Intel Alchemist/Xe Vulkan coopmat, and per-split host weight copies aid multi-GPU/high-VRAM local loading.
 
-Sources:
-- llama.cpp releases b13107–b13132, published 2026-12-09 19:16–22:07 UTC — https://github.com/ggml-org/llama.cpp/releases
-- Commit #34148 (OpenCL decomposed/bin FA selection), 2026-12-09 19:11Z — https://github.com/ggml-org/llama.cpp/pull/34148
+Source: ggml-org/llama.cpp releases b13141/b13144/b13145 (2026-12-10 10:40/12:31/12:54 UTC) + commit wave since 2026-12-09T22:45Z — https://github.com/ggml-org/llama.cpp/releases
 
-**vLLM in-window merge wave: Cohere Transcribe 2.0, Qwen3.6-35B-A3B KV offload, ROCm W4A16 for gfx950**
-Event date: 2026-12-09 (commits 12:54–17:44 EST)
+**vLLM — 65-commit wave (no release)** · Dec 9-10 (commits 2026-12-09T22:45Z → 2026-12-10T13:16Z)
 
-vLLM merged a 22-commit wave in-window. Notable additions: native Cohere Transcribe 2.0 model support (#73094, 18:11Z), KV offloading enabled for Qwen3.6-35B-A3B (#72834, 18:24Z), ROCm split-K and shape-based tiles for Triton W4A16 on gfx950 (#62736, 20:13Z), an AMD dflash2 sliding-window draft-page fit for the hybrid page (#70677, 22:44Z), completion of the packed-MXFP4 transition to the mxfp4 oracle (#56523), and a batch-invariance fix for processed logprobs (#68569). (The TieredOffloading benchmark #67504 in this sweep was already reported by the 12:45 fire and is not re-listed.)
+A **Rust Frontend** batch (decision reads on the requested DP rank #73312, answer-constraint/tool-grammar guard #73313, streamed-delta disconnect logging #73310, pre-v11 Mistral tool-calling parity #72919, Flint + ERNIE-5.5-Flash `rust_frontend` drop #73336). **Qwen4Exp** gained SM89 TP=1 skinny GEMM plans for Qwen4-35B-A3B (#73269) and an offloaded PLE table pinned at exact size (#59848). **ROCm** now runs QSA FP8 K/V sparse attention as FP8 MFMA on gfx942/gfx950 (#69266). **Ergo** got a size-adaptive MoE path — TRT-LLM MoE below 288 tokens, MegaMoE on the same MXFP4 weights above (#72649). Plus Gemma-4 Hopper batch-invariant matmul tuning (#72989), Mooncake KV transfers via a backend interface + TENT (#64486), KV-offload lease/latency fixes, and a BlockPool CoW-hazard fix (#69899).
 
-Why it matters: vLLM is the production serving stack for larger open-weight models, and these merges extend it to a new speech/transcription model, offload a 35B MoE for lower-VRAM serving, and tune AMD MI300/MI350-class W4A16 and speculative-decode paths.
+**Why it matters:** Qwen4-35B-A3B gains single-card Ada-class GEMM plans, ROCm QSA FP8 sparse attention lands on MI300/MI355-class silicon, and Ergo's dual MoE path improves MXFP4 serving efficiency — all shifting the hardware-fit curve for local/self-hosted serving.
 
-Local inference: the Qwen3.6-35B-A3B KV-offload path targets running a 35B MoE with reduced VRAM by offloading KV; the gfx950 W4A16 and dflash2 work targets AMD MI300/MI350 datacenter GPUs.
+**Local inference:** SM89 (Ada/RTX 40-class) TP=1 Qwen4-35B-A3B plans; gfx942/gfx950 (MI300X/MI355X) FP8 sparse attention.
 
-Sources:
-- vLLM commits in-window, 2026-12-09 — https://github.com/vllm-project/vllm/commits/main (PRs #73094, #72834, #62736, #70677, #56523, #68569)
+Source: vllm-project/vllm commit wave, 65 commits 2026-12-09T22:45Z→2026-12-10T13:16Z — https://github.com/vllm-project/vllm/commits/main
 
-## Also noted
+**SGLang — 82-commit wave (no release)** · Dec 9-10 (commits 2026-12-09T22:45Z → 2026-12-10T13:16Z)
 
-- ComfyUI v0.48.0 released in-window (2026-12-09 15:37 EST), bundling previously-reported work: Ideogram 4.6 support (#18322), spark attention on NVIDIA and AMD (#18308/#18307/#17988), a Direct3D-V3 backend (#18144), MiniMax-H3 peak-VRAM MLP chunking (#18298), and a ByteDance Seed TTS 3.0 node (#18292). The constituent PRs were reported by the 07:59 and 12:45 fires; the release tag is the new in-window artifact. — https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.48.0
-- SGLang and Ollama shipped incremental in-window commits but no new releases: SGLang default decoder SWA bounded-replay for DeepSeek-V4.1 PD prefill on ROCm (#55088), an SM120/SM121 QSA kernel fallback (#55679), and DFlash draft-KV graph capture (#55462); Ollama added SM103 to Windows x64 (#20328) and mlxrunner batched-decode improvements (#20333), plus Qwen4 "off" reasoning-effort handling (#20185). — https://github.com/sgl-project/sglang/commits/main ; https://github.com/ollama/ollama/commits/main
+flashinfer-autotune now uses per-rank managed v2 stores across nodes (#56376); a cookbook adds a **Marlin MoE runner for Qwen3.6-35B-A3B NVFP4 on RTX Spark** (#54858). A cluster of **AMD diffusion** perf work landed (ROCm Wan VAE Conv3d as native BF16 #53042, Wan BF16 head-dim-128 attention routed to MHA v4 #53047, opt-in FP32 Triton LayerNorm scale/shift #53044), alongside reduced Marlin alignment launches for medium decode batches (#50718) and an **AMD DFlash draft split-KV sliding-window verify kernel** (#46648). LTX-2 DiT now streams in auto mode when it does not fit the GPU (#54062); plus mem_cache fused-draft sharing, linear-attn verify writer rows, a KDA state-pool fix, and checkpoint KV-release hold.
+
+**Why it matters:** the RTX Spark Marlin recipe puts a 35B-A3B NVFP4 model on NVIDIA's 128GB-unified local-AI box, and the AMD diffusion + DFlash kernels materially advance ROCm local video/inference.
+
+**Local inference:** RTX Spark (GB10/N1X, 128GB unified LPDDR5X, ~1 PFLOPS FP4) for Qwen3.6-35B-A3B NVFP4; gfx942/950 ROCm diffusion + DFlash; LTX-2 auto-streaming for sub-GPU-fit video models.
+
+Source: sgl-project/sglang commit wave, 82 commits 2026-12-09T22:45Z→2026-12-10T13:16Z — https://github.com/sgl-project/sglang/commits/main
+
+**TensorRT-LLM — 37-commit wave (no release; v1.4.0rc6 tag itself pre-window)** · Dec 9-10 (commits 2026-12-09T22:45Z → 2026-12-10T13:16Z)
+
+**DeepSeek-V4.1** got a DSpark draft with a vocabulary-split head, stage-0 token table, Markov chain and draft MoE (#22371). Disagg NIXL added progress delay, UCX workers, NUMA affinity and DRAM coalescing in transferAgent (#23311). VisualGen gained streaming sessions (#21831); Nemotron shortcut model support landed in Modeling V2 (#22978); Mooncake pool pages now store through the KV cold-page codec (#22566). Plus a Kimi-K3 tool parser fix for missing close tags (#21112), Kimi K3.1 Pro MXFP4 GB300 post-merge perf-sanity cases (#23355), improved Qwen3.8 reasoning/tool parsers + effort forwarding (#23556), `prompt_embeds` on trtllm-serve (#22844), and native NCCL pipeline send/recv tracing (#20858).
+
+**Why it matters:** the DSpark draft-head redesign and NIXL disagg NUMA/DRAM work target DeepSeek-V4.1 serving efficiency on Blackwell/GB300 — the recipes here inform how large MoE models get served as local/edge stacks mature.
+
+**Local inference:** Blackwell/GB300 serving recipes (TRT-LLM) feed the local-stack tuning pipeline; DSpark draft heads reduce decode cost on high-VRAM cards.
+
+Source: NVIDIA/TensorRT-LLM commit wave, 37 commits 2026-12-09T22:45Z→2026-12-10T13:16Z — https://github.com/NVIDIA/TensorRT-LLM/commits/main
+
+**Ollama (7 commits) + ComfyUI (5 commits) — minor wave** · Dec 9-10
+
+Ollama: incomplete chat/generate stream reporting (#20109), MLX Metal tensor-op kernel build fallback (#20280), DeepSeek developer messages + mmap pressure handling (#20331), inkling2/dflash kernels with no fallback now declined (#20329), and stream read-error preservation (#20330). ComfyUI: BFL **FLUX 3.1 Video** partner nodes (#18352), frontend bumped to 1.61.17 (#18239), a temporary Turing-GPU ideogram crash workaround (#18347), and SaveLoRA reporting/numbering fixes (#18341). No release tags in-window (Ollama v0.40.22-rc and ComfyUI v0.48.0 both pre-window/already-reported).
+
+**Why it matters:** Ollama's MLX hardening improves Apple-Silicon local-inference reliability; ComfyUI adds FLUX 3.1 Video nodes and fixes Turing ideogram crashes.
+
+**Local inference:** Apple-Silicon MLX runner (Ollama) and Turing/RTX-20-series ideogram stability (ComfyUI).
+
+Source: ollama/ollama (7 commits) + Comfy-Org/ComfyUI (5 commits), 2026-12-09T22:45Z→2026-12-10T13:16Z — https://github.com/ollama/ollama/commits/main · https://github.com/Comfy-Org/ComfyUI/commits/main
+
+---
+
+## AI hardware and silicon
+
+**Thin window.** The two significant AI-silicon stories were disclosed pre-window and are footnoted below. In-window hardware traffic was aggregate memory/foundry market commentary, not discrete product events.
+
+**Memory supply: makers fulfilling ~60% of orders, 2027 price crash unlikely** · Dec 10 (Wccftech 08:10 EST, in-window)
+
+Citing a fresh DIGITIMES report and TrendForce, Wccftech reports memory makers are fulfilling only ~60% of orders despite weakening consumer demand, with AI-infrastructure buildout keeping supply structurally tight and manufacturer inventory low; industry sources expect shortages to persist through 2027. TrendForce expects DRAM undersupplied with contract increases moderating (PC DRAM +13-18% QoQ in Q4'26), stabilizing H2'27 and potentially declining in 2028 — while NAND enters a downward cycle. The spot/contract distinction matters: distributor inventory sell-offs (NAND spot -20% in a week) do not translate to production-line abundance.
+
+**Why it matters:** memory price/availability is the dominant cost driver for local-AI hardware (VRAM, unified memory, and system RAM all tie to DRAM/NAND pricing); a sustained shortage through 2027 keeps 16GB-class cards and 128GB unified boxes expensive.
+
+**Local inference:** directly affects VRAM/unified-memory/RAM pricing for every local-AI tier (RTX 5060 Ti 16GB, DGX/RTX Spark 128GB, Strix Halo).
+
+Source: Wccftech, "RAMageddon Isn't Over Yet: Memory Makers Are Reportedly Fulfilling Only 60% Of Orders…", Sebastian Castellanos, 2026-12-10 08:10 EST — https://wccftech.com/ramageddon-isnt-over-yet-memory-makers-are-reportedly-fulfilling-only-60-of-orders-with-a-major-price-crash-unlikely-in-2027/
+
+*Not promoted to items (aggregate/weak):* TrendForce's 3Q26 top-ten foundry revenue record ($60.94B, +13.9% QoQ, AI peripheral-IC demand — TechPowerUp, Dec 10 05:06) and a report that HP is weighing CXMT DDR/LPDDR for China-market PCs (TechPowerUp, Dec 10 06:37 — PC-memory sourcing, not AI accelerator memory).
+
+---
+
+## Community spins and quantizations
+
+Routine window — not promoted beyond this note. The **mradermacher** i1 imatrix ladder continues (~25 GGUF repos in-window: raiw-text-rewriter-9b, flipper-one-assistant-gpt-oss-120b, Nanbeige4.3-3B-Abliterated, Darwin-35B-ZTC-ColdWeight, ScaleEarth, mai_replier-9b-rp, LFM3-1.7B-RP, Polite agent-security DPO, Super-Vision-Ministral3-8B, Noctorne-12B, stet-9b, Mage-VL, and more — mostly 0-1 likes, quants of existing bases). The **Qwen4-35B-A3B** community wave continues off the Dec 4 base (MLX iq6/iq8, Cyber-UD GGUF, Genesis-Hermes IQ4_XS, Unbound-MTPv6-FITQ-4bpw, abliterated/OBLITERATED tiers, danielhanchen bnb-4bit-fp8ngram); **Ideogram-4.6-dev** day-0 quants (Comfy-GGUF, MLX 8-bit) follow the Dec 9 base. No standout new merge / distill / record-quant tier. (HF createdAt sweep partial — ~1000-record cap reached back only ~5.5h of the 14.5h window.)
+
+---
+
+## Model releases
+
+No new flagship open-weight base model was first-disclosed in-window. The recent base releases — Qwen4-35B-A3B (Dec 4), Amazon Ergo (Dec 1), Ideogram-4.6-dev (Dec 9), GLM-5.4 (Dec 2), MiniMax-M4 (Dec 3), Nanbeige4.3-3B (Dec 8) — all predate this window and are already in the ledger. In-window HF activity is community quants/spins of those bases (above). Qwen-SVG (unified vision-language-audio generation via pure code) was disclosed Dec 8-9 with **no weights released** (GitHub repo carries only a tech-report PDF + README) — out-of-window and not a local-runnable release.
+
+---
+
+## Just missed the window
+
+*(footnoted once, never again)*
+
+- **Broadcom Q4 FY2026 — AI chip sales +245% to $22.3B; Tan's custom-XPU thesis.** Broadcom beat with revenue $35.44B (+97% YoY), AI chip sales +245% YoY to $22.3B (vs $21.3B est), FY27 AI-revenue guidance raised to $125B (from $115B), and a $20B buyback. On the call CEO Hock Tan argued general-purpose GPUs are unaffordable for AI labs versus efficient custom XPUs ("sparse cores" bypass zero-multiplies). Disclosed Dec 9 (press release after close; conference call 2:00 PM PT = 5:00 PM EST) — roughly 45-105 min before this window's 17:45 EST start. In-window re-coverage: The Register (Dec 10 02:29 EST), CNBC (updated 18:12 EST Dec 9), HN. — missed: Broadcom Q4 FY2026 custom-XPU thesis (pre-window Dec 9).
+  Source: CNBC, "Broadcom beats on earnings…AI chip sales soar 245%", Ari Levy, 2026-12-09 (updated 18:12 EST) — https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html · The Register, "Broadcom thinks AI labs can't afford to run GPUs…", Simon Sharwood, 2026-12-10 07:29 UTC — https://www.theregister.com/systems/2026/12/10/broadcom-thinks-ai-labs-cant-afford-to-run-gpus-because-custom-chips-are-more-efficient/5315779
+- **Rapidus DREAM — Nvidia-powered digital-twin fab.** State-backed Japanese foundry Rapidus unveiled the "Rapidus DREAM" (Digital Reinvention Engine for Autonomous Manufacturing) digital-twin/AI platform for its IIM-1 Chitose (Hokkaido) 2nm fab, built with Nvidia (Omniverse libraries), aiming to bring chips to market 3-4x faster than TSMC via a "twin-first" approach — a first for chipmaking. Announced Dec 8 (PR Newswire / rapidus.inc "UPDATE: 2026.12.08") at SEMICON Japan (opened Dec 9, Tokyo) — pre-window. In-window re-coverage: Tom's Hardware / Yahoo Tech (Dec 10 06:00 EST), Japan Times (Dec 9), TrendForce (Dec 9). — missed: Rapidus DREAM Nvidia digital-twin fab (Dec 8 pre-window).
+  Source: Tom's Hardware / Yahoo Tech (Jowi Morales), "Rapidus teams up with Nvidia to challenge TSMC", 2026-12-10 11:00 UTC — https://tech.yahoo.com/computing/articles/rapidus-teams-nvidia-challenge-tsmc-110000922.html · PR Newswire, "Rapidus Unveils Digital Twin Integration Platform", 2026-12-08 — https://www.prnewswire.com/news-releases/rapidus-unveils-digital-twin-integration-platform-302961028.html
+
+---
 
 ## Coverage notes
 
-- Verified this run: 3 report units (Ideogram 4.6 Dev lead read in full; llama.cpp build wave; vLLM merge wave) + 2 also-noted items (ComfyUI v0.48.0; SGLang/Ollama incremental). 0 new silicon launches in-window.
-- Ledger dedupe: ~25 candidates suppressed as already-reported or out-of-window — the entire Qwen4-35B-A3B quant/ablit/EXL3/NVFP4 ecosystem wave (base reported Dec 4; ecosystem wave Dec 8 17:45; quants Dec 9 07:59), Inkling-2-Small/Gemma-4 heretic-cyber clusters, Cohere Transcribe 2.0 base GGUF (Dec 7), vLLM TieredOffloading #67504 (12:45 fire), ComfyUI Ideogram 4.6 / spark-attention / Direct3D-V3 / MiniMax-H3 PRs (07:59 and 12:45 fires), TRT-LLM v1.4.0rc6 (published 10:19 EST, pre-window; already reported), and the llama.cpp b13099–b13104 wave (12:45 fire).
-- Excluded by the window rule (out-of-window event, in-window re-coverage): UK AISI "Kimi K3.1 Pro comparable to Claude Mythos 5 on cyber ranges" (blog dated Dec 8; Kimi K3.1 Pro already reported Oct 23/Nov 4–5); StorageReview/ServeTheHome/CNET reviews of the Dell XPS 16 Creator Edition RTX Spark N1X laptop (product launched Oct 7 Dell / Oct 29 StorageReview; the Dec 9 STH review is fresh coverage of a fall launch); offstage/macos-agent-9b Apache-2.0 MLX CUA model (blog/audit dated Dec 8, updated Dec 9; in-window HN surfacing is re-coverage, 1 point).
-- Excluded as out-of-scope: Tinker Serving public beta (Thinking Machines Lab, Dec 9 — a cloud-hosted serving API, not local/self-hosted); Vercel "State of Production AI in 2026" (Dec 9 — industry adoption/economics report on cloud AI-gateway token share, no hardware/local-model tie); RDNA5/GFX13 Mesa enablement (Phoronix, Dec 9 — graphics-driver news, no AI-inference angle); retail SSD shipments -19% / NAND spot -20% (consumer storage market, and the NAND-price story is already footnoted in the ledger); NVIDIA governance, ASML export controls, Brazil 7,200-petaflop supercomputer (policy/national-DC, out-of-scope).
-- Index status: r/LocalLLaMA dead (anonymous Atom 404 + 429 rate-limit, both lanes); VideoCardz feed fetch-failed; The Register hardware RSS fetch-failed; web_search ~30% fail (DDGS no-results on some queries); HF createdAt sweep returned 1000 records covering the full window (oldest 16:15Z, in-window count 699) but the base Ideogram/offstage repos 400 on the API (gated — license acceptance required), so their exact slugs are cited from the vendor page and the sweep-verified quant repos instead; GitHub commit payloads under the 40k cap.
-- No "Just missed the window" footnotes this edition (the near-window candidates — AISI Dec 8, offstage Dec 8 — are already-reported-model re-coverage, not fresh near-miss items).
+- **Verified report units: 6** (4 inference-engine waves — llama.cpp, vLLM, SGLang, TensorRT-LLM; 1 Ollama/ComfyUI minor wave; 1 memory-supply also-noted) **+ 2 once-only footnotes** (Broadcom, Rapidus). Counting unit = discrete report items, reconciled against the canonical manifest below.
+- **Ledger dedupe:** 0 re-listed. Suppressed as already-reported / pre-window / out-of-scope (~15): TRT-LLM v1.4.0rc6 tag (pre-window), ComfyUI v0.48.0 tag (reported Dec 9), Ideogram-4.6-dev base (reported Dec 9), Qwen4-35B-A3B base (reported Dec 4), MFlashKV (footnoted Dec 9), Marvell AEC (footnoted Dec 8), Dell XPS 16 RTX Spark review (excluded Dec 9), Arc Pro B65 Super / ASUS UGen (reported Dec 4), prior engine waves (Dec 9 17:45 fire). Out-of-scope excluded: NVIDIA Reflex 2 (gaming latency), RTX 3070 Ti production restart (gaming supply), AMD RDNA5/GFX13 SGPR+shared-memory driver intel (pre-release architecture; consistent with prior RDNA5-GFX13-Mesa exclusion), China 0.1nm X-ray CD-SAXS (Nov 14 study, in-window re-coverage), Intel 3-node capacity / 18A conversion (foundry manufacturing, Dec 9 remarks), NVIDIA governance/SEC/Huang-salary cluster, OpenAI Jalapeño A0→B0 skepticism (Dec 9 pre-window analysis), SpaceX Colossus 3 zoning / Nscale pause / Hawley data-center moratorium (policy).
+- **Lanes:** r/LocalLLaMA dead (404 new.rss + captcha); VideoCardz captcha-blocked on feed (homepage via search only); HN river swept (569 in-window stories, keyword-filtered — no substantive new local-AI hardware/model stories beyond the footnotes); HF createdAt sweep partial (~1000-record cap, ~5.5h of the 14.5h window); web_search ~30% fail (DDGS no-results); Techmeme all NVIDIA-governance (out-of-scope); Tom's/Register/STH/TPU/Wccftech feeds healthy.
+- **Thin day:** the hardware and model-release lanes were genuinely quiet in-window; substance concentrated in the inference-stack commit waves. Report written and delivered regardless (≥1 verified item). Hero image skipped (no single org/hardware-recognizable lead; inference-software-led window — avoiding generic stock art per banner law).
+
+### Canonical event manifest (reconciled)
+
+| # | Event key | Original date | Class | Placement |
+|---|-----------|--------------|-------|-----------|
+| 1 | llama.cpp b13141/144/145 + commit wave | 2026-12-10 | new | lead (inference-software) |
+| 2 | vLLM 65-commit wave | 2026-12-09/10 | new | lead (inference-software) |
+| 3 | SGLang 82-commit wave | 2026-12-09/10 | new | lead (inference-software) |
+| 4 | TensorRT-LLM 37-commit wave | 2026-12-09/10 | new | lead (inference-software) |
+| 5 | Ollama + ComfyUI minor wave | 2026-12-09/10 | new | also-noted (inference-software) |
+| 6 | Memory ~60%-fulfillment / 2027 outlook | 2026-12-10 | new | also-noted (hardware/memory) |
+| 7 | Broadcom Q4 FY2026 custom-XPU | 2026-12-09 | pre-window | footnote (missed:) |
+| 8 | Rapidus DREAM digital-twin fab | 2026-12-08 | pre-window | footnote (missed:) |
+| — | Community quant ladder (mradermacher/Qwen4/Ideogram) | 2026-12-10 | routine | coverage note (not a unit) |
+| — | No new flagship base model | — | none | stated |
+
+**Totals:** 6 verified report units + 2 once-only footnotes; 0 new-vs-update double-counts; footnotes excluded from the qualifying-email count per manifest rules.
