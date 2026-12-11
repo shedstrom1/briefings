@@ -1,70 +1,84 @@
-# AI Hardware & Local Models Brief — December 11, 2026 (12:45 ET fire)
+# AI Hardware & Local Models Brief — Fri Dec 11, 2026 · 12:45–17:45 EST
 
-**Window:** 2026-12-11 10:20 → 12:45 EST. The previous fire was the 10:20 watchdog catch-up (which swept 2026-12-10 17:45 → 2026-12-11 10:20); this run covers the 10:20 → 12:45 slot only. New-items-only; the ledger at `scripts/ai_hardware_brief/reported.md` is the dedupe gate.
+**Window:** 2026-12-11 12:45 → 17:45 EST (5-hour since-last-fire window). New-items-only; event date anchors, not article freshness.
 
 **TL;DR**
-- Cloudflare Research open-sourced **Infire**, its Rust inference engine, under Apache-2.0 — claiming up to ~44% faster prefill and ~14% faster decode than SGLang 0.5.18 on Kimi K2.7 Code across 8× H200, built on disaggregated prefill/decode over RDMA (Mooncake transfer engine, FP8 KV).
-- Inference stacks kept merging through the window: llama.cpp picked up an **OpenVINO 2026.5.1** update (Intel GPU + NPU improvements), vLLM added Qwen4Exp lm_head LoRA + ROCm AWQ routing, TensorRT-LLM registered hot torch.library ops via fast_custom_op, and ComfyUI added **ACE Music V1 Flash** + Seed3D 3.0 support.
-- bartowski dropped a day-0 imatrix GGUF ladder for **SWE-at-Scale-SFT**, a coding/agent VLM whose base landed Dec 7.
-- No in-window AI-hardware launch and no new open base weights; the window's notable hardware item (ServeTheHome's Arc Pro B70 review) published pre-window and is footnoted below.
+- ServeTheHome details a **dual Intel Arc Pro B70 (2×32GB = 64GB VRAM) local-AI rackmount build for ~$5,054–5,254** — the cheapest published path to 64GB of inference VRAM, pitched against the $16k+ RTX PRO 6000.
+- **UkisAI ships self-contained Basalt engine packs for Swift-Qwen4-35B-A3B** (NVFP4 34.4GB / MXFP8 61.9GB, Blackwell sm_120) and a community quant wave follows the same reasoning-efficient Qwen4 derivative — APEX MiniPlus 14.39GiB and MicroPlus 9.94GiB tiers land on 16GB/12GB cards.
+- A quiet **merge wave across SGLang (18), TensorRT-LLM (12), vLLM (9), llama.cpp (4), Ollama and ComfyUI** — FP4-KV disaggregation transfer, Inkling-2-Small served through trtllm-serve, and Apple-Silicon Qwen4 PLE host-staging — with **no release tags** in-window.
+- **AmpUp Memory** (Show HN, 11 pts) open-sources a local-first Rust agent-memory server that learns from successful runs and can route model calls through Ollama.
+- No new open-weight **base** weights landed in-window; GPT-6.3 Astra (856 pts HN) is closed/cloud and out of scope.
+
+---
+
+## AI hardware and silicon
+
+**ServeTheHome builds a dual Intel Arc Pro B70 64GB-VRAM local-AI machine for ~$5K**
+*Event date: 2026-12-11 14:58 EST (published).*
+
+Patrick Kennedy documents a Micro Center–sponsored livestream build (Austin, TX) of a rackmount local-inference server mirroring Jeff Geerling's dual-Radeon-R9700 system, but with Intel's Battlemage workstation cards. Two blower-style Arc Pro B70 32GB cards — an Intel unit ($1,699.99, single 8-pin, 230W cap) and an ASUS UGen unit ($1,599.99, 12V-2×6, 312W cap) — give **64GB of VRAM split across two cards** (not coherent like a single 96GB RTX PRO 6000). The system runs a Ryzen 9 9950X on an ASUS ProArt X870E-Creator WiFi board (CPU PCIe x8/x8, 10GbE + 2.5GbE + Wi-Fi 7), in a PowerSpec LL04401 4U chassis with a Lian Li SX1200P 1200W Platinum PSU and Samsung 990 2TB. Dated estimate (Micro Center Austin, Dec 10 pricing): **$5,253.91 pre-tax**, dropping to **$5,053.91** with a 1TB SSD and two ASUS cards. Intel's `xpu-smi` is the nvidia-smi analogue for management.
+
+**Why it matters:** This is the cheapest published route to 64GB of local-inference VRAM right now — roughly a third of the cost of a single RTX PRO 6000 Blackwell (96GB, $16–17k) — and it puts Intel Battlemage squarely in the budget local-AI conversation. The 10GbE NIC is a practical touch for loading large models from a NAS. The caveat is the split VRAM: two 32GB pools need tensor/pipeline parallelism or expert offload rather than one coherent allocation.
+
+**Local inference:** 64GB VRAM (2×32GB, split) targets large MoE/dense models via parallelism or offload at a ~$5K price point; 10GbE for NAS-backed model storage; x8/x8 PCIe for dual-GPU bandwidth.
+
+Source: ServeTheHome — "Building a Dual Intel Arc Pro B70 64GB Local AI Machine on a Budget," Patrick Kennedy, 2026-12-11 14:58 EST — https://www.servethehome.com/building-a-dual-intel-arc-pro-b70-64gb-local-ai-machine-on-a-budget/
+
+---
+
+## Community spins and quantizations
+
+**UkisAI ships Basalt engine packs for Swift-Qwen4-35B-A3B; community quant wave follows**
+*Event date: 2026-12-11 15:37 EST (Basalt repo created; FP8 17:09 EST; community quants 13:15–17:24 EST).*
+
+UkisAI's **Swift-Qwen4-35B-A3B** — a reasoning-efficient derivative of Qwen4-35B-A3B (base released Dec 7, out of this window) that cuts thinking tokens by **54.2% median / 48.2% mean on Terminal-Bench 2.1 while beating the base** (~+7.0pp TB2.1, +7.1pp LiveCodeBench 65.03→72.16, +1.3pp AIME 2026 94.00→95.33, Apache-2.0) — now has self-contained **Basalt engine packs** (`ukisai/Swift-Qwen4-35B-A3B-Basalt`, created 15:37 EST, 10 likes, the top in-window HF repo). The **NVFP4 pack (34.4GB / 32.02GiB)** carries NVFP4-calibrated experts (GPTQ error-feedback, weighted UE4M3 scales), int8 dense/output-head, IQ4_NL n-gram table, BF16 vision tower, and the MTP + RadixArk DFlash-2 drafters; it **fits all experts on a 32GB Blackwell card** (sm_120), with 16GB cards keeping remaining experts in RAM. The **MXFP8 pack (61.9GB / 57.62GiB)** is the 8-bit tier for 96GB cards. UkisAI's Basalt Quality Suite reports KLD mean 0.06564, top-1 agreement 93.71%, PPL ratio 1.0457 vs Swift BF16. A first-party **FP8** repo followed at 17:09 EST.
+
+The community wave hit the same base in-window: **IsValorum's VAL-APEX** ladder (MiniPlus 14.39GiB / NanoPlus 11.58GiB / MicroPlus 9.94GiB, plus abliterated MiniPlus/MicroPlus variants, 14:05–16:10 EST); **MLX oQ quants with the MTP head kept** (mlx-community oQ8e-mtp 14:27, scottlowry oQ4e-mtp 14:10, ngutech21 oQ4e-mtp 17:24); **Hugme06's Qwen4 NVFP4-GGUF** (14:15, from the RadixArk NVFP4 base); **Rawhide256's abliterated UD GGUF** (14:56); **swarmagents' Bonsai GGUF** (13:58); and **voves' Ungarbled RU-EN FP8** (13:15).
+
+**Why it matters:** Swift-Qwen4 is the reasoning-efficiency play on the now-ubiquitous Qwen4-35B-A3B MoE, and the Basalt packs make it a single-file, drafter-included Blackwell deployment. The APEX MiniPlus/MicroPlus tiers are the actionable ones for this reader's hardware class — sub-16GB and sub-10GB footprints for a 5060 Ti / 12GB card respectively, with the MTP draft head preserved for speculative decoding.
+
+**Local inference:** NVFP4 Basalt pack → all experts resident on a 32GB Blackwell (RTX 5090 / PRO 6000 class) or experts-in-RAM on 16GB cards (RTX 5060 Ti / 5080); MXFP8 → 96GB card; APEX MiniPlus 14.39GiB → 16GB cards, MicroPlus 9.94GiB → 12GB cards; MLX oQ tiers → Apple Silicon unified memory.
+
+Sources: Hugging Face — ukisai/Swift-Qwen4-35B-A3B-Basalt, created 2026-12-11 15:37 EST — https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-Basalt ; Hugging Face — IsValorum/Swift-Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-GGUF, created 2026-12-11 14:05 EST — https://huggingface.co/IsValorum/Swift-Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-GGUF
 
 ---
 
 ## Inference software and benchmarks
 
-**Cloudflare open-sources Infire — Rust inference engine with disaggregated prefill/decode** *(announced 2026-12-11; blog + HN)*
+**In-window merge wave across the inference stacks (no release tags)**
+*Event date: 2026-12-11 12:51–17:44 EST (commits 17:51–22:44Z on default branches).*
 
-Cloudflare Research released Infire, the high-performance Rust inference engine it built for Workers AI, as an Apache-2.0 reference implementation (`github.com/cloudflareresearch/infire`). Infire splits prefill and decode onto separate GPU servers connected over RDMA using the Mooncake transfer engine, with FP8-only KV-cache transfer. Cloudflare reports up to ~44% faster prefill and ~14% faster decode than SGLang 0.5.18 on Kimi K2.7 Code across 8× H200 (TP4/PP2 prefill, TP8/PP1 decode), and says p90 time-per-token fell roughly 3× after Workers AI moved to disaggregated serving. It ships a Python API (synchronous + polling) and requires CUDA ≥ 13.0. Cloudflare frames it as a research reference, not production-ready, and notes it is a generation behind SGLang/vLLM on new-model support (Kimi K3.1 Pro's 2.8T-parameter jump landed mid-write).
+A modest afternoon of merges, no version tags:
+- **SGLang (18 commits):** FP4 KV-cache scale transfer in PD disaggregation (#55381), DFlash fused-KV workspace fix (#57105), MoE LoRA routes built beside the base gate/up stage for SM90/SM100 decode (#56169), kimi_k3 EPLB redundant experts (#57195), AMD carv2 fused all-reduce+add+RMSNorm (#49506), nemotron-decision LoRA adapters (#51365), GPU KV-eviction age in `/v1/loads` (#57368), Qwen-VL image features kept on GPU (#56128).
+- **TensorRT-LLM (12 commits):** Inkling-2-Small served through the LLM API and trtllm-serve with a GSM8K gate (#22628), new TP layouts for K3.1 (#23751), GLM-5.2 NVFP4 high-throughput warmup restored (#23608), a shared TRTLLM-Gen NVFP4 core piloted for V1 + Modeling V2 (#23418), logprobs for spec-decode with ADP (#22982), Muse Spark Open drafter through the multimodal wrapper (#TRTLLM-17994).
+- **vLLM (9 commits):** Mamba state added to KV checksums (#72933), encoder-decoder echo fix (#71408), spec-decode `refill_draft_budget` crash fix (#73722), Cohere v2 `thinking.token_budget` honored (#72911), Ergo tool-call args streamed as generated (#72841), flash-attn bump (#72532).
+- **llama.cpp (4 commits):** non-backtracking flint pre-tokenizer handlers (#33222), ggml scheduler grown in place instead of recreated (#34398), OpenCL Adreno A7x perf-regression fix (#34339), server rejects RANK pooling on `/embeddings` (#30068).
+- **Ollama:** mlxrunner stages Qwen4 and 3.8 Flash-Next PLE rows from host files off the MLX thread (#20343), plus Teams/docs churn. **ComfyUI:** ACE Music loop_depth raised 3→20 (#18386) + low-VRAM crash fix (#18385), Seed3D 3.0 reverted (#18383), templates v0.11.133/134.
 
-*Why it matters:* a large operator publishing a clean, memory-safe Rust engine with concrete disaggregated-serving numbers gives the open-source inference ecosystem a non-Python benchmark and a reference for prefill/decode disaggregation beyond vLLM and SGLang.
+**Why it matters:** Nothing headline, but the through-line is memory plumbing for the current model generation — FP4-KV movement in disaggregated serving, MoE LoRA on the newest SM targets, and Apple-Silicon PLE host-staging that matters for running Qwen4's large n-gram table on unified memory. TRT-LLM adding Inkling-2-Small to trtllm-serve extends first-party NVIDIA serving to the 594B/17B MoE.
 
-*Local inference:* data-center class — the reference targets 8× H200 with RDMA interconnect and Mooncake; it is self-hostable but not a consumer/local-device engine. Relevant to homelab builders as an architectural reference (RDMA KV transfer, FP8 KV, PD split), not as a drop-in local runtime.
+**Local inference:** SM90/SM100 = Hopper/Blackwell datacenter; Adreno = Snapdragon X Elite/Plus laptops; mlxrunner Qwen4 PLE staging = Apple Silicon unified memory; Inkling-2-Small via TRT-LLM = Blackwell.
 
-*Source:* Cloudflare Blog — "Open-sourcing Infire: Lessons from building an inference engine in Rust," 2026-12-11, https://blog.cloudflare.com/open-sourcing-infire/ ; HN story 50854982 (2026-12-11 11:07 EST), https://github.com/cloudflareresearch/infire (Apache-2.0, Rust).
+Sources: GitHub — sgl-project/sglang, NVIDIA/TensorRT-LLM, vllm-project/vllm, ggml-org/llama.cpp, ollama/ollama, comfyanonymous/ComfyUI default-branch commits 2026-12-11 17:51–22:44Z (PR numbers as cited above).
 
-**Inference-stack merge wave (in-window commits)** — llama.cpp / vLLM / TensorRT-LLM / ComfyUI / SGLang
-
-llama.cpp merged 7 commits (10:25–12:43 EST), headlined by an **OpenVINO 2026.5.1** update (#34374) with Intel GPU and NPU improvements — a point update on the OpenVINO 2026.5 NPU integration reported Dec 2 — plus a DSpark anchor-perf fix (#34357), a Chatterbox mtmd heap-overwrite fix (#33812), an OpenCL Adreno ELU Taylor-series fix (#34338), and jinja/lfm2/RVV cleanups. vLLM merged 5 commits including **lm_head LoRA on Qwen4Exp** (#73121), ROCm AWQ linear routing (#55098), and an Eagle2.5-VL / Llama-Nemotron-Nano-VL image-tiling fix (#73407). TensorRT-LLM registered hot torch.library custom ops via **fast_custom_op** (#22395, a decode/prefill perf path) and completed declarative recurrent-state metadata for disaggregated serving (#23120). ComfyUI added **ACE Music V1 Flash** support (#18379, merged 12:24 EST) and ByteDance Seed3D 3.0 partner nodes (#18374); SGLang landed a single dsv4 candidate-scheme fix (#49784). No release tags shipped in-window (llama.cpp b13171 and vLLM v0.35.0 predate it).
-
-*Why it matters:* the steady merge flow is where hardware fit actually changes — OpenVINO NPU gains move Intel Arc/NPU local inference, Qwen4Exp lm_head LoRA extends the Qwen4 ecosystem on vLLM, and fast_custom_op is a TensorRT-LLM decode-path speedup.
-
-*Local inference:* OpenVINO 2026.5.1 targets Intel CPU/GPU/NPU (Arc + Core Ultra NPU) for GGUF inference; the rest are engine-internal perf/compat merges.
-
-*Source:* GitHub commit logs fetched in-window (merged 2026-12-11 15:20–17:45 UTC) — ggml-org/llama.cpp (#34374, #34357, #33812, #34338, #34382, #34407, #34094); vllm-project/vllm (#73121, #55098, #73407, #72602, #72488); NVIDIA/TensorRT-LLM (#22395, #23120); Comfy-Org/ComfyUI (#18379, #18374); sgl-project/sglang (#49784).
-
-## Community spins and quantizations
-
-**bartowski: SWE-at-Scale-SFT day-0 GGUF ladder** *(2026-12-11 11:57 EST)*
-
-Trusted quantizer bartowski published an imatrix GGUF ladder for **SWE-at-Scale-SFT**, an image-text-to-text coding/agent model whose base landed on the hub Dec 7. Standard bartowski tiers; runs on consumer CUDA and Apple Silicon via llama.cpp.
-
-*Why it matters:* day-0 GGUFs from a trusted quantizer are the fastest path for local builders to run new agent/VLM weights on their own hardware.
-
-*Local inference:* GGUF imatrix tiers → llama.cpp on consumer GPUs (roughly 8–24 GB class depending on quant) and Apple Silicon.
-
-*Source:* Hugging Face — bartowski/SWE-at-Scale_SWE-at-Scale-SFT-GGUF, created 2026-12-11 16:57 UTC, https://huggingface.co/bartowski/SWE-at-Scale_SWE-at-Scale-SFT-GGUF ; base SWE-at-Scale/SWE-at-Scale-SFT (2026-12-07).
-
-## Model releases
-
-No new open-weight base model was disclosed in-window. (SenseNova's MT-Forcing weights repo appeared at the window's edge, but the underlying method dates to an October 2026 paper — see Coverage notes.)
-
-## AI hardware and silicon
-
-No in-window AI-hardware launch, driver branch, or availability shift was verified. The window's notable hardware item — ServeTheHome's Intel Arc Pro B70 workstation-inference review — published 2026-12-10 19:09 EST (pre-window, inside the prior fire's slot) and is footnoted below.
+---
 
 ## Also noted
 
-- **SenseNova MT-Forcing** (Apache-2.0): multi-turn image-editing weights for SenseNova U1.5 8B MoT landed on HF (repo created 2026-12-11 12:40 EST), ComfyUI-compatible (PR #18021), 35.07 GB BF16 checkpoint. The underlying method is an October 2026 paper (arXiv 2610.25404), so this is a weights follow-up rather than a new disclosure. 35 GB BF16 → 48 GB+ VRAM class or heavy quantization. https://huggingface.co/sensenova/MT-Forcing
+- **AmpUp Memory** (A79-ai/ampup-memory, Show HN 2026-12-11 13:12 EST, 11 pts): a local-first Rust agent-memory server, Apache-2.0, that learns advice from successful runs — ORCA-bench root-cause accuracy 6.3%→35.2% (+28.9 pts) at 26.3% lower cost/task on Claude Haiku 5.5. Runs on a laptop (`serve --local`, 127.0.0.1:8080) or as Apache Iceberg tables in your own bucket; Claude Code plugin; model calls route through Claude Code, OpenRouter, **Ollama**, or any OpenAI-compatible endpoint. *Local inference:* laptop-hosted; LLM calls can target a local Ollama model. — https://github.com/A79-ai/ampup-memory · https://news.ycombinator.com/item?id=50856791
+
+---
 
 ## Just missed the window
 
-- **ServeTheHome: Intel Arc Pro B70 Review — "Fighting For Workstation Inference"** *(published 2026-12-10 19:09 EST, ~15 h pre-window; fell in the prior fire's slot but went unreported)*. The B70 (32 GB GDDR6, ~$1,299–1,800 street) is a key workstation-inference card for the local-AI community; STH benchmarks it against RTX 5090-class silicon. https://www.servethehome.com/intel-arc-pro-b70-review-fighting-for-workstation-inference/
-- **IEEE approves P802.3dj — 1.6 Terabit Ethernet** *(The Register, 2026-12-11 00:57 EST, ~9.4 h pre-window)*. The 1.6 TbE standard (200 Gbps/lane × 8 lanes) targets AI-cluster interconnect; Cisco, Broadcom, NVIDIA and Dell already ship 1.6 TbE-capable silicon, and analysts warn it forces a distributed-switching topology reset. https://www.theregister.com/networks/2026/12/11/newly-approved-p8023dj-standard-spins-ethernet-to-16-terabits-per-second/5316002
+- **TU/e designs a complete brain-inspired chip with AI agents on its own supercomputer** — Eindhoven University of Technology + EAISI used open-weight models running entirely on-prem (Spike-1: 4× NVIDIA DGX B200, 32 Blackwell GPUs) to design a neuromorphic chip end-to-end: a RISC-V RV32I core plus a 64×64×64 asynchronous spiking-neural-network accelerator, on IHP 130nm SG13S, DRC/LVS-clean with gate-level timing passed; tape-out planned early 2027; full design re-run/verify in <3 hours vs months for a human. Article dated **2026-12-10** (pre-window); HN surfaced in-window 14:05 EST. — https://www.tue.nl/en/news-and-events/news-overview/10-12-2026-tue-designs-a-complete-brain-inspired-chip-with-ai-agents-on-its-own-supercomputer
+
+---
 
 ## Coverage notes
 
-- **Verified this window:** 1 lead (Cloudflare Infire, read in full), 1 inference-stack merge roundup (llama.cpp / vLLM / TensorRT-LLM / ComfyUI / SGLang), 1 community quant (bartowski SWE-at-Scale-SFT), 1 also-noted (SenseNova MT-Forcing), 2 one-time "just missed" footnotes (STH Arc Pro B70 review; IEEE P802.3dj). Counting unit = report items; the merge roundup counts as one unit despite spanning five repos.
-- **Ledger dedupe:** ~14 candidates suppressed as already-reported or saturated waves — the Qwen4-35B-A3B quant/heretic/Deckard cluster (heavily reported Dec 4–11; incl. Tileward TWHX4 and mradermacher Heavy-Deckard), ISTA-DASLab Qwen4 GSQ-RCO GGUF (repo 2026-12-05, HN in-window re-coverage only), Nanbeige4.3-3B / Inkling-2-Mini / Nemotron quant ladders (covered Dec 8–11), Nova Lake-S 4970K Geekbench (Nov 25 / Dec 8), TensorFlow maintenance-mode (ruled out-of-scope at the 10:20 fire), Proton Lumo Code (product, not infra — Dec 10), Muse Ember 1.1 (closed API — Dec 8).
-- **Out-of-window / out-of-scope:** DDR5/DDR4 spot-price-decline article (RespawnFirst, 2026-12-10 — prior-day, and the memory-supercycle narrative is already footnoted Dec 9 / reported Dec 10); NVIDIA governance cluster (Huang testimony / regional-cloud / Megaspeed — out-of-scope); Volkswagen custom-chip (Bloomberg, pre-window, automotive); RTX 3070 Ti restart, Reflex 2, RDNA5 SGPR, TEAMGROUP DDR5-10400, Unreal Engine 5.9 (gaming, no AI angle); Magenta RealTime 3 / GPT-6.3-Astra leaker / no-backprop paper (re-coverage, rumor, or old arXiv).
-- **Dead / degraded lanes:** r/LocalLLaMA new.rss returned HTTP 404 (lane dead, consistent with recent fires); VideoCardz homepage captcha-blocked; HN river governance-heavy with few local-AI stories; HF createdAt sweep returned ~1000 records covering the full window (15:20–17:45 UTC) — partial confidence on very-low-engagement uploads.
-- No MLPerf drops, no in-window release tags, no new silicon. Thin-window edition — the items above are the complete verified set.
+**Verified report units: 4** (1 hardware lead read full, 1 community-spin lead read full, 1 inference-software merge bundle, 1 also-noted tool) **+ 1 one-time footnote** (TU/e chip). **0 re-listed** events. **0 new open-weight base weights** in-window (the Swift-Qwen4 family's base landed Dec 7; only engine packs/quants are in-window).
+
+**Dedupe — ~25 candidates suppressed** as already-reported / out-of-window / out-of-scope: GPT-6.3 Astra + system card + Artificial Analysis writeup (closed/cloud, out of scope — biggest HN story at 856 pts); MiniMax M4 on Ascend 950DT 1,589 tok/s (Tom's/hwbusters/dataconomy, event Dec 7–8, out of window); Grafana O11y-1 Flash / Gavel-1 open-weight models (PR dated Dec 10, out of window); STH Arc Pro B70 *review* (Dec 10 19:09 EST — already `missed:`-footnoted, never re-listed; the in-window *build* article above is a distinct event); DDR5/DDR4 spot-price decline (Dec 9, out of window; memory-supercycle already footnoted Dec 9); "NVIDIA confirms RTX Spark desktops need not be mini" (Dec 9, out of window); RTX 3070 Ti production restart (Dec 10, gaming, out of scope); Nova Lake-S 4950K Geekbench-AI NPU (Dec 8, already reported); Intel Arc Pro B65 Super 260W (Dec 4, already reported); Wildcat Lake-R (Dec 6, already reported); Bilge-9B Turkish quant wave (Dec 11 10:20, already reported); PromptMate (Dec 10, already reported; in-window HN re-surfacing); Amazon Ergo (Dec 1, already reported; comparison article); china-gpu-tracker / 90 B300s-by-UUID (repo created Dec 10 23:34 EST out of window; governance angle out of scope; 1 pt); Broadcom AI-XPU analysis (Dec 9 earnings event, footnoted Dec 10); TACC Sagebrush cluster (Dec 8 article, out of window); Samsung NanoQuant sub-1-bit (ICML Feb-2026 repo, HN re-surfacing — event far out of window); Fireworks No-GPU serve / OpenAI persistent-reasoning (cloud, out of scope); xAI Arizona datacenter (policy, out of scope); GFX13 SGPR driver intel, Discord-Rust, various melted-cable/GIGABYTE/fake-9800X3D/GTX-970-mod/GTA-VI items (gaming or no-AI-angle, out of scope).
+
+**Index status / dead ends:** r/LocalLLaMA dead (403/captcha on both lanes); VideoCardz /newz listing carries unreliable relative dates and was captcha-prone; TechPowerUp/Register hardware feeds returned no new in-window AI-hardware items; web_search ~30–40% fail (DDGS no-results on several queries); HF createdAt sweep **single page, boundary reached — 714 in-window model records captured (FULL window coverage 17:45–22:45Z)**; GitHub commit/release payloads under cap (no release tags found in-window for any stack); HN river 51 in-window stories, heavy on the closed GPT-6.3 Astra cluster and governance. Minor in-window HF uploads not individually itemized (≤2 likes, no traction): JibayAi/jibay-embedding-1-medium (Persian/EN embeddings), Hackwithhassan/whisper-tiny-hindi (from-scratch Hindi ASR), Kipina/Valo-1-Kajo (qwen3_next SLM). Audio disabled fleet-wide (--no-audio).

@@ -1,6 +1,6 @@
 {
   "site": "The Perimeter",
-  "updated": "2026-12-11T17:47:13",
+  "updated": "2026-12-11T18:23:51",
   "feeds": [
     {
       "tag": "cybersec",
@@ -1418,7 +1418,7 @@
       "tag": "ai-hardware",
       "title": "AI Hardware & Local Models Brief",
       "latest": "latest.md",
-      "updated": "2026-12-11T13:32:05",
+      "updated": "2026-12-11T18:23:51",
       "archive": [
         {
           "date": "2026-10-19",
@@ -2100,12 +2100,18 @@
         },
         {
           "date": "2026-12-11",
+          "file": "2026-12-11-1823.md",
+          "image": "media/2026-12-11-1823.jpg",
+          "audio": null
+        },
+        {
+          "date": "2026-12-11",
           "file": "2026-12-11.md",
           "image": "media/2026-12-11.jpg",
           "audio": null
         }
       ],
-      "image": "media/2026-12-11-1332.jpg",
+      "image": "media/2026-12-11-1823.jpg",
       "audio": "media/2026-12-09-1852.mp3"
     }
   ]
