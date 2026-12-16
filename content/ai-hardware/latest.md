@@ -1,82 +1,125 @@
-# AI Hardware & Local Models Brief — catch-up retry (missed 12:45 slot): 2026-12-15 11:14 → 17:24 EST
+# AI Hardware & Local Models Brief (catch-up): Qualcomm's Qwen4 On-Device Batch; vLLM Rust Frontend Default
 
-Catch-up retry: the scheduled 12:45 edition recorded no run, so this fire delivers the missed slot under the job-normal window (previous fire → now) and ledger dedupe rules. **Window: 2026-12-15 11:14 → 17:24 EST (16:14 → 22:24 UTC).** New items only; every event checked against the reported.md ledger.
+**Window: 2026-12-15 17:24 → 21:03 EST** — previous recorded fire → this fire. Watchdog catch-up retry of the missed 17:45 slot (no run was recorded for 17:45); window anchored to the 17:24 fire, the last one that produced ledger entries.
 
 **TL;DR**
-- **CMP 170HX homelab milestone:** eight voltage-glitch-unlocked mining GPUs in a 4U rack — 640 GB of HBM2E for ~$8,000 — run DeepSeek-V4.1-Flash at 516.3 tok/s peak decode and 330–358 tok/s on a real agentic workload (wccftech, Dec 15).
-- **Nemotron 3.5 Decision weights are live** (update on the Dec 12 day-0 engine item): NVIDIA shipped the 8B decision model as open NVFP4 + BF16 weights with a day-0 community GGUF landing in-window; NVIDIA says decision models already carry >20% of OpenRouter requests.
-- **llama.cpp shipped 10 tags in-window** (b13338–b13355), headlined by quantized + asymmetric KV-cache support in CPU tiled flash attention — quantized KV now works on the CPU path.
-- **Engine waves continue:** vLLM 24 commits (HiSparse with NVFP4 QSA KV cache, new Clipstral model, ROCm AITER perf wave), SGLang 9 in-window (ergo mxfp4 on MI355X, GB300 runners), TRT-LLM 15 (Qwen3.8 NVFP4 perf cluster), ComfyUI 6 (DFlash Qwen decoding, HIP mesh ops).
-- **Indra Tiny:** datalab-to shipped its smallest OCR model set — 6 ONNX models, 975 KB total weights, CPU/browser-runnable.
+- Qualcomm published five official Hugging Face repos (19:44–19:46 EST): pre-exported **Qwen4-35B-A3B** (Unsloth UD-Q4_K_M GGUF for GenieX, Qualcomm's llama.cpp-based runtime), Qwen3.5-4B/9B, Qwen3-Embedding-0.6B and Cosmos-Reason2-2B — on-device deployment assets for Qualcomm devices via AI Hub Workbench.
+- vLLM merged a 17-commit wave: `VLLM_USE_RUST_FRONTEND` defaults to `auto` (#72769), Ergo mono-decode megakernel lands on ROCm (#74493) with an MI355X AgentX recipe (#74750), Octave KV enabled on gfx1150 (#72214), FlashInfer fused DCP all-reduce for MLA (#69006).
+- llama.cpp shipped three release builds **b13356–b13358** (17:43–18:19 EST): contiguous CUDA tiles per MoE expert (#34805), mtmd F16 K/V attention cast (#34737), SpacemiT cross-build CI split (#34763).
+- Every tracked stack was active in-window: SGLang 12 commits (NPU FP8 sparse-KV offload, SwiGLU fusion, linear-attention hooks), Ollama 5 (mlxrunner Clef 2, inkling2 prefill split), TensorRT-LLM 6, ComfyUI 2, MLX 2.
+- Community: DavidAU opened a new **Dystopia** family on Qwen3.5-9B (3 repos); the 1214/Qwen4 derivative churn added oQh-3.37bpw MLX, REAP-256E EXL3-2.9bpw, Engram-FITQ-4.0bpw, W2A16 QAD and lossless WARMIND FLARE GB202 tiers. Just missed the window: SemiAnalysis' Jalapeño AgentX 17×-perf/W claim (14:34 EST), Tom's CXL state-of-play (17:11 EST), Superheat's dual-RTX-4090 water-heater server (15:03 EST).
 
 ## AI hardware and silicon
 
-**Eight unlocked CMP 170HX mining GPUs give one builder 640 GB of HBM2E for ~$8K — and 500+ tok/s on DeepSeek-V4.1-Flash**
-Event date: 2026-12-15 (wccftech publication; underlying r/homelab post date unverifiable — sourcing note below)
-Redditor u/Nea_Popa configured a 4U rack with eight CMP 170HX mining cards, each 16x + glitch-unlocked from its 8–10 GB HBM2E original up to 80 GB for 640 GB total; the cards originally sold for ~$100 and now run $1,000+ post-unlock, putting the whole rack near $8,000. On Proxmox VE + LXC, the build disclosed DeepSeek-V4.1-Flash results — pure TP4 on 4× converted A100-80GB-class cards, 1M max_model_len, 1.91M-token KV cache: 516.3 tok/s peak sustained single-request decode (450–490 tok/s windows on code/structured generation with high DSpark acceptance), 330–358 tok/s average across 436k+ generated tokens over 254 real agentic requests (2.79 ms/tok avg TPOT, 100% of requests <10 ms/tok, 0 preemptions), 4,187–7,006 tok/s cold prefill (2.94 s TTFT on a fresh 12,302-token prompt), and ~80k–90k tok/s cached-prefill bursts at 97.1% cache hit (a 12.3k-token prompt's TTFT drops from 2.94 s cold to 148.5 ms warm — 19.8×). Cold-booting the 468 GiB / 93,414-tensor checkpoint took 219 s of weight load (OMP_NUM_THREADS=1 cut it from 562 s by eliminating OpenMP futex contention); NVLink and missing power phases are planned additions. Sourcing note: wccftech published Dec 15 (index timestamp ≈ 11:45 EST, in-window) and presents the build as current news; the Reddit post itself could not be date-verified this run because Reddit's RSS/API returned 404 (two-strike, logged under coverage notes) — if the post predates the window, treat this as in-window press coverage of a very recent build.
-Why it matters: at roughly $12.50 per GB of HBM2E this is the strongest per-dollar memory density for frontier-MoE-scale inference on the used market, extending the life of dead-end mining silicon that would otherwise be e-waste.
-Local inference: the 640 GB pool spans the 468 GiB checkpoint class with 1.91M-token KV headroom; the disclosed run used TP4. It's the class of machine that runs 468 GiB-scale checkpoints at 300–500 tok/s for under $10K, where commercial equivalents run into six figures.
-Source: Wccftech — "Eight Converted NVIDIA CMP 170HX Mining GPUs Give One Builder 640 GB of HBM Memory for $8K, Delivering 500+ Tokens in DeepSeek V4.1-Flash," Hassan Mujtaba, 2026-12-15 (full text read): https://wccftech.com/eight-converted-nvidia-cmp-170hx-mining-gpus-640-gb-memory-for-8k-500-tokens-in-deepseek-v4-1/
+**Qualcomm puts Qwen4-35B-A3B, Qwen3.5 and Cosmos-Reason2 in its official on-device catalog** — Dec 15, 19:44–19:46 EST
+
+Five new `qualcomm/*` Hugging Face repos appeared within two minutes of each other: Qwen4-35B-A3B (Apache-2.0), Qwen3.5-4B, Qwen3.5-9B, Qwen3-Embedding-0.6B and Cosmos-Reason2-2B — all tagged for Android/Qualcomm-device deployment. The Qwen4 card ships a pre-exported Unsloth Dynamic UD-Q4_K_M GGUF (2 shards) targeting **GenieX**, Qualcomm's llama.cpp-based on-device runtime, with device-specific assets and performance metrics via AI Hub Workbench and hosted Qualcomm devices. The 35B-A3B card cites Alibaba's Gated DeltaNet linear+sparse attention MoE — 35B total / 3B active parameters, text+image input, 1,048,576-token native context.
+
+Why it matters: Qualcomm's first-party catalog now spans frontier-class open MoE (Qwen4-35B-A3B) and NVIDIA's Cosmos-Reason2 physical-AI reasoning model in llama.cpp GGUF form — a distribution channel that skips per-vendor export friction, and the GenieX path means the same GGUF ecosystem as desktop llama.cpp reaches Snapdragon-class silicon.
+
+Local inference: targets Snapdragon-class Qualcomm devices (AI Hub hosted hardware + GenieX quickstart); the deployable unit for the 35B-A3B MoE is the UD-Q4_K_M GGUF — device-class targets, not 16GB desktop GPUs.
+
+Source: HF API `createdAt` + model card (fetched) — https://huggingface.co/qualcomm/Qwen4-35B-A3B (created 2026-12-15 19:44:21 EST), https://huggingface.co/qualcomm/Qwen3.5-4B, https://huggingface.co/qualcomm/Qwen3.5-9B (19:44 EST), https://huggingface.co/qualcomm/Qwen3-Embedding-0.6B, https://huggingface.co/qualcomm/Cosmos-Reason2-2B (created 19:46:04 EST).
 
 ## Model releases
 
-**UPDATE on previously reported (Dec 12 ledger `nemotron-decision-day0`): NVIDIA Nemotron 3.5 Decision 8B weights are live**
-Event date: weights pushed 2026-12-15 08:10 EST (pre-this-window — timing note below); NVIDIA blog Dec 15; day-0 community GGUF + HN coverage in-window
-The Dec 12 ledger entry reported day-0 engine support with weights still unpublished — that has now changed. NVIDIA pushed the open weights this morning (NVFP4 and BF16 HF repos; the NVFP4 repo's first public "Initial release" commit landed 13:10:35Z = 08:10 EST; openmdw-1.1 license), alongside a developer-blog post describing the decision-model contract: input is state + question + options, output is a per-option probability (no text generation), with a fast mode that reads the state once and answers every question in the same pass, and an accurate mode that considers state and question together. NVIDIA says decision models reached >20% of all OpenRouter requests between mid-September and late October, that Nemotron 3.5 Decision is the fastest 5–10B model on the HF Decision Index, and it was benchmarked on EXO Labs' local.ai benchmark on DGX Spark; the weights are open and post-trainable. Timing note: the weights/blog disclosure landed 08:10–morning EST, before this fire's 11:14 window start (the 11:14 fire did not cover it); the in-window components are the day-0 community GGUF (parasite6's NVFP4-GGUF, 13:58 EST) and HN surfacing (13:03 and 14:15 EST).
-Why it matters: a dedicated, open, post-trainable decision model gives agentic stacks a purpose-built surface for tool selection, action safety review, and triage — NVIDIA is betting the fast/accurate two-mode contract makes sub-10B decisioning a product category rather than a prompt trick.
-Local inference: an 8B NVFP4 build lands in the ~5 GB class — fits 8 GB+ cards, the RTX 5060 Ti 16 GB, and DGX Spark (128 GB) with room for a host model; the blog's EXO Labs local.ai benchmark ran on DGX Spark.
-Sources: NVIDIA developer blog — "NVIDIA Nemotron 3.5 Decision Brings Fast, Accurate Decisions to AI Agents," 2026-12-15 (full text read; Karpas/Maghoumi/Motamedi): https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/ ; HF repos (API-verified commit timestamps, NVFP4 37 likes/742 downloads, BF16 31/939): https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4 ; day-0 community GGUF (13:58 EST): https://huggingface.co/parasite6/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4-GGUF ; HN: https://news.ycombinator.com/item?id=50908354 (13:03 EST), https://news.ycombinator.com/item?id=50909359 (14:15 EST)
-
-**datalab-to ships Indra Tiny: 6 ONNX OCR models totaling 975 KB that run on CPU — even in a browser**
-Event date: 2026-12-15 13:25 EST (HF repo created 18:25:27Z, in-window)
-The marker/surya team published Indra Tiny, the smallest model set of the Indra OCR family: 6 ONNX models, 975 KB of weights total, Apache-2.0. It finds and reads text lines, fixes rotation and skew, labels 10 layout block kinds, recovers reading order, and rebuilds tables as HTML with rowspan/colspan — running on CPU via ONNX Runtime with no PyTorch or GPU, small enough to run inside a web page.
-Why it matters: sub-megabyte document AI moves OCR from a service call to an embedded capability — offline, private, zero-infrastructure document pipelines on anything with a browser.
-Local inference: no GPU required at all — CPU/ONNX Runtime class; fits browsers, SBCs, and edge boxes.
-Sources: HF — datalab-to/indra-tiny (README read via API; created 2026-12-15T18:25:27Z): https://huggingface.co/datalab-to/indra-tiny ; project page: https://www.datalab.to/indra-tiny
+No new first-party open-weight base releases were disclosed in-window. The HF `createdAt` sweep ran FULL coverage (1,000 records scanned, page extended past window start; 574 repos created in-window; 211 base/notable, 153 quant/churn). The notable tier was the Qualcomm catalog batch above plus the DavidAU family below; the remainder is derivative churn. A quiet evening for base weights — consistent with the US-evening / Asia-pre-dawn window.
 
 ## Community spins and quantizations
 
-**RR-Gen2 family lands: rrchat ships Styx-2B, Argus-12B and Hydra-9B (Apache-2.0) with same-day GGUFs**
-Event date: 2026-12-15 12:39–13:09 EST (all three repos created in-window)
-The rrchat org published a three-model family in quick succession: Styx-2B (finetune of openbmb/MiniCPM5-2B, English + Russian, tuned for ultra-low-latency direct answers with agent/tool-use/function-calling/MCP tags), Argus-12B (gemma4_unified-base vision model), and Hydra-9B (qwen3_5-base vision model). The model card is refreshingly honest: RR-Gen2 models trail their bases on raw benchmark scores, with the exception of Argus-12B on GPQA Diamond (68.33% vs the base's 65.0%). GGUF builds followed the same afternoon.
-Why it matters: a coherent small-model family with explicit agent-latency tuning and public base lineage is exactly the kind of spin local stacks build on; the EN/RU + MCP focus fills a niche.
-Local inference: 2B–12B Apache-2.0 → 4–16 GB VRAM class (RTX 3060 12 GB through 5060 Ti 16 GB); GGUFs same-day.
-Sources: https://huggingface.co/rrchat/Styx-2B-GGUF (README read via API; also /rrchat/Argus-12B and /rrchat/Hydra-9B-GGUF); created timestamps via HF API
+**DavidAU opens the "Dystopia" line on Qwen3.5-9B** — Dec 15–16, 19:24–19:29 EST
 
-**Quant churn bundle: the DeepSeek-V4.1-Flash-1214 EXL3 ladder extends to 1.60 bpw, DGX-Spark-specific tiers arrive, and Qwen4-35B churn spans 12 GB RTX 3060 → iGPU**
-Event date: 2026-12-15, HF createdAt sweep 16:14–22:24 UTC (1,267 in-window repos, full coverage)
-The in-window HF sweep shows the 1214 derivative wave continuing at quant-floor pace: tekosML's EXL3 at 1.60 bpw (14:08 EST), HeNryous' EXL3-2.75bpw-DGX-Spark and kelsey1337's DSpark-GGUF (15:07–15:08 EST), void-mckenzie's UD-IQ2_XXS-MXFP8E-Basalt (15:18 EST), plus FP8-abliterated-overlay, Sushi-STQ-1.75bpw, DERISKED-EXL3-2.5bpw and a 2.0bpw-dense6bpw-mcg merge. Qwen4-35B-A3B churn spans an RTX 3060 12 GB build (ctogaurav), Unbound-v1.4-16GB-EnCode (oyacaro), NVFP4-Spark (jnjn), a gfx1150 780M/890M iGPU spec-decoding build (loom-fun-staging), BFuzed MoE-lossless spec-decoding (2beng2), and Basalt NVFP4 (ncls-p). Also notable: Sundance-26B-A4B-it-qat-GGUF (alphawolfdev), bulldog-nano-v1 on lfm3 ternary 1.58-bit QAT (observer-labs), InModel-03 agentic-RAG on qwen3 (magicsoftio), and LFM3-1.7B-Agentic-Coding (ortexvortex).
-Why it matters: the 1214 base now has a full quantization ecosystem — EXL3/EXL2/GGUF/MXFP8/Basalt tiers down to 1.6 bpw with Spark-specific builds — making frontier-MoE-scale models routine downloads for 12–16 GB cards via offload tiers.
-Local inference: tiers target exactly the installed base — 12 GB RTX 3060, 16 GB 5060 Ti, DGX Spark (128 GB), even Radeon 780M/890M iGPUs via spec-decoding builds.
-Source: HF createdAt sweep (2-page cursor pagination, full window coverage): https://huggingface.co/models?sort=createdAt — representative repos linked inline above
+Three repos: Qwen3.5-9B-Dystopia-MAX-A-Uncensored-Heretic, -MAX-B-Uncensored-Heretic and Dystopia-EL-Uncensored-Heretic (safetensors; each at L1 within minutes of upload). It extends DavidAU's Heretic (abliteration-lineage) pattern from the November 40B family down to the 9B Qwen3.5 base.
+
+Why it matters: DavidAU is a named community-spin source, and the 9B base is the sweet spot for 16GB-class rigs — three cuts (MAX-A/MAX-B/EL) landing together suggests a tuned series rather than a one-off.
+
+Local inference: Qwen3.5-9B base — 16GB VRAM class at common quant sizes (repos ship safetensors; GGUFs typically follow).
+
+Source: https://huggingface.co/DavidAU/Qwen3.5-9B-Dystopia-MAX-A-Uncensored-Heretic (+ `/DavidAU/Qwen3.5-9B-Dystopia-MAX-B-Uncensored-Heretic`, `/DavidAU/Qwen3.5-9B-Dystopia-EL-Uncensored-Heretic`), created 19:24–19:29 EST.
+
+**Quant/churn bundle — new tiers since the 17:24 fire** (all `createdAt` in-window; HF full sweep)
+
+- *DeepSeek V4.1 Flash 1214 derivatives:* oQh 3.37bpw MLX (Hygaard, L1 — Apple Silicon), REAP-256E-pruned EXL3 2.9bpw (kryat — ExLlamaV3), Engram-FITQ 4.0bpw trellis (karwin7664), lossless CSF TP2-offload WARMIND FLARE for GB202/DGX-Spark class (jcartu), Applied-Ontology HLUT4 (kapitoshkina-ai).
+- *Qwen4-35B-A3B derivatives:* NVFP4/MXFP8 Basalt heretic multilingual merge (Acro748), Unbound v1.4 Q5-K-M Basalt w/ dflash2 (jdmsadfS), abliterated W4A16 Merlin for vLLM (halt95), G1-OPD QAD W2A16/W4A16 vLLM+MLX (gc558), FP8/NVFP4 re-ships (capyctl), PLE-free 15GB MLX (Jakevin), SelfForge-35B MLX 3bit (joshuaswarren, L1), SwiftCut weight-editing LoRA FP16/MLX-4bit (cowWhySo).
+- *NPU/accelerator ports:* Xylolabs A.X-3.1-Light Mobilint MLA100 (NPU-quantized — a further wave after today's Hexagon batch), Qwen3.8-27B NInfer int8 with dspine/dflash2 speculative decoding (zjwan461).
+- *Also:* gemma-4-E2B DE-EN vocab-pruned GGUF (Elias27M), Swift1.5 Qwen3.8-Flash-Next 3.55bpw autoround/GPTQ/marlin (Beling86), cloudmini-3.3 FP8 gemma4 multimodal (waddie), H3-Image reference-fidelity ComfyUI LoRA (Wolf3119), Qwen3-TTS-12Hz ONNX ports (iNdioNicarao).
+
+Why it matters: the 1214 quant ladder keeps descending (new 2.9–3.4bpw tiers across EXL3/MLX/trellis formats) while Qwen4 churn moves to 2-bit W2A16/QAD and PLE-free Apple Silicon fits — both widen what runs on 16GB and unified-memory class hardware.
+
+Local inference: EXL3 REAP tier targets consumer NVIDIA via ExLlamaV3; MLX tiers target Apple Silicon 16–32GB; W2A16 tiers target vLLM serving; the WARMIND lossless FLARE tier targets GB202/DGX-Spark-class offload.
+
+Source: Hugging Face (createdAt sweep, full coverage) — e.g. https://huggingface.co/Hygaard/DeepSeek-V4.1-Flash-1214-oQh-3.37bpw-MLX, https://huggingface.co/kryat/DeepSeek-V4.1-Flash-1214-REAP-256E-EXL3-2.9bpw, https://huggingface.co/karwin7664/DeepSeek-V4.1-Flash-1214-Engram-FITQ-4.0bpw, https://huggingface.co/jcartu/WARMIND-1214-Lossless-CSF-TP2-Offload-DUO-FLARE-gb202, https://huggingface.co/Xylolabs/A.X-3.1-Light-Mobilint-MLA100 (all created 17:24–21:03 EST).
 
 ## Inference software and benchmarks
 
-**llama.cpp: 10 tags in-window (b13338–b13355) — quantized + asymmetric KV cache lands in CPU tiled flash attention**
-Event date: 2026-12-15 14:24–17:25 EST (tag publish times; b13338–b13350 at 14:24–16:54 EST, b13355 one minute past close under grace; b13356 at 17:43 EST fell outside)
-The release cadence continued past the morning wave (b13333–35, reported in the 11:14 fire). In-window merges: #33664 (ggml-cpu: support quantized and asymmetric KV in tiled flash attention — 11:33 EST), #34805 (CUDA: keep MUL_MAT_ID tiles contiguous per expert — MoE decode efficiency), #34737 (mtmd: cast F32 K/V to F16 before attention permutation — multimodal KV consistency), and #34763 (SpacemiT cross-build CI split, keeping the RISC-V NPU path buildable).
-Why it matters: quantized KV on the CPU tiled-attention path is the piece that makes long-context CPU/IGPU inference practical — CPU-only boxes and APUs get the same KV-memory economics as CUDA.
-Local inference: CPU tiled flash attention with quantized KV = long-context on CPU/IGPU/NPU-class hardware; the CUDA MoE expert-tile work targets multi-GPU MoE decode.
-Sources: https://github.com/ggml-org/llama.cpp/releases (API, timestamps verified); merges #33664/#34805/#34737/#34763 (commit API)
+**vLLM: Rust frontend flips to default-auto; Ergo megakernel lands on ROCm — 17-commit wave** — Dec 15–16, 17:51–20:56 EST
 
-**Multi-engine roundup: vLLM 24 commits (HiSparse × NVFP4 QSA KV cache, Clipstral added), SGLang 9 in-window, TRT-LLM 15, ComfyUI 6, Ollama 2, MLX 0**
-Event date: 2026-12-15, merges 16:15–22:13 UTC (SGLang #58554 landed 17:26 EST, just past close, excluded from the count)
-vLLM: HiSparse sparse attention gains NVFP4 QSA KV-cache support (#74707) and per-GPU-sized full-context recipes (#74702); new model Clipstral (#74062); ROCm perf wave — AITER gluon attention backend for Qwen3.8-27B (#65248), decode RoPE + KV-cache write folded into the AITER fused MLA decode query (#65717), MI355X Qwen3.8-Flash-Next prefill CUDA graphs to 16K tokens (#72942); Llama 4 multimodal on-device normalize (#73302). SGLang: ergo mxfp4 checkpoint with TEP on gfx950/MI355X (#58301), native non-root GB300 runners (#55503), DSpark draft-block fix on AMD SWA verify kernels (#58364), watermarks in sampled speculative verification (#56417), DSv4.1 computer-use cookbook (#58544). TRT-LLM: a Qwen3.8 NVFP4 perf cluster (one-warp-per-row QSA top-k #23687, grouped MTP verify rows over FP8 KV caches #23614, paged K/V rows sixteen per program #23533), NVFP4 Qwen output-head CPU-temporary bounding (#22928), GUARANTEED_NO_EVICT in KV-cache manager V2 (#23101), Kimi K3.1 Helix drafter sizing (#23831), B12x MoE graph-buffer release (#24062). ComfyUI: bundled DFlash M8/M16 decoding for Qwen (#18078), comfy-kitchen mesh ops on HIP as well as CUDA (#17581), plus four partner nodes. Ollama: OpenAI-compat max_completion_tokens honored (#20513). MLX: no in-window commits.
-Why it matters: the window's theme is sparse-attention × narrow-precision KV — three engines independently hardening NVFP4/QSA/FP8 KV paths means long-context low-VRAM inference is becoming table stakes, and the AMD side (MI355X/gfx950, even iGPU-class) is getting first-class perf work rather than port work.
-Local inference: the HiSparse/QSA KV work targets exactly the 16 GB-card and Spark class (full context at narrow precision); the ROCm wave keeps MI355X-class AMD hardware in the compute conversation.
-Sources: GitHub commit APIs for vllm-project/vllm, sgl-project/sglang, NVIDIA/TensorRT-LLM, ollama/ollama, Comfy-Org/ComfyUI, ml-explore/mlx (timestamps verified; PR numbers inline)
+#72769 (merged 18:39:01 EST) sets `VLLM_USE_RUST_FRONTEND` default to `auto` — the Rust request path becomes the default where supported, capping weeks of parity work. #74493 adds a mono-decode megakernel for Ergo on ROCm (`--monokernel`), and #74750 follows with an Ergo MI355X AgentX recipe on amd_kernels routes + monokernel image. Also in-window: #72214 enables Octave KV on gfx1150, #69006 adds opt-in FlashInfer fused DCP A2A + LSE combine for MLA, #73156 overlaps DBO all-reduce with expert parallelism on one DP rank, #67584 MegaMoE route picking, FlashInfer bumped to 0.7.7 (#73425), GLM-5.3 video-token budget fix (#74551), InterpolatedPosEmbedCache Triton fusion (#70768), Ascend CI re-enabled (#65633).
 
-**Also noted: Lavalight — unofficial desktop app + CLI for the Basalt engine on Blackwell (Show HN, 16:23 EST)**
-Repo fabwaseem/lavalight created 14:46 EST in-window (Waseem Anjum, sponsored by Reelspan); installs, runs and tunes the Basalt inference engine on NVIDIA Blackwell GPUs; README demo shows 243 tok/s. Directly relevant to this machine's local default engine (Basalt). Early-stage: 0 stars, 2 HN points. Sources: https://github.com/fabwaseem/lavalight ; https://news.ycombinator.com/item?id=50910932
+Why it matters: default-auto Rust FE is the milestone — production vLLM serving shifts onto the Rust frontend path; the Ergo megakernel + MI355X AgentX recipe show ROCm decode-kernel investment concentrating on Amazon's open-weight line.
 
-## Just missed the window
+Local inference: gfx1150 (AMD next-gen iGPU/APU class) gains Octave KV; MI355X AgentX recipe for AMD datacenter; MLA/DCP fusions affect multi-GPU serving.
 
-- missed: 2026-12-14 | IEDM 2026 / Samsung (sammobile, gate.com, convergedigest coverage) | samsung-cpo-iedm2026 | Samsung debuted its first CPO optical engine for AI data centers at IEDM in San Francisco on Dec 14 — a 4nm engine at 224 Gbps/lane and 3.85 pJ/bit (with SAIT), on a co-packaged-optics roadmap through 2029. Presented Dec 14, pre-window; HN re-surfaced the Dec 3 eeherald IEDM preview in-window (15:45 EST, 1 pt). Footnoted once — never again.
+Source: GitHub commits API, https://github.com/vllm-project/vllm — 17 merges 22:51Z–01:56Z (17:51–20:56 EST); PR numbers inline.
+
+**llama.cpp: b13356–b13358 release wave — three builds in 36 minutes** — Dec 15, 17:43–18:19 EST
+
+Continuing the b13338–b13355 wave reported at the 17:24 fire, three releases published in-window (22:43:51Z / 23:00:21Z / 23:19:42Z). The b13355→b13358 diff is 3 commits: #34805 keeps MUL_MAT_ID tiles contiguous per expert on CUDA (grouped-GEMM locality for MoE decode), #34737 casts mtmd F32 K/V to F16 before attention permutation (multimodal path), #34763 splits the SpacemiT cross-build workflow with PR triggers (RISC-V). No master merges landed in-window (commit-date basis) — the builds picked up late-afternoon commits.
+
+Why it matters: per-expert tile contiguity is a targeted MoE CUDA memory-locality win — directly relevant to Qwen4/DSv4.1-style MoE on consumer NVIDIA; the mtmd K/V cast cleans up multimodal attention; SpacemiT CI work keeps the RISC-V backend building.
+
+Local inference: CUDA MoE decode (RTX 16GB class), llama.cpp multimodal (vision/audio), SpacemiT RISC-V SBCs.
+
+Source: GitHub releases API + compare `b13355...b13358`, https://github.com/ggml-org/llama.cpp/releases.
+
+**SGLang: 12 commits — NPU FP8 sparse-KV offload, linear-attention hooks, AMD verify-row tuning** — Dec 15–16, 17:26–20:40 EST
+
+#55892 adds FP8 sparse-KV offload on NPU arch35; #56222 fuses clamped SwiGLU (`npu_clipped_swiglu`) for MoE/GLM-5 and fixes an NPU ViT compile crash; #50991 publishes extra_buffer hooks + docs for registered linear-attention backends and #51225 captures full prefill CUDA graphs for them; #56302 runs the muse-spark target QKV projection at 129–256 verify rows on hipBLASLt BF16; #56548 folds the KDA ReplaySSM checkpoint with a V-major tile on HIP; #43603 adds a public weight-offloader factory + post-load hook; #48679 adds per-request scheduler time stats. CI: the kernel-version bot-bump workflow was removed (#58554).
+
+Why it matters: the NPU backend gains FP8 sparse-KV offload and fused SwiGLU in the same window Qualcomm expanded its device catalog — accelerator-side serving stacks maturing in parallel; public linear-attention hooks matter for Gated DeltaNet-style models (Qwen4 class).
+
+Local inference: NPU accelerator class (arch35), AMD Instinct via hipBLASLt/HIP paths, MoE weight-offload plumbing.
+
+Source: GitHub commits API, https://github.com/sgl-project/sglang — 12 merges 22:26Z–01:40Z.
+
+**Ollama: 5 commits — mlxrunner gains Cloudflare Clef 2; inkling2 prefill split** — Dec 15–16, 17:55–20:54 EST
+
+#20436 adds Cloudflare Clef 2 support to the MLX runner (Apple Silicon path — the same Clef-2 line llama.cpp merged Dec 14); #20546 splits inkling2 long-prefill attention into 4,096-key launches and #20545 speeds up short products; #20507 preserves gemma4 tool parameters named after schema keywords; #20493 aligns DeepSeek V4.1 publisher templates (merged 20:54:15 EST, right at the window close). No new release — v0.40.23-rc0 was already reported Dec 14.
+
+Why it matters: Clef 2 kernels in mlxrunner extend the Apple Silicon decode story; the 4,096-key prefill split bounds long-context prefill memory spikes.
+
+Local inference: Apple Silicon MLX runner; inkling2-family long-context prefill.
+
+Source: GitHub commits API, https://github.com/ollama/ollama — 5 merges 22:55Z–01:54Z.
+
+**TensorRT-LLM: 6 commits — VisualGen FA4 2-CTA selection on SM 107; KV-pool sizing fix** — Dec 15–16, 17:50–20:37 EST
+
+#23964 chooses the 2-CTA FA4 forward per call in VisualGen (MiniMax-H3 asks for it on SM 107); #21544 splits openai_protocol into a lazy-facade package by API; #23686 drops invalid ZeroMqQueue frames instead of crashing receive loops; #24042 forwards and scrubs OVERRIDE_QUANT_ALGO in MpiPoolSession; #22476 sizes kept KV-pool extents so rebalancing cannot outgrow them; #23984 documents precomputed image/video embeddings next to prompt_embeds. The v1.4.0rc7 tag was already reported at the 11:14 fire.
+
+Why it matters: per-call 2-CTA FA4 selection is an image/video-generation perf lever on Blackwell SM 107; the KV-pool extent fix protects multi-GPU rebalance paths.
+
+Local inference: TRT-LLM-native Blackwell (SM 107) serving; MiniMax-H3 image/video generation.
+
+Source: GitHub commits API, https://github.com/NVIDIA/TensorRT-LLM — 6 merges 22:50Z–01:37Z.
+
+**Minor: ComfyUI 2 commits, MLX 2 fixes** — Dec 15–16, 17:45–20:49 EST
+
+ComfyUI: #18478 adds LTX Layout-to-Render + AlphaGen masks (Partner Nodes video workflow), #18480 switches BertTokenizer/ByT5Tokenizer to use tokenizers directly. (The v0.49.1 tag commit is 02:51Z Dec 15 — pre-window; no new release in-window.) MLX: #5128 fixes retry + task leak after allocation failures, #5134 fixes setitem/.at[] when integers mix with arrays.
+
+Local inference: ComfyUI video workflows (LTX); Apple Silicon MLX correctness.
+
+Source: GitHub commits API, https://github.com/comfyanonymous/ComfyUI and https://github.com/ml-explore/mlx.
+
+## Just missed the window (one-time footnotes)
+
+- **SemiAnalysis: OpenAI's Jalapeño ASIC claims up to 17× perf/W vs Vera Rubin NVL72 on AgentX** — disclosed Dec 15 at 14:34:43 EST (X status 2132922319513239687, snowflake-decoded): first Jalapeño in-house chip submitted to the agentic-inference benchmark, tested on Meta's Muse Spark Open 816B. Surfaced on HN at 18:57 EST (in-window) but the disclosure predates the window. https://twitter.com/semianalysis_/status/2132922319513239687 · https://news.ycombinator.com/item?id=50912671
+- **Tom's Hardware: the state of CXL play in 2026** — published Dec 15 at 17:11:52 EST, 12 minutes before window start (missed by the 17:24 fire): CXL memory expansion in production at Meta, preview at Microsoft, Alibaba Cloud pooled memory in limited release; still no certified switches. https://www.tomshardware.com/pc-components/dram/the-cxl-state-of-play-in-2026-ddr4-returns-to-servers-no-certified-switches-yet-and-memory-pooling-limited-to-one-confirmed-deployment
+- **Tom's Hardware: Superheat I2C dual-RTX-4090 "AI water heater"** — published Dec 15 at 15:03:56 EST: prototype server generates inference tokens while heating home water; $799/month + deposit with token resale offsetting, CES 2027 debut. https://www.tomshardware.com/tech-industry/artificial-intelligence/superheat-touts-prototype-ai-server-that-creates-home-hot-water-by-generating-inference-tokens-with-two-rtx-4090s-subscribers-pay-usd799-monthly-fee-offset-by-selling-tokens-through-companys-software-platform
 
 ## Coverage notes
 
-- **Verified: 8 report units** (1 update on a reported event, 2 leads read in full, 1 model release, 1 community family, 1 tag wave + merges, 1 multi-engine roundup, 1 quant churn bundle, 1 also-noted) + 1 one-time footnote. Counting unit = report units; syndicated copies collapsed by underlying event.
-- **Ledger dedupe: ~20 candidates suppressed** as already-reported, pre-window, or out-of-scope — Nvidia China shipment halt (re-coverage of the 11:14 fire), Hygon DCU-4G (re-coverage), Amazon Ergo 1.1T/$499 laptop (re-coverage), Magnitude RTX 3090/5090 DeepSeek story (re-coverage), DeepSeek-V4.1 Ascend 950DT (footnote used Dec 14), VRAMShare (footnote used Dec 14), Open-IOV-RS (suppressed Dec 14), MSI PRO MAX EDGE AI+ review (resolved pre-window Dec 14), dual Arc Pro B70 build (reported Dec 11), RDNA 5 Mesa (suppressed ×2), Core Ultra 9 4970K BFC leak (suppressed), Nova Lake DDR5 leak (weak AI tie), DeepSeek-V4.1-Flash-1214 base + Unsloth run-locally docs (reported Dec 14), TRT-LLM v1.4.0rc7 (reported 11:14), Ollama v0.40.23-rc0 (reported Dec 14), MLPerf v6.1 / Vera Rubin (reported Nov 16), Samsung HBM4E (reported 11:14), "Beyond tokens per second: Qwen4-35B-A3B on a GB10" blog (dated Dec 12 — pre-window; HN re-surfaced in-window 16:10 EST, 1 pt), Geometric-Reasoner-124M (repo Dec 10 — pre-window; HN 17:12 EST, 1 pt), AMD Radeon vBIOS security bulletins (multi-outlet coverage ~07:45–10:45 EST — pre-window and cybersecurity without an AI angle, out of scope), plus closed-model/cloud product items (OpenAI Prism shutdown, ChatGPT usage limits, Gemini 4 research).
-- **Dead ends (two-strike rule):** Reddit r/LocalLLaMA new.rss 404 ×2 — community lane dark this run; "Bloat Engine — run 30B MoE on 8GB RAM" (qvinfor.com blocked as internal address + ddgs/nous empty — dropped); cellcog Nemotron analysis 404; explainx Nemotron page 404 (its ~18 ms/decision and NVFP4 claims therefore not cited).
-- **Index health:** HF createdAt sweep COMPLETE (2-page cursor pagination: 1,267 in-window repos, oldest 16:14:11Z = window start + 11 s; 919 keyword hits); GitHub commits/releases via gh API (7 repos + 3 release feeds); HN river 496 in-window stories swept; vendor newsrooms quiet on hardware (NVIDIA dev blog carried Nemotron + game-dev posts; no AMD/Intel/Qualcomm hardware PRs this window); wccftech/Tom's/STH/TechPowerUp swept — re-coverage only.
-- Audio disabled fleet-wide (--no-audio). This edition is the watchdog catch-up retry for the missed 12:45 slot, delivered under the 11:14 → 17:24 EST window.
+- **Verified: 9 report units** (1 vendor-catalog lead, 1 tag wave, 4 engine commit waves, 1 minor bundle, 1 community family, 1 quant-churn bundle) **+ 3 one-time footnotes**. Zero new base-model releases — stated, not padded.
+- **Ledger dedupe:** ~14 candidates suppressed as already reported (Nvidia China halt, Hygon DCU-4G, Samsung HBM4E, cmp170hx rack, Ergo $499 laptop, Magnitude DSV4.1 consumer GPUs, ASUS QN10, RTX 3070 Ti, TRT-LLM v1.4.0rc7, Ollama v0.40.23-rc0, ComfyUI v0.49.x, SGLang v1.0.0 — verified Dec 4, vLLM v0.36.0rc0 — verified 02:03 EST Dec 15 pre-window, lcpp b13338–b13355 wave). Repeat footnotes honored, not re-used: Samsung CPO (17:24 run), kextcache lcpp-vs-ollama (earlier today).
+- **Out-of-scope suppressions (~46):** finance (Nvidia payment terms, Cloudflare $8.6B Dec-8 agreement, Mistral €229M loan, AI selloff), policy/funding (open-models petition to Congress — 271p top HN item, Pentagon $50B compute request), security (vCenter SSO key theft, GPT-6 Cyber Nginx RCE, OpenClaw/Intune), opinion/evergreen (Peak Nvidia, chipstrat, semihub IEDM DRAM/HBM guide, itsfoss HF-decentralization listicle, Fei-Fei Li, lowendmac), research/environment (NOx-from-space, MIT satellite pollution, Simons creativity study, hospital closures), non-AI (Rtings TV firmware, Vanta layoffs, Meta/Gaza), closed-model chatter (GPT-6.3 Astra shredder, FactorioBench tweet, Skydive explainer), thin tools (airglide, HashGentic, Second Read, mash, herdr, Teleon), market-research PR wires (AI GPU chip market, GDDR7), aggregators (llmbenchmark, nbkomputer, Slicast), SiliconANGLE GSA Awards ceremony piece (~19:00 EST — snippet only, importance gate, not fetched), pre-window Tom's/wccftech feed items (Nvidia pronunciation, Rapidus digital twins, Anthropic agents 8:1, Antigravity SSD wear, Shield TV leak, UFS 5.0, Nova Lake H910, AMD GPU CVEs, CES keynotes), Nomura/Huawei Ascend (SCMP 10:00 SGT — pre-window), Soniox Omnio (closed real-time voice API).
+- **Indexes:** HF `createdAt` sweep FULL (1,000 records; 574 in-window). HN Algolia: 127 in-window stories, 49 candidates. GitHub commits/releases API: exact in-window enumeration across 7 stacks. **Reddit: dead** — r/LocalLLaMA new.rss + old.reddit JSON both 403 via gateway (two-strike, consistent with ledger). ServeTheHome + Wccftech river extraction returned no usable rows this run (gateway); covered via search instead. VideoCardz dead (Cloudflare), TechPowerUp RSS 404 (ledger).
+- **Window note:** catch-up retry of the missed 17:45 slot; window start anchored to the 17:24 fire (last ledger entry). Three items disclosed inside the previous run's window (11:14–17:24) that it did not report surfaced in this run's searches — Jalapeño AgentX claim (14:34 EST), Superheat (15:03 EST), CXL state-of-play (17:11 EST) — all footnoted above, once.
