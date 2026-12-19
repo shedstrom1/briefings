@@ -1,91 +1,75 @@
-# AI Hardware & Local Models Brief — INTELLECT-4 284B MoE opens under MIT; Ollama cuts v0.40.25-rc0
+# AI Hardware & Local Models Brief — Saturday, December 19, 2026 (12:45 EST fire)
 
-**Window:** 2026-12-18 17:45 EST → 2026-12-19 07:45 EST (this run's fire time; previous fire 2026-12-18 17:45). New-items-only brief — events already reported by prior fires are suppressed (see Coverage notes).
+**Window:** 2026-12-19 07:45 → 12:48 EST (previous fire 07:45 → this fire; new-items-only)
 
 **TL;DR**
-- **Prime Intellect released INTELLECT-4**, an open 284B-parameter Mixture-of-Experts model (13B active) with a 1M-token context, MIT license, and a natively-trained recursive-language-model (RLM) design for long-running agentic work; 81.0 on Terminal-Bench, vLLM day-0 recipe merged in-window.
-- **Muse Glimmer 1.5 30B** (base reported Dec 18) drew a **167-repo overnight derivative/quant wave** — bartowski and mrfakename GGUFs, refusal-direction, uncensored, KLDQ-v4, Basalt, Radiance, VAL-APEX tiers, and MLX-4bit ports.
-- **Ollama cut v0.40.25-rc0** (first rc since v0.40.24 stable), adding Muse Glimmer 1.5 support and a llama.cpp b13494 bump while bundling the NemoChonk (Mistral 5) trunk import.
-- **Engine merge wave:** llama.cpp 21 commits + 12 prerelease tags (b13489–b13509), vLLM 23, SGLang 34, TensorRT-LLM 27 — highlights include the vk-evolve AMD RDNA flash-attention PR merging upstream, a Blackwell GLM 5.3 Flash +32.2% decode kernel, and FlashInfer MegaMoE landing on Rubin.
-- **AI hardware/silicon was quiet** in the overnight Fri→Sat window; two pre-window releases (Loyal Pack-of-Pups, NVIDIA Cascade-3) are flagged as just-missed footnotes.
-
-## Model releases
-
-**Prime Intellect releases INTELLECT-4 — open 284B MoE, 13B active, 1M context, MIT**
-*Event date: Dec 18, 2026 (announcement blog + X post). HF weights repo registered Dec 17 23:49 EST (staged); main-branch commit Dec 18 22:58 EST.*
-
-Prime Intellect released INTELLECT-4, a 284B-parameter Mixture-of-Experts model with 13B active parameters and a 1M-token context window, trained natively as a recursive language model (RLM) for long-running agentic work — delegating subtasks and writing resumable summaries. Weights are out under an MIT license with the post-training stack open-sourced, and the lab reports 81.0 on Terminal-Bench. A free Prime Agent tier is offered, which collects traces intended to train the successor INTELLECT-4.1. vLLM merged a day-0 launch recipe (#75484) in-window, and coverage clustered Dec 18 evening–Dec 19 (The Defiant, PakTechStan, ReadMex) plus an HN post at 00:40 EST.
-
-*Why it matters:* A frontier-scale (284B / 13B-active) open-weight MoE with a 1M context and a permissive MIT license is a strong substrate for self-hosted agents; the RLM design plus open post-training stack targets reproducible open agentic post-training rather than a one-off checkpoint.
-
-*Local inference:* The launch recipe calls for multiple data-center GPUs (per The Defiant). 284B total parameters means roughly ~150 GB of weights at 4-bit — multi-GPU server class or heavy SSD-streaming MoE offload; the 13B active parameters keep per-token compute modest, but the full expert set must be resident or streamed. Not single-consumer-GPU.
-
-Source: Prime Intellect — "Introducing INTELLECT-4" (blog, Dec 18, 2026): https://www.primeintellect.ai/blog/intellect-4
-Source: The Defiant — "Prime Intellect Releases INTELLECT-4 With Open Weights" (~Dec 19 00:10 EST): https://thedefiant.io/frontier/ai/prime-intellect-releases-intellect-4-with-open-weights
-Source: Hugging Face — PrimeIntellect/INTELLECT-4: https://huggingface.co/PrimeIntellect/INTELLECT-4
-Source: vLLM — launch recipe PR #75484 (merged in-window): https://github.com/vllm-project/vllm/pull/75484
-
-## Community spins and quantizations
-
-**Update on previously reported — Muse Glimmer 1.5 30B (ledger: muse-glimmer-1.5-30b, Dec 18 17:45 fire): overnight derivative/quant wave, 167 new HF repos**
-*Event window: Dec 18 17:47 EST → Dec 19 07:06 EST (post-boundary churn; the pre-17:45 day-0 GGUF wave was reported by the Dec 18 17:45 fire).*
-
-The 30B multimodal Muse Glimmer 1.5 base, reported at launch in the previous fire, attracted a large overnight derivative wave inside this window: 167 new Hugging Face repos. The most-used/most-liked include mrfakename's abliterated GGUF (L6, 9,164 downloads, 17:47 EST), bartowski's standard GGUF (L5, 9,774 downloads, 18:23 EST), joaoalvarenga's uncensored GGUF (L18, 3,642 downloads, 20:58 EST), Akahsizrr's KLDQ-v4 GGUF (L10, 2,181 downloads), alesha-pro's refusal-direction variant (L24), jesdga's Basalt (L12), plus IsValorum's VAL-APEX MiniPlus/NanoPlus tiers, DavidAU's Dystopia Fine-Tune TWO, mlx-community's MLX-4bit and PokeBench's oQe-9.2G MLX ports, and a litert-community build.
-
-*Why it matters:* A 167-repo overnight spin wave (quants, abliterations, uncensored/refusal-direction variants, MLX ports) signals strong community adoption of the base and broad quant coverage for VRAM-constrained hardware within a day of launch.
-
-*Local inference:* 30B-class base; 4-bit GGUF quants (~16-18 GB) target 16-24 GB consumer GPUs (RTX 4090 24 GB / RTX 5060 Ti 16 GB tight); MLX-4bit and oQe ports target Apple Silicon unified memory (32 GB+); KLDQ/Basalt/Radiance/VAL-APEX tiers offer finer VRAM/quality trade-offs.
-
-Source: Hugging Face — top in-window derivative repos (created/likes/downloads via HF API): https://huggingface.co/bartowski/Muse-Glimmer-1.5-30B-GGUF · https://huggingface.co/mrfakename/Muse-Glimmer-1.5-30B-abliterated-GGUF · https://huggingface.co/alesha-pro/Muse-Glimmer-1.5-30B-refusal-direction · https://huggingface.co/joaoalvarenga/Muse-Glimmer-1.5-30B-GGUF-uncensored
-
-**Also noted — NemoChonk family overnight quant tiers (57 new HF repos)**
-The recently-reported NemoChonk MoE family (Nano 95B-A7B, Flash 422B-A24B; Mistral 5-based) picked up 57 overnight quant/spin repos: turboderp's exl3 (L11), TensorFold's DFlash2 (L6), KeyAI-LLM's Abliterated oQ3e/oQ3.5e/oQ4e-mtp tiers, Tangenius IQ3_XXS-Radiance, Xylolabs GSQ-RCO GGUF (1,658 downloads), tekosML Flash EXL3 1.90 bpw, and precisit MLX mixed 3.52/4.42 bpw builds.
-*Local inference:* Nano 95B-A7B tiers (~2-4 bpw) target high-VRAM consumer/pro GPUs and Apple Silicon with offload; Flash 422B-A24B is multi-GPU/server class.
-
-Source: Hugging Face — https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3 · https://huggingface.co/Xylolabs/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF
-
-## Inference software and benchmarks
-
-**Ollama cuts v0.40.25-rc0 — adds Muse Glimmer 1.5, bundles NemoChonk (Mistral 5) import**
-*Event date: Dec 19, 2026, 04:09 EST (prerelease tag published).*
-
-Ollama published its first release candidate toward v0.40.25 (tag v0.40.25-rc0, 04:09 EST), the first rc since v0.40.24 stable (reported in the previous fire). The rc adds first-class Muse Glimmer 1.5 support (#20680) and bumps llama.cpp to b13494 (#20676), while bundling previously-merged work: the NemoChonk (Mistral 5) quantized-trunk import for the Apple MLX runner (#20649), headless-Linux sign-in (#20662), mlxrunner draft-next-block (#20590), and a control-token tokenization fix (#20661).
-
-*Why it matters:* It keeps Ollama's model catalog current with the two hottest recent open releases (Muse Glimmer 1.5, NemoChonk/Mistral 5) and continues hardening the Apple MLX runner (draft-next-block, NemoChonk trunk import) — relevant for Mac-local inference.
-
-*Local inference:* Ollama targets consumer CUDA/Metal and the Apple MLX runner; the rc extends support to Muse Glimmer 1.5 (30B-class, 16-24 GB GPUs / Apple Silicon) and NemoChonk quantized trunks on Apple Silicon.
-
-Source: GitHub — ollama/ollama release v0.40.25-rc0 (Dec 19, 2026 04:09 EST): https://github.com/ollama/ollama/releases/tag/v0.40.25-rc0
-Source: GitHub — compare v0.40.24...v0.40.25-rc0: https://github.com/ollama/ollama/compare/v0.40.24...v0.40.25-rc0
-
-**Engine merge wave — llama.cpp / vLLM / SGLang / TensorRT-LLM (in-window)**
-*Event window: Dec 18 17:45 EST → Dec 19 07:45 EST.*
-
-Default-branch merge activity across the four major inference stacks in-window: llama.cpp 21 commits + 12 prerelease tags (b13489–b13509), vLLM 23, SGLang 34, TensorRT-LLM 27; ComfyUI 1, transformers 1, MLX 0. Hardware-fit highlights:
-- **llama.cpp:** the vk-evolve AMD RDNA scalar flash-attention optimization (#34153) merged upstream — a material update on the Dec 11 report that the PR was "upstream-bound"; CUDA few-row MMQ for MXFP4 (#34768); Muse Glimmer multimodal fixes (BF16 accumulation #35195, video frame sampling #35170); OpenCL group-norm fusion fix (#35169); MCP settings UI (#35112).
-- **vLLM:** day-0 INTELLECT-4 recipe (#75484); GLM 5.3 Flash TP8 specialized-decode kernel on Blackwell, +32.2% E2E throughput; Cloudflare/clef-2 on /v1/systemone (#74504); "Mistral Large 5" renamed to "Mistral 5" (#75716).
-- **SGLang:** MiniMax-H3 audio-VAE NPU optimization (#58724); Muse Glimmer 1.5 cookbook (#59497); FlashInfer MegaMoE enabled on Rubin (#57345); jinaocr model support (#49952); native web_search/web_fetch for all models on /v1/responses (#57387).
-- **TensorRT-LLM:** MiniMax-M3.1-Flash sm103 DEP16/DEP32 generation ModelCore (#24035); async NIXL remote I/O pool for KVCM2 (#24240); Model Streamer checkpoint loading (#20781); XQA exact int8→bf16 KV conversion (#22779).
-
-*Why it matters:* Steady upstreaming of quantized-KV, MoE, and vendor-specific (RDNA/Blackwell/Rubin/NPU/Ascend) kernels — the RDNA flash-attention merge and MXFP4 MMQ directly widen what runs efficiently on AMD Radeon and newer NVIDIA parts.
-
-*Local inference:* RDNA flash-attention → AMD Radeon; MXFP4 MMQ + Blackwell GLM decode → RTX Blackwell / datacenter B-series; MegaMoE on Rubin → next-gen NVIDIA; MiniMax-M3.1-Flash sm103 → Blackwell.
-
-Source: GitHub — ggml-org/llama.cpp: https://github.com/ggml-org/llama.cpp · vllm-project/vllm: https://github.com/vllm-project/vllm · sgl-project/sglang: https://github.com/sgl-project/sglang · NVIDIA/TensorRT-LLM: https://github.com/NVIDIA/TensorRT-LLM
+- doug.sh ships a three-part Muse Glimmer 1.5 local-inference series (Dec 19): full 1M-token context on 2× RTX 3090 (vLLM NVFP4 + llama.cpp Q4_K) and 2× Radeon AI PRO R9700 (radiance IQ8R, ~1,000 tok/s prefill at 1.04M tokens), plus a practical trap — Glimmer's chat template writes the current date into every prompt, silently busting the prefix cache at midnight (fixes: pin `current_date`, hold `reasoning_effort` constant, vLLM `--prefix-cache-retention-interval 4096`).
+- llama.cpp merged 11 PRs and cut 6 nightly tags (b13518–b13523, 11:01–12:43 EST) in-window, headlined by fused Vulkan MoE expert kernels (#33745) and bf16 Vulkan MUL_MAT (#34878) — a real lift for AMD RDNA / Intel iGPU Vulkan inference — plus NemoChonk recurrent rollback (#35206) and inkling2 SWA-copy elimination (#35177).
+- vLLM merged 6 PRs including official Mistral 5 NemoChonk Nano support on DGX Spark and RTX Blackwell (#75682) — an update to the ledgered NemoChonk family, notable for 128 GB-unified GB10 Spark boxes.
+- SGLang merged 13 PRs: NPU packed-KV decode (#52616), MiniMax-H3 video-VAE NPU optimization (#55070), KDA bf16 fused decode (#54885), CUDA group-quant fast path + block-INT8 fused bias (#55880), radix-cache hash set (#57508), sgl-router hot-spot fix (#58592), and native web_search/web_fetch on /v1/messages (#57388, sibling of the ledgered /v1/responses PR).
+- No new AI-silicon announcements or base-model weight releases verified in-window (Saturday-morning window); HF saw 893 in-window uploads, almost entirely sub-threshold weekend churn.
 
 ## AI hardware and silicon
 
-Quiet this window. No new GPU, NPU, accelerator, HBM, DGX Spark / box-class, or single-board AI hardware announcements surfaced inside the overnight Fri→Sat window across Tom's Hardware, VideoCardz, TechPowerUp, ServeTheHome, The Register, or vendor newsrooms. (The Lemire Zen 6c memory-level-parallelism post and the Nvidia ~$5/GPU-hour leasing re-coverage both re-surfaced in-window but are already-reported events — see Coverage notes.)
+No verified in-window items this fire. The ServeTheHome "NVIDIA Updates Rubin GPU Specs as First Production Hardware Arrives" page returned an empty article body on two fetch attempts (two-strike dead end; date/content unverifiable). No new GPU/NPU/appliance announcements surfaced across the HN river, Techmeme, or outlet sweeps. The Dec 18 US Entity List addition (47 names, 43 AI-chip-related) is policy and outside this brief's scope.
+
+## Model releases
+
+No new base-model weights in-window. Every HF trending leader traces to a pre-window creation (DeepSeek-V4.1-Flash-1214 Dec 12, NemoChonk-Nano-95B-A7B Dec 16, Muse-Glimmer-1.5-30B Dec 10, Qwen4-35B-A3B earlier). OAra-Instinct-0.68/1.7B (local-first single-pass decision model, Show HN 09:42 in-window, 1 point) has repo createdAt Dec 19 01:30 EST — pre-window — so it earns no item (coverage notes).
+
+## Community spins and quantizations
+
+**doug.sh publishes a three-part Muse Glimmer 1.5 hardware series (Dec 19)** — event date 2026-12-19 (all three posts dated Dec 19; the prompt-cache post HN-surfaced in-window at 11:57 EST, 2 points, id=50967130).
+
+Doug Calobrisi ran Meta's Glimmer 1.5 (30B dense, Apache 2.0, 1M-token context, released Dec 18 — ledgered) across three rigs and published full timings. On 2× RTX 3090 (24 GB): vLLM nightly 0.36.0rc1.dev355 + Meta's NVFP4 checkpoint (16.2 GiB download; 8.5 GiB weights/card via the Marlin FP4-weight-only kernel since Ampere lacks native FP4) serves the full 1,048,576-token context — 32K prompt in 14 s, 1M prompt in ~17 min; the DFlash-2 drafter (2.8B, +1.7 GiB) roughly doubles single-client decode (61.6 → 121.1 tok/s) but loses past ~4 clients; stock llama.cpp Q4_K GGUF (14.6 GiB) needs no patch and starts in seconds; Meta's muse-inference 0.1.0rc6 hit 95–100 tok/s on a single 3090 (238 tok/s at 4 clients) but stopped serving once. On 2× Radeon AI PRO R9700 (32 GB): radiance 2.10.1 with a self-converted IQ8R file reads 1.04M tokens at ~1,000 tok/s (17 min) and 3,200–3,400 tok/s up to 33K; drafter-at-3 gave the best 16-client total (+27% over off) while the default 15 lost 30% to a cache-scan slowdown the author's open PR #1433 fixes (33 → 139 tok/s at ~150K). The third post documents a real operational trap: Glimmer's template writes `Current date:` at the top of every prompt, so the first request after midnight re-reads the whole conversation (26K prompt: 11.5 s cold → 0.2 s cached → 11.6 s on date change; 1M prompt ≈ 17 min re-read). Fixes: pin `current_date` via `chat_template_kwargs`, keep `reasoning_effort` constant, and vLLM `--prefix-cache-retention-interval 4096` (llama.cpp: `--swa-full`, +11.7 GiB total). A template survey shows gpt-oss, SmolLM3 and Mistral Small 4 / Medium 3.5 / Ministral 3 also write dates; Mistral 5 Nano, Qwen4, Qwen3.8, GLM 5.3 and Nemotron do not.
+
+**Why it matters:** This is the most complete day-1 hardware-fit picture for Glimmer 1.5 on non-Blackwell silicon, and the prompt-cache/date interaction is a silent throughput killer for overnight agents and long sessions — worth checking your template regardless of engine.
+
+**Local inference:** 2× RTX 3090 24 GB (NVFP4 8.5 GiB/card or Q4_K 14.6 GiB), 2× R9700 32 GB (IQ8R 34.04 GiB file), single 3090 (muse-inference int4-text 16.0 GiB); 1M context fits 2×24 GB or 2×32 GB because only 13 of 52 layers use full attention (39 sliding-window @ 2,048).
+
+Sources:
+- doug.sh, "Running Muse Glimmer 1.5 on Two RTX 3090s with vLLM and llama.cpp," Dec 19, 2026 — https://doug.sh/posts/glimmer-vllm-rtx-3090/
+- doug.sh, "Running Muse Glimmer 1.5 at 1M Context on Two Radeon AI PRO R9700s," Dec 19, 2026 — https://doug.sh/posts/glimmer-radiance-r9700/
+- doug.sh, "Muse Glimmer 1.5's Chat Template Invalidates Your Prompt Cache at Midnight," Dec 19, 2026 (HN 11:57 EST in-window, id=50967130) — https://doug.sh/posts/glimmer-prompt-cache-midnight/
+
+**HF in-window churn bundle (893 uploads, Dec 19 07:45–12:48 EST)** — only one repo crossed 3 likes: StillDeadcode/mistral-5-nano-iq8r-rtn (IQ8R RTN quantization of Mistral 5 Nano / NemoChonk Nano, L8, 09:45). Notable sub-threshold names: Xylolabs DEEPX-NPU ports of granite-3.3-2b-instruct and Phi-3.5-mini-instruct plus a granite-3.3-8b QC port (edge-NPU targeting); NemoChonk-Nano spins (urakozz GDN W4A16 AutoRound g64; jcartu WARMIND 5090-DUO-FLARE-gb202); Muse-Glimmer-1.5-30B quants (freqmodn iq4r-v4-df2; YTan2000 TQ); a qwen4-35b-a3b-audio-encoder-prepreview. Otherwise weekend-scale noise (robotics ACT policies, GRPO experiments, language-specific fine-tunes).
+
+**Why it matters:** No major base release in-window; the DEEPX/NPU port activity is worth watching as edge-NPU model coverage broadens beyond the usual Qualcomm/Apple targets.
+
+**Local inference:** NemoChonk Nano 95B-A7B needs ~48 GB+ at 4-bit → dual-5090 / DGX Spark / RTX PRO 6000 class; Glimmer 30B Q4_K 14.6 GiB fits a 16 GB card tight, 24 GB comfortable.
+
+Source: HF API createdAt sweep (893 in-window repos; this run's sweep output). Repos linked by name above.
+
+## Inference software and benchmarks
+
+**Engine wave, Dec 19 midday (07:45–12:48 EST): llama.cpp 11 merges + 6 nightly tags; vLLM 6; SGLang 13; TRT-LLM 2 (1 ledgered).**
+
+llama.cpp merged 11 PRs and cut nightly tags b13518–b13523 (11:01–12:43 EST). Headline: fused Vulkan MoE expert kernels combining gate+up and down+expert-sum (#33745) and bf16 MUL_MAT/MUL_MAT_ID + SET_ROWS (#34878) — both raise the ceiling for AMD RDNA and Intel iGPU Vulkan inference, where MoE models are increasingly run; Vulkan command-buffer capture/reuse (#34011) and a Qualcomm Adreno 8-bit-vector-pack miscompile workaround (#30821) round out the mobile/edge side. CUDA: MMQ re-quant of q2_k→q8_0 on load (#35103) and Q-head grouping for indexed bias in the Turing+ MMA flash-attention kernel (#33995). Model-side: NemoChonk recurrent rollback enabled (#35206) and redundant SWA ggml_cont copies avoided in inkling2 (#35177) — continuing the ledgered NemoChonk/Inkling integration work; exact-GELU 1+erf cancellation fix (#35117); device-lost now fails the Vulkan graph instead of aborting (#27183); server drops u8path() (#35218).
+
+vLLM merged 6: the standout is [Model] Mistral 5 NemoChonk Nano on DGX Spark and RTX Blackwell (#75682) — official upstream support landing in-window for the ledgered NemoChonk Nano (95B-A7B) on 128 GB-unified GB10 Spark boxes and RTX Blackwell; this is an update on the Dec 17–18 NemoChonk family items, not a new model. Also: a security fix clearing DeepStack scratch before each batch (#70083), SparseMLA PCP context-length propagation bugfix (#75409), context-parallel architecture design doc (#75268), BLIP-2 mm_device_do_normalize (#75731), and a Kimi-VL image-prefix-reuse APC test (#74959).
+
+SGLang merged 13: NPU packed rank-major KV read + gather prime + chunked context gathers for DCP (#52616) and MiniMax-H3 video-VAE normalization/RoPE optimization (#55070 — distinct from the ledgered audio-VAE PR #58724); KDA bf16 recurrent-state fused decode (#54885); CUDA group-quant fast path with bias fused into block-INT8 linear (#55880); radix-cache simulated → hash-set swap for in-batch prefix caching (#57508); sgl-router decode hot-spotting/starvation fix under zero median load (#58592); native web_search/web_fetch on /v1/messages (#57388 — sibling of the ledgered /v1/responses PR #57387); generic OrFormat tools+json_schema (#59436); kimi-k3 tool_choice repeat-loop fix (#54070); logsumexp NaN-hang fix (#57561); diffusion residency-warmup phase timing (#58536); Vidu S3 e2e test (#56317); CI fail-fast (#59525).
+
+TensorRT-LLM merged 2: async NIXL remote-I/O pool + write-through for KVCM2 (#24240 — already ledgered in engine-wave-1219-overnight, suppressed here) and a GH200 Python-3.14 package-check skip (#24340, CI). Ollama, MLX, transformers: 0 merges in-window. No new stable tags for any stack (Ollama v0.40.25-rc0 was Dec 19 04:09, pre-window and ledgered; MLX v0.33.0 Dec 18, pre-window).
+
+**Why it matters:** Vulkan is quietly becoming a first-class MoE inference path (fused expert kernels + bf16), which matters as RDNA/iGPU boxes increasingly run 30–100B MoE models; and NemoChonk Nano landing upstream on DGX Spark means 128 GB-unified Spark owners get official support for the 95B-A7B Mistral 5 Nano base.
+
+**Local inference:** llama.cpp Vulkan fused-MoE → AMD RDNA3/4 + Intel Arc/iGPU Vulkan targets; #75682 → DGX Spark (GB10, 128 GB unified) + RTX Blackwell (RTX 50-class); SGLang NPU PRs → Ascend NPU clusters; KDA bf16 fused decode → Kimi-linear-attention models on CUDA.
+
+Sources (GitHub merged-PR search, merged:2026-12-19T12:45:00Z..17:48:00Z):
+- llama.cpp — https://github.com/ggml-org/llama.cpp/pull/33745 (also #34878, #35103, #35206, #35177, #30821, #34011, #35117, #33995, #27183, #35218); tags b13518–b13523
+- vLLM — https://github.com/vllm-project/vllm/pull/75682 (also #70083, #75409, #75268, #75731, #74959)
+- SGLang — https://github.com/sgl-project/sglang/pull/52616 (also #55070, #54885, #55880, #57508, #58592, #57388, #59436, #54070, #57561, #58536, #56317, #59525)
+- TensorRT-LLM — https://github.com/NVIDIA/TensorRT-LLM/pull/24240 (ledgered), #24340
 
 ## Just missed the window
 
-- **Loyal AI "Pack-of-Pups"** — a 35B MoE ternary model based on Qwen4-35B-A3B (~16 GB; ternary weights with SSD-streaming for a few-GB active footprint), demonstrated running on consumer hardware including a MacBook Pro M5 Max and even an Apple Watch Ultra 4. Blog + HF weights dated Dec 17, 2026 (pre-window); re-surfaced on HN at 04:25 EST Dec 19 (1 point). Never previously reported. Source: https://loyal.ai/packofpups · https://huggingface.co/LoyalAI/Pack-of-Pups
-- **NVIDIA Nemotron-Labs-Cascade-3-30B-A3B** — a 30B MoE (3B active) open-weight base (163 likes at check), released Dec 18, 2026 00:31 EST (~17h before window start; pre-window). An in-window derivative wave followed (12 MLX-4bit/8bit, oQ8e/oQ6e/oQ4e/oQ3.5e, GGUF, FiskQ, Heretic repos, Dec 19 00:06–07:15 EST). Never previously reported. Source (derivative example): https://huggingface.co/dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-MLX-8bit
+- **JetBrains Junie blog "Running Qwen4-35B-A3B on a 12 GB GPU with full coding quality" + Strata junie-0385cd90c release** (blog dated Dec 17; release Dec 17 07:37 EST) — HN-surfaced in-window Dec 19 07:49 EST (28 points, 3 comments, id=50964502). Pre-window event; first-time footnote. Covers UD-Q3_K_XL + DFlash2 across 12/16/24 GB tiers (RTX 5070 Ti 16 GB: 6,869 tok/s prefill / 324 decode batched; RTX 4070 SUPER: 167 tok/s single-stream, 311K context). Local inference: 12–24 GB consumer GPUs. https://blog.jetbrains.com/junie/2026/12/qwen4-35b-junie-local/
+- **Amazon Science "Finding communities in a token graph speeds up long-context LLM inference" (CommunityKV, NeurIPS)** (blog dated Dec 18) — HN-surfaced in-window Dec 19 07:46 EST (1 point, id=50964483). Pre-window event; first-time footnote. Training-free sparse attention via Leiden community detection: 1.55–1.71× long-context decode speedup, per-token time 64→34 ms on Qwen3-8B, graph memory overhead cut from 82% to ~15% of KV-cache size. Local inference: KV-cache-bound long-context generation on 8–14B models. https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference
 
 ## Coverage notes
 
-- **Verified items this run:** 4 report units (3 new: INTELLECT-4, Ollama v0.40.25-rc0, engine merge wave; 1 update: Muse Glimmer 1.5 derivative wave) + 1 also-noted (NemoChonk overnight tiers) + 2 first-time just-missed footnotes (Pack-of-Pups, Cascade-3). Zero re-listed events.
-- **Ledger dedupe:** ~7 candidates suppressed as already-reported — Zen 6c MLP (Lemire; HN 50963370 re-surfaced Dec 19 04:34 EST; ledger zen6c-mlp, Dec 18 12:45 fire), Nvidia ~$5/GPU-hour leasing (Tom's Hardware Dec 18 / qz.com Dec 17 "AI Compute Partnership"; ledgered "Nvidia leasing Dec 11"), Muse Glimmer 1.5 base launch (Dec 18 17:45 fire — derivative wave reported as an update instead), NemoChonk base/family (Dec 17-18 fires — overnight tiers noted as churn), Ollama v0.40.24 stable (Dec 18 17:45 fire), llama.cpp b13467/b13468 (Dec 18 17:45 fire), vLLM clef-2 base (Dec 14 lcpp report). Plus ~4 excluded as out-of-window/out-of-scope: AMD Hyperloom expansion (Dec 15, pre-window, never previously reported — too far outside to footnote), Intel Xe3 +12.6% Linux (Dec 17, gaming-focused), Nvidia-Intel $5B RTX chiplets (Sept 2025, old), and the Pack-of-Pups / Cascade-3 bases (footnoted above).
-- **Indexes swept:** Hugging Face createdAt sweep (2,396 in-window repos, full coverage to boundary), HN Algolia river (200 stories), GitHub commit/tag waves for llama.cpp, vLLM, SGLang, TensorRT-LLM, Ollama, ComfyUI, transformers, MLX.
-- **Dead ends / thin leads (not pursued):** CDX Fold "Show HN" (Apple Silicon MLX memory-folding tool; in-window HN 2 points, but the product page carries no release date and claims are vendor-reported — rejected as undated); a bare-metal Ring-0 Rust LLM engine Show HN (repo behind a bot-wall, 2 points); a "Scalable MatMul-free language modeling on neuromorphic hardware" Nature paper (HN 1 point, publication date unverified); SYEDSHAAZ/Synapse-1-28B (2 likes, card not read). r/LocalLLaMA remains a standing 403 dead end. The Tom's Hardware Nvidia-leasing URL and a runtimewire INTELLECT-4 URL both 404'd (neither needed — deduped/corroborated elsewhere).
-- **Hardware/silicon was thin** (overnight Fri→Sat window); the brief is model- and inference-software-weighted this run.
+- **Verified report units: 3** (doug.sh Glimmer 1.5 series; Dec 19 midday engine wave llama.cpp+vLLM+SGLang+TRT-LLM; HF in-window churn bundle). **2 first-time "just missed the window" footnotes** (JetBrains Junie/Strata Dec 17; Amazon CommunityKV Dec 18). **0 hardware items in-window; 0 new base-model releases in-window.** Counting unit = underlying event (one entry per event; the three doug.sh posts count as one series item).
+- **Ledger dedupe:** ~12 candidates suppressed as already-reported/ledgered — TRT-LLM #24240 async-NIXL KVCM2 (engine-wave-1219-overnight); SGLang #57387 /v1/responses web_search (engine-wave-1219-overnight); SGLang MiniMax-H3 audio-VAE #58724 (engine-wave-1219-overnight); Ollama v0.40.25-rc0 (ledgered Dec 19 07:45); MLX v0.33.0 (pre-window, noted Dec 18); NemoChonk launch + quant waves (Dec 17–18); Muse Glimmer 1.5 launch (Dec 18); OpenAI×Etched inference (Dec 18); llama.cpp b13489–b13509 + RDNA scalar FA #34153 (engine-wave-1219-overnight); ChatY2K/Relic-Y2K (footnoted Dec 18); linux-7.5-merge-preview (Dec 17); Qwen4-35B-A3B base (repeatedly ledgered). Repeat "just missed" footnotes re-used: 0.
+- **Dead ends / limitations:** r/LocalLLaMA 403 (standing two-strike); VideoCardz captcha-blocked (standing); ServeTheHome Rubin spec-update page returned an empty article body on two fetch attempts (two-strike dead end — date/content unverifiable); the "8x RTX Pro 6000" r/LocalLLaMA rig story HN-surfaced in-window 08:16 (3 points, 0 comments) but the Reddit primary source is 403-blocked and the HN thread is empty → unverifiable, excluded; HF daily-papers endpoint returned empty for 2026-12-19 (Saturday); web_search local DDGS provider failed (nous paid fallback used, lower query fidelity); ComfyUI merged-PR search returned HTTP 422 (repo-rename quirk) — ComfyUI wave not enumerated this fire.
+- **Considered-not-included:** NVIDIA Dynamo 1.8.0 sidecar blog (Dec 18 pre-window; datacenter-scale K8s orchestration; HN 1 point); OAra-Instinct-0.68/1.7B (repo createdAt Dec 19 01:30 EST pre-window; HN 1 point; L0); Phoronix "AMD last-minute fixes for Linux 7.5" (article Dec 19 06:02 EST pre-window; weak AI angle — GC 12.1/DCN6/NVE/UALink driver enablement); Micron $100B Syracuse megafab CNBC video feature (re-coverage of the ledgered Dec 17 Marcy HBM-packaging item; feature, not a new event); US Entity List +47 (Dec 18; policy/out of scope); Al Jazeera AI-chips explainer (Dec 19; explainer, not an event); AI GPU market-forecast wire ($288.4B→$621.7B; undated market report, low value); Subquadratic "SubQ Snap 1.1" Techmeme sponsor post (unverifiable ad, no primary source/date); Tom's PhysX multi-threading (gaming, no AI angle); TP-Link→Arqorem rebrand (networking, not AI hardware); Gemini Helium / OpenAI Intelligent UI / ChatGPT compiler (closed cloud products, out of scope per ledger precedent).
