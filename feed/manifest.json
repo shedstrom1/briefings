@@ -1,6 +1,6 @@
 {
   "site": "The Perimeter",
-  "updated": "2026-12-21T17:07:45",
+  "updated": "2026-12-21T17:46:01",
   "feeds": [
     {
       "tag": "cybersec",
@@ -736,14 +736,8 @@
       "tag": "ai-news",
       "title": "The AI Brief",
       "latest": "latest.md",
-      "updated": "2026-12-21T14:28:22",
+      "updated": "2026-12-21T17:46:01",
       "archive": [
-        {
-          "date": "2026-11-07",
-          "file": "2026-11-07.md",
-          "image": "media/2026-11-07.jpg",
-          "audio": "media/2026-11-07.mp3"
-        },
         {
           "date": "2026-11-08",
           "file": "2026-11-08-1233.md",
@@ -1454,13 +1448,19 @@
         },
         {
           "date": "2026-12-21",
+          "file": "2026-12-21-1746.md",
+          "image": null,
+          "audio": null
+        },
+        {
+          "date": "2026-12-21",
           "file": "2026-12-21.md",
           "image": null,
           "audio": null
         }
       ],
       "audio": "media/2026-12-09-1801.mp3",
-      "image": "media/2026-12-21-1428.jpg"
+      "image": null
     },
     {
       "tag": "ai-hardware",
