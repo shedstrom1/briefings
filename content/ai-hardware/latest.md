@@ -1,87 +1,131 @@
 # AI Hardware & Local Models Brief
 
-**Window:** 2026-12-21 08:16 → 14:34 EST (previous fire → this fire)
-**Verified items:** 5 report units (1 lead release, 4 inference-software waves) + 1 also-noted community item. No new AI silicon, GPU, or base-model releases fell in this window.
+**Window:** 2026-12-21 14:34 → 17:45 EST (previous fire, the delayed 12:45-slot run at 14:34 → this fire; 19:34–22:45 UTC)  
+**Verified items:** 8 in-window report units (6 lead + 2 also-noted items) and 3 one-time “Just missed the window” footnotes. No new AI-silicon or base-weight releases were verified.
 
 ## TL;DR
 
-- **Strata 0.2.37** shipped mid-morning with a fleet-wide Qwen4-35B-A3B speedup table: up to 2.58× on an RTX PRO 6000, 3.72× prefill on an Arc Pro B70, and 128K–1M-context multi-slot runs verified bit-exact.
-- **llama.cpp** nightlies b13576–b13581 added `--kv-offload-dir` for sparse-attention K/V in a mapped file and DFlash 2 cleanup.
-- **SGLang** landed an SM100/SM103 JIT MXFP4 prefill MoE kernel for Kimi-K3.1 and native Amazon-FAR Ora support; **vLLM** unified NVFP4 linear-kernel selection and added ModelOpt NVFP4 routed-expert support for Amazon Ergo.
-- **Unsloth Studio** extended KV-tail lending to 16 GB CUDA/ROCm cards and dropped the DSpark drafter for a 24 GB DeepSeek-V4.1-Flash expert-first plan.
-- **Olivares AI** appeared on Hacker News as a Linux server hosting local models (Ollama/vLLM/llama.cpp) beside coding CLIs.
+- **ISTA-DASLab’s Muse Glimmer 1.5 GSQ-RCO GGUFs** bring four non-uniform quantization tiers from 2.50 to 3.24 bits/weight; IQ3_XXS retains 99.7% of the base model’s task average with 9.94 GB of GPU weights.
+- **Basalt community benchmarks** report a best-of-10 RTX 5070 NVFP4 decode of 470.9 tok/s (mean 458.8) with expert offload, plus a small RTX 5060 Ti refresh.
+- **vLLM** landed HiSparse QSA paged-input support, compressed-tensors Ergo NVFP4 support, and B12X MXFP4 fixes relevant to DGX Spark.
+- **Unsloth Studio** extended the 24 GB DeepSeek expert-first plan to fixed 128K–189K contexts; **llama.cpp** corrected Apple MoE-cache memory accounting.
+
+## AI hardware and silicon
+
+No new GPU, NPU, accelerator, memory-module, workstation, mini-PC, or single-board announcement was verified inside the window. Hardware-looking HN items were re-surfaces of older disclosures; see Coverage notes.
+
+## Model releases
+
+No new open-weight base-model release was verified inside the window. Apple FLiTo was resurfaced on HN, but its checkpoint repository and early coverage predate this window; it is footnoted below rather than counted as a new release.
+
+## Community spins and quantizations
+
+### **ISTA-DASLab releases four GSQ-RCO GGUF tiers for Muse Glimmer 1.5**
+
+**Event date:** 2026-12-21; Hugging Face repository created at 16:54:26 EST and last modified at 17:26:20 EST.
+
+ISTA-DASLab released non-uniform, per-tensor GGUF quantizations of the 29.6B-parameter dense multimodal Muse Glimmer 1.5 using its GSQ and RCO methods. The four language-model builds are IQ2_XS (2.50 bpw), IQ2_S (2.75), IQ3_XXS (3.00), and IQ3_S (3.24). The BF16 token embedding remains in system memory and is separate from the GPU-weight figures below; the vision projector and DFlash-2 draft are also separate files.
+
+| Build | GPU weights | GGUF file size | Task-average recovery vs BF16 |
+|---|---:|---:|---:|
+| IQ2_XS | 8.30 GB | 10.99 GB | 95.9% |
+| IQ2_S | 9.12 GB | 11.81 GB | 98.1% |
+| IQ3_XXS | 9.94 GB | 12.63 GB | 99.7% |
+| IQ3_S | 10.75 GB | 13.44 GB | 98.8% |
+
+The card reports a 2.69 GB embedding, a 2.06 GB Q8_0 or 3.85 GB BF16 vision projector, and a 1.65 GB DFlash-2 draft. Its AIME25/GPQA-Diamond/LiveCodeBench task average is author-measured; the single-run DeepSWE results are explicitly noisy and are not part of that average.
+
+**Why it matters:** This is a meaningful low-bit option for a dense multimodal model that can be evaluated on more than just perplexity. IQ3_XXS is the quality-led tier, while IQ2_S offers a smaller footprint with 98.1% recovery.
+
+**Local inference:** Hardware-fit guide, not a guarantee: text-only IQ3_XXS needs 9.94 GB of GPU weights plus the 2.69 GB CPU-resident embedding; adding the Q8_0 projector and draft brings GPU-resident weights to about 13.65 GB before KV cache (the total download is larger because the embedding stays on CPU). A 16 GB-class card with host RAM is therefore plausible depending on context and projector choice; the BF16 projector needs 3.85 GB.
+
+Source: ISTA-DASLab model card and API, created 2026-12-21 21:54:26 UTC (16:54:26 EST), updated 2026-12-21 22:26:20 UTC (17:26:20 EST) — https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF  
+Source: full model-card README read for sizes, methods, and evaluations — https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/raw/main/README.md  
+Source: HF API timestamp record — https://huggingface.co/api/models/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF
 
 ## Inference software and benchmarks
 
-### Strata 0.2.37 — Qwen4-35B-A3B fleet-wide performance release
+### **Basalt community benchmark wave: RTX 5070 NVFP4 and RTX 5060 Ti**
 
-**Event date:** 2026-12-21, published 13:16 EST
+**Event date:** 2026-12-21; PR #3913 merged at 16:52:20 EST and PR #3930 at 17:13:42 EST. This is an update on the previously reported Basalt v0.10.0 benchmark family.
 
-Strata 0.2.37 is a performance, long-context, and concurrency release for Qwen4-35B-A3B across NVIDIA CUDA (Blackwell through Pascal plus DGX Spark GB10), AMD HIP (RDNA4/RDNA3/RDNA3.5/RDNA2), Intel Arc SYCL (Battlemage), and Apple Silicon. Headline author-measured gains include RTX 5090 `struct_long` decode 900.6 → 1,210.2 tok/s (+34.4%) and 32K prefill 18,132 → 24,576 tok/s; RTX PRO 6000 plain/DF2 writing 91.1/174.5 → 234.6/414.3 tok/s (2.58×/2.37×); Arc Pro B70 4K/32K prefill 1,542/1,652 → 5,086/6,143 tok/s (3.30×/3.72×). Long-context soak runs claim 512K contexts at 15,535 PP / 596.1 TG on an RTX 5090 and C64 multi-slot at 721.4 tok/s aggregate, all with zero env vars, zero OOMs, and bit-exact DFlash 2 parity. New features include universal CPU-miss MoE spill across C1–C64, auto KV-spill with a 4-tier host-pin ceiling, and a `<23 GB` discrete-NVIDIA CPU-vision default reclaiming ~1.5 GiB VRAM.
+The RTX 5070 row uses the revised official NVFP4 pack (34.38 GB) on a 12 GiB card at a 250 W limit with 32 GB of RAM. Its submitted best-of-10 result is 470.9 tok/s token-weighted decode (mean 458.8, range 446.1–470.9), with 10,765.7 tok/s prefill at 16K and 12,325.1 tok/s at 64K. The run places 7.0 GiB of routed experts in VRAM and 9.9 GiB in pinned RAM. The earlier December 5 row was 307.5 tok/s, but the pack, engine, and machine state all changed, so this is not a controlled engine-only A/B comparison.
 
-**Why it matters:** This is the first Strata release in this window with a full cross-vendor measured table rather than single-rig claims, and the 12 GB WDDM unlock (RTX 5070 Compact-v3 CLI prefill 6.41×) directly affects the 12–16 GB class most local users run.
+The same community wave refreshed the RTX 5060 Ti row on the same setup: decode moved from 395.0 to 398.4 tok/s, 16K prefill from 9,502.0 to 9,523.7 tok/s, and 64K prefill from 10,554.0 to 10,606.1 tok/s at 180 W.
 
-**Local inference:** Targets Qwen4-35B-A3B on 6 GB–96 GB NVIDIA GPUs, RDNA2–RDNA4 AMD, Arc B580/B70 32 GB, and Apple M1–M5 Max; 128K–1M contexts demonstrated on 12 GB cards with host-RAM spill.
+**Why it matters:** The rows show current Basalt v0.10.0 behavior and revised NVFP4 packaging on 12–16 GB cards with substantial expert offload. They are useful hardware-sizing data, but the RTX 5070 comparison should not be read as a pure engine speedup.
 
-Source: Strata release v0.2.37, published 2026-12-21 18:16 UTC (13:16 EST) — https://github.com/Niko1221/Strata/releases/tag/v0.2.37
+**Local inference:** RTX 5070 12 GB + 32 GB RAM and RTX 5060 Ti 16 GB class; the NVFP4 pack requires host-RAM/NVMe offload for the full model.
 
-### llama.cpp nightlies b13576–b13581 — sparse-attention K/V offload to a mapped file
+Source: Basalt PR #3913, merged commit c999beb79 at 2026-12-21 21:52:20 UTC (16:52:20 EST) — https://github.com/jesdga95/basalt/pull/3913  
+Source: Basalt PR #3930, merged commit 33d6bc80c at 2026-12-21 22:13:42 UTC (17:13:42 EST) — https://github.com/jesdga95/basalt/pull/3930
 
-**Event date:** 2026-12-21, builds 10:47–12:59 EST
+### **vLLM HiSparse QSA now uses standard paged inputs**
 
-The in-window nightly wave (b13576 at 10:47 EST through b13581 at 12:59 EST) includes a substantive change: `--kv-offload-dir` keeps the K/V of sparse-attention layers in a mapped file (#34174, committed 10:00 EST), alongside a token-aware Muse Glimmer/Spark chat parser (#35283), DFlash 2 redundant-copy removal (#35371), and Qwen3-ASR language handling in `/v1/audio/transcriptions` (#34309). The wave also carried routine UI/vocab fixes (DeepSeek digit splitting, AFMOE/SUPERBPE/TINY_AYA/LAGUNA pre-tokenization).
+**Event date:** 2026-12-21 15:49:34 EST (merge commit 43f860815).
 
-**Why it matters:** Sparse-attention models increasingly keep long contexts by evicting K/V; a mapped-file KV tier is the kind of offload primitive that lets 12–16 GB cards hold longer sessions without paging experts.
+PR #74770 gives QSA kernels the same block-table, position, and request inputs with and without HiSparse, removing custom physical-block modes. That lets PrimTS and FlashInfer run under HiSparse instead of forcing a Triton split-K fallback on B200. In the author’s tests, B200 NVFP4 throughput rose 33% with forced host offload (2,102 vs 1,581 tok/s) and 27% with all KV resident (1,968 vs 1,552 tok/s); H200 FP8 was approximately parity.
 
-**Local inference:** llama.cpp targets CPU/GPU local inference on CUDA, Vulkan, Metal, OpenCL, and Hexagon; `--kv-offload-dir` benefits sparse-attention models on 8–24 GB cards with ample host RAM.
+**Why it matters:** Sparse-attention KV offload becomes usable across more attention implementations, which is important for long-context serving. The throughput figures are author-reported and should be treated as a targeted result, not a universal benchmark.
 
-Source: llama.cpp releases b13576–b13581, published 2026-12-21 15:47–17:59 UTC (10:47–12:59 EST) — https://github.com/ggml-org/llama.cpp/releases/tag/b13581
+**Local inference:** B200/H200-class GPUs running Qwen4-35B-A3B and related sparse-attention workloads; this is high-end cluster hardware, not a 16 GB consumer-card result.
 
-### SGLang — SM100/SM103 MXFP4 prefill MoE kernel and Amazon-FAR Ora support
+Source: vLLM PR #74770, merged commit 43f860815 at 2026-12-21 20:49:34 UTC (15:49:34 EST) — https://github.com/vllm-project/vllm/pull/74770
 
-**Event date:** 2026-12-21, merges 13:31–13:34 EST
+### **vLLM adds compressed-tensors Ergo NVFP4 support**
 
-SGLang merged a JIT CUDA prefill routed-MoE kernel (`mxfp4_prefill_moe`) for SM100/SM103 targeting Kimi-K3.1 MXFP4 weights × MXFP8 activations, opt-in behind `SGLANG_USE_CUDA_MXFP4_PREFILL_MOE` (#59662, merged 13:31 EST). In the same hour it added native support for Amazon-FAR Ora, a real-time omni action model based on Qwen3.5-9B with Gated DeltaNet + full-attention VLM layers and a DFlash 2 drafter, covering all six official checkpoints (BF16/FP8/NVFP4, with and without the drafter) (#59852, merged 13:34 EST).
+**Event date:** 2026-12-21 16:03:49 EST (merge commit 0122acd15). **Update on previously reported vLLM #74387.**
 
-**Why it matters:** MXFP4 prefill is the path to running Kimi-K3.1-class MoE at decode-adjacent cost on Blackwell/Hopper-class parts, and Ora is the first Amazon robotics VLA with day-late (not day-0) SGLang support — the base checkpoints date to Dec 15.
+PR #74510 adds serving support for RedHatAI/Ergo-NVFP4 and its four-layer toy sibling. It fixes stacked-expert transposition and routes the compressed-tensors `experts.` prefix correctly instead of silently loading corrupted expert layouts. A B200 toy checkpoint passed with perplexity 1.0001; the 8× B200 TP8/EP8 validation reported GPQA-Diamond 0.901, MMLU-Pro 0.870, and SWE-bench Verified 0.770, at parity with the other Ergo quantization siblings.
 
-**Local inference:** SGLang on SM100/SM103 GPUs (RTX 5090/PRO 6000, B300 class) for Kimi-K3.1; Ora 9B fits 16–24 GB cards at FP8/NVFP4.
+**Why it matters:** A second Ergo NVFP4 checkpoint format is now servable without the earlier expert-layout failure mode. This is a datacenter serving milestone rather than a consumer-GPU launch.
 
-Source: SGLang PR #59662, merged 2026-12-21 18:31 UTC (13:31 EST) — https://github.com/sgl-project/sglang/pull/59662
-Source: SGLang PR #59852, merged 2026-12-21 18:34 UTC (13:34 EST) — https://github.com/sgl-project/sglang/pull/59852
+**Local inference:** 8× B200 TP8/EP8 for the full Ergo checkpoint; the toy checkpoint is intended for smaller validation setups.
 
-### vLLM — NVFP4 linear-kernel selection by activation key; Ergo NVFP4 routed experts
+Source: vLLM PR #74510, merged commit 0122acd15 at 2026-12-21 21:03:49 UTC (16:03:49 EST) — https://github.com/vllm-project/vllm/pull/74510
 
-**Event date:** 2026-12-21, merges 13:08–14:06 EST
+### **vLLM B12X MXFP4 fixes target DGX Spark**
 
-vLLM merged a refactor making NVFP4 linear kernels selectable by activation quant key, matching the MXFP4/MXFP8 selectors and rejecting unsupported weight×activation schemes (#74257, merged 14:06 EST). Earlier in the window it added ModelOpt NVFP4 routed-expert support for NVIDIA's Amazon-FMR Ergo checkpoint, exposing expert IDs so per-expert RMSNorm can be applied before combining expert outputs (#74387, merged 13:08 EST).
+**Event date:** 2026-12-21; PR #65233 merged at 14:59:50 EST and PR #65240 at 16:25:44 EST.
 
-**Why it matters:** Ergo is a 1.1T-class MoE whose NVFP4 checkpoint only becomes servable once the expert-norm path exists; the NVFP4 selector unification removes a class of silent mis-quantization in mixed-precision serving.
+PR #65233 fixes a b12x warmup failure for W4A8 MXFP4 MoE layers whose per-rank intermediate size is 64 modulo 128, using FlashInfer’s prepared native launchers. PR #65240 adds an optional compressed-scale path for MXFP4 expert scales. On two DGX Spark nodes, the latter reduced reported weights per rank from 83.56 to 80.01 GiB and increased KV capacity from 514,048 to 698,368 tokens (+36%), but single-run decode was 2% slower at concurrency 1 and 4–5% slower at concurrency 4/8, with about 20 seconds more cold startup.
 
-**Local inference:** vLLM on Blackwell-class GPUs (SM120/SM103) for Ergo NVFP4 and other ModelOpt checkpoints; 24 GB+ cards for single-GPU NVFP4 MoE serving.
+**Why it matters:** The first change restores compact MXFP4 serving on GB10; the second offers a memory/KV-capacity tradeoff rather than a universal speedup. Affected shapes include DeepSeek-V4.1-Flash TP4, MiniMax-M2.x TP8, and Qwen4-35B-A3B TP8.
 
-Source: vLLM PR #74257, merged 2026-12-21 19:06 UTC (14:06 EST) — https://github.com/vllm-project/vllm/pull/74257
-Source: vLLM PR #74387, merged 2026-12-21 18:08 UTC (13:08 EST) — https://github.com/vllm-project/vllm/pull/74387
+**Local inference:** DGX Spark GB10/SM121 and other Blackwell systems using b12x MXFP4 MoE.
 
-### Unsloth Studio — 16 GB KV-tail lending and 24 GB DeepSeek-V4.1-Flash expert-first plan
+Source: vLLM PR #65233, merged commit 563128bbcd at 2026-12-21 19:59:50 UTC (14:59:50 EST) — https://github.com/vllm-project/vllm/pull/65233  
+Source: vLLM PR #65240, merged commit a60fea0f38 at 2026-12-21 21:25:44 UTC (16:25:44 EST) — https://github.com/vllm-project/vllm/pull/65240
 
-**Event date:** 2026-12-21, merges 10:37 and 12:09 EST
+### **Unsloth Studio extends the 24 GB DeepSeek expert-first plan to fixed contexts**
 
-Unsloth Studio extended `LLAMA_KV_LEND` KV-tail lending to the 16 GB class on CUDA and ROCm for Gemma 4 and Qwen4, measured on an RTX 5060 Ti 16 GB and an RX 9060 XT 16 GB (#24802, merged 10:37 EST). Separately, Studio now drops the 7.4 GiB DSpark drafter on a 24 GB card (RTX 4090, 252 GB RAM) in favor of an expert-first plan for DeepSeek-V4.1-Flash-1214 UD-IQ1_S, matching the existing 32 GB behavior (#24828, merged 12:09 EST).
+**Event date:** 2026-12-21 14:51:13 EST (merge commit 9fa0717676). **Update on previously reported Unsloth #24828.**
 
-**Why it matters:** Both changes target the exact hardware class most local users have — 16 GB and 24 GB cards — by trading drafter/draft overhead for expert residency and longer effective context.
+PR #24846 lets 23–24 GiB cards use ngram-mod plus the MoE expert cache instead of the DSpark drafter for fixed contexts from 131,072 through 189,440 tokens, provided at least 23 GiB is free and at least 230 GiB of host memory is available. The previously measured Auto plan on an RTX 4090 improved d0 from 23.5 to 35.7 tok/s (1.52×), d16k from 23.2 to 33.3 tok/s (1.43×), and pp8k from 431 to 564 tok/s (1.31×). Fixed-context launches were not timed, and other cards in the same VRAM window were not run.
 
-**Local inference:** RTX 5060 Ti 16 GB / RX 9060 XT 16 GB for Gemma 4 and Qwen4; RTX 4090 24 GB + large host RAM for DeepSeek-V4.1-Flash-1214.
+**Why it matters:** Fixed-length DeepSeek serving no longer falls back to the slower DSpark plan merely because the user did not choose Auto context. That is a meaningful 24 GB workflow fix, but the fixed-context performance claim remains unmeasured.
 
-Source: Unsloth PR #24802, merged 2026-12-21 15:37 UTC (10:37 EST) — https://github.com/unslothai/unsloth/pull/24802
-Source: Unsloth PR #24828, merged 2026-12-21 17:09 UTC (12:09 EST) — https://github.com/unslothai/unsloth/pull/24828
+**Local inference:** 24 GB NVIDIA cards with at least 230 GB host RAM; RTX 4090 was measured, while RTX 3090/A5000/4090D-class cards were not tested.
+
+Source: Unsloth PR #24846, merged commit 9fa0717676 at 2026-12-21 19:51:13 UTC (14:51:13 EST) — https://github.com/unslothai/unsloth/pull/24846
 
 ## Also noted
 
-- **Olivares AI** — Show HN at 10:18 EST (story 50991787, 1 point): a single Go binary with a web console that runs unmodified coding CLIs (Claude Code, Codex, OpenCode, etc.) and local models (Ollama, vLLM, llama.cpp) on one Linux server, with encrypted provider keys and unprivileged namespaces. Local-inference relevance is real but thin; the post is author self-promotion with no benchmarks. Source: Hacker News, 2026-12-21 15:18 UTC (10:18 EST) — https://news.ycombinator.com/item?id=50991787
+- **llama.cpp b13583 fixes Apple MoE-cache memory accounting** — published 2026-12-21 15:42:59 EST. On macOS/iOS, `vm_statistics64.free_count` already includes `speculative_count`; subtracting that field prevents overestimating free memory and delaying the 1.2× direct-I/O threshold. **Why it matters:** it corrects MoE-cache/direct-I/O behavior on Apple Silicon without a claimed throughput change. **Local inference:** macOS/iOS Apple Silicon MoE cache and direct I/O. Source: llama.cpp b13583 release, published 2026-12-21 20:42:59 UTC — https://github.com/ggml-org/llama.cpp/releases/tag/b13583
+
+- **Speculative-decoding kernel wave: SGLang DMTP fusion + TensorRT-LLM SM103 DSpark kernels** — SGLang #60312 merged at 17:00:42 EST and TensorRT-LLM #24144 at 16:03:24 EST. SGLang reports 2.97–4.71% lower decode-step time, but full-generation equivalence remains unverified. TensorRT reports 7.5–13.3% lower operator latency, while explicitly reporting no consistent end-to-end generation speedup. **Why it matters:** these are incremental Blackwell/GB300 kernel improvements, not guaranteed consumer-GPU speedups. **Local inference:** SGLang on 4× B200 and TensorRT-LLM on 4× GB300 SM103. Sources: SGLang PR #60312, merged commit 9501f01822 at 2026-12-21 22:00:42 UTC (17:00:42 EST) — https://github.com/sgl-project/sglang/pull/60312; TensorRT-LLM PR #24144, merged commit b66fc5f7a at 2026-12-21 21:03:24 UTC (16:03:24 EST) — https://github.com/NVIDIA/TensorRT-LLM/pull/24144
+
+## Just missed the window
+
+- **White Whale v1.5.0** — released at 13:33:49 EST, before this window; the 16:33:10 EST HN post is re-coverage. The release adds decode-KV reuse for DeepSeek V4.1 Flash on two RTX PRO 6000 cards with 128–256 GB host RAM. Sources: https://github.com/theogravity/white-whale/releases/tag/v1.5.0 and https://news.ycombinator.com/item?id=50997745
+
+- **Liquid AI LFM3-DFlash2** — the announcement’s X status ID decodes to 13:57:23 EST, before this window; HN resurfaced it at 16:01:14 EST. The DFlash2 drafters for LFM3-1.7B and LFM3-VL-2B report 1,353 tok/s text on an M5 Max and 178 tok/s on a Galaxy S26 Ultra; the HF cards were created on December 4/15 and modified at 12:10 EST. Sources: https://www.liquid.ai/blog/lfm3-dflash2, https://x.com/liquidai/status/2135087251596202401, and https://news.ycombinator.com/item?id=50997319
+
+- **Apple FLiTo** — HN resurfaced it at 17:10:05 EST, but the HF checkpoint repository was created on December 14 and last modified at 13:18:47 EST; early X coverage also decodes to December 16–17. The one-step image-to-3D checkpoints and Mac demo are therefore not a new December 21 release. Sources: https://huggingface.co/api/models/apple/FLiTo, https://apple-aiml-research.github.io/ml-flito/, and https://news.ycombinator.com/item?id=50998269
 
 ## Coverage notes
 
-- **Verified count:** 5 report units + 1 also-noted item, all fetched and timestamp-verified inside the window (13:16–19:34 UTC). Zero hardware/silicon or base-model releases were verified in-window.
-- **Ledger dedupe:** ~6 candidates suppressed as already reported (PALIT XTR Station 395/ELITE, qsa-glimmer-kvqsa, Unsloth v0.1.940-beta, nemosand v0.1.0, Electra-Micro GGUF, Muse-Glimmer EXL3 KFC — all from the 08:16 fire). Post-window items seen during the run (llama.cpp commits 19:44–20:15 UTC, vLLM #74770/#65233, HF lastModified 21:xx UTC) were excluded by the window rule.
-- **Dead ends:** Basalt had only routine commits in-window (no release); HF `lastModified` sweep returned post-window churn only; HN `search_by_date` rejected the date-range parameters and was worked around with unfiltered date-ordered queries. No new footnotes this run.
+- **Verified count:** 8 in-window report units (6 lead + 2 also-noted items) and 3 one-time footnotes. The counting unit is a report unit, not a commit: the Basalt wave contains two hardware rows, the B12X unit contains two related PRs, and the speculative-decoding wave contains two PRs. Footnotes are excluded from the qualifying count.
+- **Ledger dedupe:** 9 clear candidates were suppressed as already reported or repeat footnotes: 6 event families (NemoChonk Nano, NemoChonk Flash, Muse Glimmer 1.5, DeepSeek V4.1 Flash, Qwen4-35B-A3B, and PALIT XTR Station 395/ELITE) plus 3 repeat “Just missed” footnotes (Nemotron-Labs-Cascade-3-30B-A3B, Loyal Pack-of-Pups, and Relic-Y2K-20B). White Whale, Liquid AI DFlash2, and Apple FLiTo had no prior `missed:` ledger entry and are footnoted once now. vLLM #74770 and #65233 appeared in the prior run only as explicitly excluded post-window items, so they are eligible here.
+- **Discovery and verification:** The HF createdAt sweep covered 483 in-window repositories before crossing the window-start boundary; the HN sweep covered 201 in-window stories. GitHub commits/releases were checked across 20 inference repositories. Indexes and searches covered Techmeme, Tom’s Hardware, The Register, ServeTheHome, TechPowerUp, VideoCardz, Hugging Face trending/API, vendor newsrooms, HN, and Reddit, with candidates from more than five independent outlets. Lead items had their primary pages or full model cards/PRs read.
+- **Limitations and dead ends:** Reddit r/LocalLLaMA anonymous subreddit/search lanes failed twice (404/429). Moonshi and the MoE-speedup blog were blocked; one empty HF repository had no model card; NVIDIA news and MLCommons news URLs returned 404; browser execution was unavailable in cron. Nativ Community NemoChonk NVFP4 conversions and karwin7664 Llama 70B quantization packs were date/file-verified but not promoted because they had zero downloads and no independent quality evaluation. The aLoRA Dispatch 06 write-up was excluded because its field log dates the checkpoint, evaluation, and live promotion to December 18–19 rather than December 21. oneDNN 3.15 (05:50 EST), GNM (July/December 16–17), TechXplore IntMOSAIC (December 14), and Lanyon AI (December 20) were pre-window re-surfaces and were not included as new items.
