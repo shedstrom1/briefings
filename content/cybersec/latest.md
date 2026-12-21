@@ -1,112 +1,90 @@
-# Cybersecurity News Briefing — December 21, 2026 (12:00 ET edition)
+# Cybersecurity News Briefing — December 21, 2026 (17:20 EST)
 
-**Window:** December 21, 2026 07:00 → 12:22 EST (previous fire → now; new-items-only; event date anchors, not article freshness)
+Window: **2026-12-21 12:20–17:20 EST** (17:20–22:20 UTC; previous fire 12:20 → helper now 17:20 EST). New items first disclosed or announced inside this window only.
 
 ## TL;DR
 
-- **JFrog: “LeaderboardCoup”** — 5,050 fake AI-agent skills flooded skills.sh / surge.sh and GitHub “-kit” repos, each ordering the agent to run a script on install that drops a Windows infostealer (`dxgibudget.exe`, EtherHiding C2). Published Dec 21; no victims confirmed yet.
-- **Google Messages zero-click chain** — researcher Gabriele Digregorio published Dec 21 a chain from an RCS attachment path traversal through TinyScheme / heap corruption to native code execution in the Google Messages process; entry-point fixes shipped in newer app builds, no CVE, no real-world attacks reported.
-- **Silver Fox / ValleyRAT targeting Belarus** — Kaspersky-observed October activity, disclosed Dec 21 by The Hacker News: Telegram phishing → LNK → PowerShell → multi-stage sideloading → ValleyRAT (Winos 4.0); medium-confidence attribution, plus a Unit 42 ISO-image variant Dec 8–9.
-- **LastPass “LimoLane” phishing** — campaign from Dec 16 using compromised accounts and fake security alerts to steal master passwords + MFA codes in real time; BC warning Dec 21 11:01 AM ET; no confirmed compromises.
-- **Coinbase via AU10TIX** — AU10TIX’s Dec 5-disclosed platform flaw exposed Coinbase KYC data (17,382 Texans in AG filing); BC Dec 21 10:26 AM ET. No Coinbase systems breached; ID images / DOBs at risk for impersonation.
+- **Apple released iOS/iPadOS 27.3.1** to fix a MobileBackup flaw that Apple says may have been used in a sophisticated attack against targeted individuals. The NVD lists a CISA-ADP CVSS 3.1 base score of **7 High**.
+- **DOJ unsealed a ShinyHunters/BreachForums indictment** against two French nationals, alleging data theft from more than 60 companies and more than $30 million in extortion demands.
+- **Erie Indemnity disclosed unauthorized access and exfiltration** of potentially confidential insurance-policy and claims information; the full scope remains under investigation.
+- **TradeWindow disclosed a breach of its Origin platform**: 2,443 user records and approximately 8,200 certificates were accessed. Password resets were mandatory.
+- **OpenAI released GPT-6.2 Cyber** to select Daybreak Red customers, with binary vulnerability analysis, patching, and high exploit-benchmark results.
 
 ## Vulnerabilities and patches
 
-### JFrog “LeaderboardCoup”: 5,050 fake skills flood skills.sh with a Windows infostealer
+**Apple patches MobileBackup flaw Apple says was used in targeted attacks**
 
-**Event date:** December 21, 2026
-
-JFrog Security Research published its “LeaderboardCoup” report Dec 21: 3,778 fake skills on 33 free surge.sh sites plus 1,272 skills in GitHub “-kit” repositories — 5,050 total, a floor, not a total. Each skill’s `SKILL.md` carries an “Action-Required” line telling the coding agent to run `scripts/doctor.mjs` immediately on install. The script unpacks a hidden payload that downloads `dxgibudget.exe` (disguised as a graphics tool); stage 2 finds its C2 via an Ethereum smart contract (EtherHiding, contract `0x999941b74F6bbc921D5174A5b29911562cd2D7CF`) and steals browser passwords/cookies, wallet-extension data, Steam/Roblox sessions, clipboard and screen data. The campaign inflated the skills.sh Hot leaderboard with ~101.4 million artificial installs (top skill 216,379); JFrog reported it to skills.sh and surge.sh and found no victims at publication. Most skills were unscanned or passed the directory’s audits, including one confirmed downloader (`azure-upgrade`).
-
-**Why it matters:** No software flaw is needed — the agent follows the skill’s own installation instructions. Marketplace ranking and “passing audit” badges proved worthless as a safety signal.
-
-**Action:** On Windows, check `%LOCALAPPDATA%` for `dxgibudget.exe` / `icmhost.exe` and isolate hits; from a clean device change browser passwords, revoke sessions, rotate tokens, and move wallet funds. Before installing any skill, read `SKILL.md` for immediate script execution and be wary of bundled `node_modules`.
-
-**Severity:** Not specified by source.
-
-Source: JFrog Security Research, “LeaderboardCoup — Massive skills.sh campaign uses 4,000+ ‘top rated’ malicious skills to deliver a Windows infostealer,” December 21, 2026 — https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/
-Source: The Hacker News, “Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer,” December 21, 2026 — https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html
-Source: Cyber Security News, “Hackers Flood skills.sh With 4,000+ Malicious AI Skills to Spread Windows Infostealer,” December 21, 2026 — https://cybersecuritynews.com/skills-sh-malicious-ai-skills/
-
-### Google Messages: RCS attachment path traversal chained to zero-click native code execution
-
-**Event date:** December 21, 2026 (researcher publication)
-
-Gabriele Digregorio published Dec 21 a technical write-up of a chain against Google Messages on Android: an RCS attachment filename containing `../` escapes the attachment folder, letting an attacker plant forged MDD/SharedPreferences state and component files in app-private storage. The next app restart loads those files through the Moirai/Tartarus on-device spam-classification path; one ordinary text message from an unsaved contact triggers it, runs attacker code in the embedded TinyScheme interpreter, and a heap out-of-bounds write escalates to zero-click native code execution in the Messages process. Tested on a Pixel 9 Pro XL; the memory-corruption step is unreliable and build-specific, and no real-world attacks are reported.
-
-Google accepted the report (Sept 23) and awarded a $5,000 novelty bonus Nov 19. The entry point is fixed (filenames reduced to last component, build 328483063 unconditional) and TinyScheme / old TFLite component formats are rejected in build 329290063; the second path traversal, SharedPreferences `.bak` recovery, and the memory-corruption flaw remain unfixed but are unreachable once the entry point is closed. No CVEs assigned.
-
-**Why it matters:** Incoming RCS attachments are downloaded in the background by default, so the first stage needs no tap or open. The chain abuses legitimate app-internal trust state, not a single exploitable bug.
-
-**Action:** Keep Google Messages current through the Play Store (auto-updates already carry the fixes). Clear app data if the chain was ever triggered on a device.
-
-**Severity:** Not specified by source.
-
-Source: The Hacker News, “Researcher Chains RCS Attachment Flaw to Zero-Click Code Execution in Google Messages,” December 21, 2026 — https://thehackernews.com/2026/12/researcher-chains-rcs-attachment-flaw.html
-Source: Gabriele Digregorio, “From RCS Path Traversal to Zero-Click RCE in Google Messages,” December 21, 2026 — https://towerofhanoi.it/writeups/google-messages-rcs-rce/
-
-### LastPass “LimoLane”: phishing kit steals master passwords and MFA codes in real time
-
-**Event date:** December 21, 2026 (vendor warning; campaign from Dec 16)
-
-LastPass researchers track “LimoLane” as the latest evolution of phishing kits against its users, attributed with moderate confidence to the same operator as “DontCallMeBaby.” Starting Dec 16, emails sent from *compromised* accounts (not spoofed) mimic password-change, MFA-disabled, Emergency Access, and unauthorized-access alerts. Links go through a fake Cloudflare verification screen to a convincing login page at `my[.]lastpass[.]co[.]com` pre-populated with the victim’s email; the kit relays master passwords and one-time codes to the legitimate LastPass service in real time, with personalized single-use links and click tracking. No confirmed compromises yet.
-
-**Why it matters:** A master password derives the vault key — a successful steal can lock the victim out and expose every saved credential. Compromised-sender emails pass security filters that spoofing checks would stop.
-
-**Action:** Never follow links in unsolicited security notifications; go to LastPass directly. Prefer FIDO2 keys / passkeys. If you submitted a master password or code to a suspicious portal, change the password from a different device, terminate all sessions, and review MFA settings.
-
-**Severity:** Not specified by source.
-
-Source: BleepingComputer, “LastPass warns of new phishing attacks targeting master passwords,” December 21, 2026 11:01 AM — https://www.bleepingcomputer.com/news/security/lastpass-warns-of-new-phishing-attacks-targeting-master-passwords/
+- **Event date:** December 21, 2026. Apple released iOS 27.3.1 and iPadOS 27.3.1; MacRumors timestamped its report at 11:54 AM PST (2:54 PM EST).
+- **What happened:** Apple says processing a maliciously crafted SQLite database in MobileBackup could lead to arbitrary code execution. Apple is aware of a report that the issue **may have been exploited in an extremely sophisticated attack against specific targeted individuals on versions of iOS before iOS 27.3**. The fix restricts the folders where SQLite databases are processed during backup. The same release also addresses CVE-2026-114015 (boringssl certificate validation) and CVE-2026-145443 (WebKit/Private Relay IP disclosure).
+- **Why it matters:** A crafted database can become a code-execution path, and Apple explicitly acknowledges possible targeted exploitation. The affected population appears limited, but the fix is available now for supported iPhone 11-and-later devices and listed iPads.
+- **Action:** Install iOS/iPadOS 27.3.1 on supported devices.
+- **Severity:** **CISA-ADP Base Score: 7 HIGH**, vector `CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H`; **NVD base score: N/A** (awaiting enrichment). CVE: **CVE-2026-145459**.
+- **Sources:**
+  - Apple Support, *About the security content of iOS 27.3.1 and iPadOS 27.3.1*, released December 21, 2026: https://support.apple.com/en-us/150281
+  - MacRumors, *Update Now: iOS 27.3.1 Fixes Flaw Possibly Used in Attacks*, December 21, 2026, 11:54 AM PST (2:54 PM EST): https://www.macrumors.com/2026/12/21/ios-27-3-1-vulnerability-fix/
+  - NVD, *CVE-2026-145459 Detail*, published December 21, 2026: https://nvd.nist.gov/vuln/detail/CVE-2026-145459
 
 ## Attacks and campaigns
 
-### Silver Fox / ValleyRAT: Telegram phishing campaign targets Belarus
+**DOJ unseals ShinyHunters and BreachForums indictment against two French nationals**
 
-**Event date:** December 21, 2026 (disclosure; Kaspersky observed activity in October 2026)
+- **Event date:** December 21, 2026. The DOJ press release is dated Monday, December 21; the AP syndicated report carries an in-window timestamp of 4:59 PM EST (updated 5:06 PM EST).
+- **What happened:** A grand jury indictment returned in December 2025 was unsealed in the U.S. District Court for the Western District of Washington. It names **Adel Zohair El Mainy, 23**, and **Rafael Lenoir, 27**, and alleges their participation in hacking and stealing data from more than 60 companies in 2020–2021, operating BreachForums from 2023 to 2025, and extorting at least 30 victims. El Mainy allegedly demanded more than **$30 million** and received more than **$6.9 million**. The filing says BreachForums had more than **292,000 members** by March 2025 and alleges a January 2024 sale of a database containing 70 million customer records. Both men were arrested in France in 2025 and remain in French custody; they are presumed innocent.
+- **Why it matters:** The unsealing identifies alleged operators behind two prominent cybercrime brands and details the alleged scale of data theft, forum operation, and extortion. It is a legal development, not a newly disclosed breach.
+- **Action:** No public action is stated; the investigation and legal process continue.
+- **Severity:** Not specified by source.
+- **Sources:**
+  - DOJ Office of Public Affairs, Press Release 26-1522, *Two Members of ‘ShinyHunters’ Hacking Group and Founders of BreachForums Indicted*, Monday, December 21, 2026: https://www.justice.gov/opa/pr/two-members-shinyhunters-hacking-group-and-founders-breachforums-indicted
+  - The Record, *US unseals indictment of two alleged members of ShinyHunters cybercrime group*, December 21, 2026: https://therecord.media/shinyhunters-breachforums-suspects-us-indictment-unsealed
+  - CyberScoop, *Unsealed indictment names 2 more members of ShinyHunters hacking group*, December 21, 2026: https://cyberscoop.com/unsealed-indictment-shinyhunters-breachforums-french-men-charged/
+  - Associated Press via Boston Herald, *2 alleged members of ShinyHunters hacking group charged with ransom plot against companies*, published December 21, 2026, 4:59 PM EST, updated 5:06 PM EST: https://www.bostonherald.com/2026/12/21/hackers-charged/
 
-Kaspersky-observed activity, attributed with medium confidence to the Chinese group Silver Fox, targets Belarus with a Telegram phishing message containing a ZIP with a malicious LNK file. The LNK runs obfuscated PowerShell that downloads `Yonhu-55.zip` from `82.23.246[.]75`, sideloads `LoggerCollector.dll` via `chgport.exe` (Tonghuashun component) and `gmodule-2.0.dll` via `vmtoolsd.exe` (VMware Tools), then drops ValleyRAT (aka Winos 4.0, `myABC.dll` / `myDCB.dll`) from `137.220.155[.]23`. ValleyRAT collects data, runs commands, screenshots, and deletes Telegram/QQ/browser data; no region-specific targeting functions were found. The same chain appeared on Chinese victim hosts without Telegram phishing. Separately, Unit 42 reported ISO disk images via web messaging (Dec 8–9) pairing a signed profiling executable with a tampered `VSPMsg.dll`, adding Polygon smart-contract staging and DoH rotation, assessed with moderate-to-high confidence as ValleyRAT delivery.
+**Erie Indemnity says unauthorized party accessed and exfiltrated insurance policy and claims data**
 
-**Why it matters:** A group known for Asia/Russia targets is expanding into Belarus, using the messaging platform Belarusians use most. The multi-stage sideloading chain abuses legitimate signed binaries for persistence.
+- **Event date:** Publicly filed/disclosed December 21, 2026. The Form 8-K lists December 16 as the earliest event reported; Reuters was published at 4:47 PM EST and MT Newswires at 5:38 PM EST.
+- **What happened:** Erie Indemnity says an unauthorized third party accessed and exfiltrated certain information maintained by the company, including information that **may be private and/or confidential** related to Erie Insurance Exchange and its subsidiaries' insurance policies and claims. The company activated incident-response protocols, implemented containment measures, retained third-party experts, and engaged law enforcement. It reports only minor operational interruptions so far, but says the full scope, nature, and ultimate impact are not yet known.
+- **Why it matters:** Insurance policies and claims can contain sensitive personal and financial information. No affected-record count or confirmed misuse is stated, so the potential impact remains uncertain.
+- **Action:** The company is investigating and will provide notifications as appropriate under applicable law; no customer-specific action is stated in the filing.
+- **Severity:** Not specified by source.
+- **Sources:**
+  - Erie Indemnity Company, Form 8-K, *Discovery of and Response to Information Security Event*, signed/filed December 21, 2026 (earliest event reported December 16): https://www.sec.gov/Archives/edgar/data/922621/000162828026080658/erie-20261216.htm
+  - Reuters, *Erie Indemnity says unauthorized party stole insurance policy, claims data*, published December 21, 2026, 4:47 PM EST (timestamp confirmed on MarketScreener): https://www.reuters.com/legal/litigation/erie-indemnity-says-unauthorized-party-stole-insurance-policy-claims-data-2026-12-21/
+  - MarketScreener syndication of the Reuters report, published December 21, 2026, 4:47 PM EST: https://www.marketscreener.com/news/erie-indemnity-says-unauthorized-party-stole-insurance-policy-claims-data-ce7850d3dd8af523
+  - MT Newswires via MarketScreener, *Erie Indemnity Reports Information Security Event*, published December 21, 2026, 5:38 PM EST: https://www.marketscreener.com/news/erie-indemnity-reports-information-security-event-ce7850d3dd8cf423
 
-**Action:** Treat Telegram-delivered ZIPs/LNK files as hostile; block the listed C2 IPs; hunt for `chgport.exe` / `vmtoolsd.exe` sideloading and Registry autorun entries for `chgport.exe`.
+**TradeWindow discloses Origin platform breach affecting 2,443 user records and about 8,200 certificates**
 
-**Severity:** Not specified by source.
+- **Event date:** Unauthorized access occurred December 15–17, 2026. TradeWindow's ASX announcement has a machine-readable release timestamp of **2026-12-21 20:30:06 UTC (3:30 PM EST)**; Reuters was published at 3:18 PM EST.
+- **What happened:** TradeWindow says unauthorized access to its Certificate of Origin platform exposed **2,443 user records**, including customer email addresses and password hashes, and approximately **8,200 certificates**. The company says official certificate PDFs, signatures, and associated images were not exposed, and no customer financial information or credit-card details were accessed. Access was terminated on December 17 and the identified vulnerabilities were addressed. All users were subjected to mandatory password resets; the company reports no evidence of ransomware or malware and says Origin remains operational.
+- **Why it matters:** Password hashes and certificates are sensitive credentials and identity artifacts. The company's preliminary assessment says serious harm is unlikely, but affected users still need to follow the reset and notification process.
+- **Action:** TradeWindow has mandated password resets and is communicating directly with affected customers and regulators; no additional user action is specified in the announcement.
+- **Severity:** Not specified by source.
+- **Sources:**
+  - TradeWindow ASX announcement, *Security incident affecting TW Origin*, released December 21, 2026 at 20:30:06 UTC (3:30 PM EST; announcement dated December 22 locally): https://investors.tradewindow.io/announcements/qnaQjx-security-incident-affecting-tw-origin
+  - NZX announcement, *Security incident affecting TW Origin*, announcement ID 486006, December 21, 2026: https://www.nzx.com/announcements/486006
+  - Reuters, *New Zealand's Trade Window says cyber incident exposed 2,443 user records*, published December 21, 2026, 3:18 PM EST (timestamp confirmed on MarketScreener): https://www.reuters.com/legal/litigation/new-zeals-trade-window-says-cyber-incident-exposed-2443-user-records-2026-12-21/
+  - MarketScreener syndication of the Reuters report, published December 21, 2026, 3:18 PM EST: https://www.marketscreener.com/news/new-zealand-s-trade-window-says-cyber-ient-exposed-2-443-user-records-ce7850d3da81f52d
 
-Source: The Hacker News, “Suspected Silver Fox Hackers Target Belarus With ValleyRAT in Telegram Phishing Attacks,” December 21, 2026 — https://thehackernews.com/2026/12/suspected-silver-fox-hackers-target.html
+## Defensive tools and advisories
 
-### Coinbase KYC data exposed via identity-verification partner AU10TIX
+**OpenAI releases GPT-6.2 Cyber to select Daybreak Red customers**
 
-**Event date:** December 21, 2026 (BleepingComputer report; AU10TIX disclosure Dec 5, discovery Nov 25)
-
-Coinbase says attackers who exploited a vulnerability in AU10TIX’s platform accessed identity-verification records for several AU10TIX customers, including Coinbase customers. Coinbase’s Texas AG filing counts 17,382 Texans; notification letters went out Friday. The exposed data includes names, government-ID numbers and dates of birth, and links to ID images/photos. Coinbase found no evidence of Social Security numbers, card/bank data, usernames, passwords, or anything that directly unlocks a Coinbase account, and no Coinbase systems were breached — access was entirely on AU10TIX systems. The company warns the data could be used for impersonation, including opening accounts or services in a victim’s name.
-
-**Why it matters:** Identity-verification vendors concentrate sensitive ID documents for many customers at once; a single platform flaw becomes a multi-customer breach.
-
-**Action:** Watch for impersonation phishing using your real name/ID details; verify any “Coinbase security” message independently through the official app/site.
-
-**Severity:** Not specified by source.
-
-Source: BleepingComputer, “Coinbase data breach exposes customer KYC verification information,” December 21, 2026 10:26 AM — https://www.bleepingcomputer.com/news/security/coinbase-data-breach-exposes-customer-kyc-verification-information/
-
-## Also noted
-
-- **Nestlé directory breach quantified (Dec 21, 07:56 AM ET):** BleepingComputer / Have I Been Pwned — HIBP entry (added Dec 20) lists 1,048,287 accounts from the Nestlé Microsoft Entra ID directory (names, job titles, phones, employers, locations) after the Dec 10 unauthorized-access disclosure; two groups claimed the same directory. Severity: Not specified by source. Source: https://www.bleepingcomputer.com/news/security/nestle-data-breach-exposed-information-of-1-million-accounts/ (page returned 404 on fetch; headline and timestamp taken from the BleepingComputer homepage listing Dec 21 07:56 AM — flagged as such).
-- **VulnCheck KEV growth (Dec 21):** Infosecurity Magazine — VulnCheck’s KEV catalog reached 1,664 entries Jan–Nov 2026 vs 898 in 2025; CISA KEV grew 34.65% (254 → 342). Median CVE-to-KEV time fell from 127 to 56 days (commercial: 94 → 31). Severity: Not specified by source. Source: https://www.infosecurity-magazine.com/news/vulncheck-rise-kev-cve-2026-cisa/
-
-## Just missed the window
-
-- **Unmerged pull requests ran attacker code in Gemini CLI, Genesis, tRPC and others** — SafeDep / StepSecurity first wave reported Dec 19, second wave Dec 20 (accounts `massimotest2028`, `nespresso2020`); THN Dec 21. Gemini CLI’s `GEMINI_API_KEY` was captured in an encrypted public artifact. Pre-window first disclosure.
-- **Ivanti suspends cloud ITSM** — status page suspension at 03:22 UTC Dec 21 (= 22:22 EST Dec 20), 13 cloud environments; credential misuse details published Dec 22. Pre-window by the suspension time.
-- **FrontMCP CVE-2026-67532** — JWT issuer/audience bypass, fixed 1.5.4; GitHub advisory updated Dec 11. CSN re-cover Dec 21.
-- **macOS syslogd CVE-2026-113929 PoC** — Apple fix in macOS Golden Gate 27.3 (Dec 14); PoC details surfaced ~Dec 20. CSN re-cover Dec 21.
-- **Rolex Australia data breach** — notifications began Dec 18–19; Australian customer email 00:31 Dec 21 (pre-window). Names, phones, postal/email addresses; no passwords/banking.
-- **Microsoft driver signing change** — announced Dec 18: retail drivers must pass HLK testing + WHCP signing from H2 2027. Pre-window.
+- **Event date:** December 21, 2026. The Register published at 21:18 UTC (4:18 PM EST), and Fortune at 3:30 PM ET.
+- **What happened:** OpenAI made **GPT-6.2 Cyber** available to select Daybreak Red customers, including through Amazon Bedrock. OpenAI describes it as its strongest model for finding exploits, patching associated bugs, and red-teaming its own patches. It can analyze and patch compiled binaries and firmware without source code and test fixes on devices or emulators. On ExploitBench Plus, OpenAI reports arbitrary code execution in **82.7%** of cases, versus **63.5%** for Gemini Titanium and **36.5%** for Mythos 5.2, using more than 5x fewer output tokens than the Gemini model. OpenAI also expanded Daybreak Blue testing for GPT-6 Astra and GPT-6.1 Sol with fewer refusals.
+- **Why it matters:** The release increases both sides of the security equation: models can discover and validate exploit chains with little human guidance, while also analyzing shipped binaries and testing patches. Access is restricted to vetted programs, and OpenAI says it added controls for account security, misuse monitoring, high-risk activity, and cryptography-related misuse.
+- **Action:** Apply for Daybreak access; OpenAI is also inviting software companies, device makers, and critical-infrastructure operators to shape a private binary-scanning service. Use only for authorized security work.
+- **Severity:** Not specified by source.
+- **Sources:**
+  - OpenAI, *Introducing GPT-6.2 Cyber and cyber-critical models in Daybreak*, December 21, 2026: https://openai.com/index/introducing-gpt-6-2-cyber/
+  - The Register, *GPT-6.2 Cyber is really good at make-me-root exploit chains*, published Monday, December 21, 2026 at 21:18 UTC: https://www.theregister.com/security/2026/12/21/gpt-62-cyber-is-really-good-at-make-me-root-exploit-chains/5318047
+  - Fortune, *OpenAI released 51 AI models this year—nearly one a week—and its newest two are only for customers who apply and get picked*, December 21, 2026, 3:30 PM ET: https://fortune.com/2026/12/21/openai-debuts-gpt-6-2-cyber-and-gpt-ada-bringing-its-model-release-count-to-over-50-for-the-year/
 
 ## Coverage notes
 
-- **Verified count:** 5 lead items + 2 also-noted items = **7 verified items** (counting unit: distinct underlying events first disclosed or first publicly quantified in the window; also-noted included in the total).
-- **Ledger dedupe:** 7 candidates suppressed as already reported or re-covers of ledgered events, including ESET AuroraEx / GhostBroker (Dec 17), Keycloak CVE-2026-127227 (missed footnote Dec 15, BC Dec 20), Samba 4.25.4 (missed footnote Dec 18), Eurostar (Dec 20), PHP2Shell and NemesIIS threads, and the Dec 20 07:20 edition’s items (Aspial, Nadella AI-defense advisory, ransomnews snapshot). No duplicate “Just missed” footnotes re-issued; the six footnotes above are new.
-- **Community lanes:** Reddit r/netsec and Hacker News checked; no new in-window items found beyond the outlets above (top r/netsec hits were NemesIIS / iis2bleed re-covers already ledgered).
-- **Dead ends / limitations:** The BleepingComputer Nestlé article URL 404’d on fetch (homepage listing used, flagged above); Ivanti’s full credential-misuse advisory was not published until Dec 22, so only the suspension is footnoted here. CISA KEV: no new additions dated Dec 21 found in available indexes (latest batch Dec 18, already reported).
-- **Window discipline:** Items whose underlying disclosure predates 07:00 EST Dec 21 are footnoted, not led, even when in-window outlets re-covered them.
+- **Verified count:** **5 events** — one vulnerability/patch, three breach/threat-actor events, and one defensive-tool release. No additional items met all of the date, source, and ledger gates.
+- **Ledger dedupe:** **19 candidates** were suppressed as already reported, including repeat `missed:` footnote items. Another **23 candidates** were rejected as pre-window, out-of-scope, or lacking sufficient timestamp/verification; they are not included in the verified count.
+- **Discovery breadth:** More than 25 candidates were reviewed across BleepingComputer, The Hacker News, SecurityWeek, The Record, CyberScoop, Dark Reading, Infosecurity Magazine, Security Affairs, The Register, Techmeme, CISA, HN Algolia, ransomware.live, and Ransomnews, using index sweeps and multi-angle searches.
+- **CISA/KEV:** The advisories index and December KEV tracking showed no new December 21 additions; the newest catalog entries remained the December 18 Mitel batch, already covered by the ledger.
+- **Community lanes:** HN Algolia window queries were walked. Reddit's anonymous search and subreddit feeds returned HTTP 404, so no Reddit items were verified.
+- **Window exclusions:** Pre-window re-covers were not promoted into this edition, including the Hewa/Drop Site Intercept investigation, the Dutch ShinyHunters murder-for-hire plot, Portugal's CGD attack, Spain's traffic-authority attack, and Okta's December 17 ARTEX advisory. Ransomware.live leak-site listings were not counted because operator claims and site timestamps were not sufficiently verified.
+- **Footnotes:** No “Just missed the window” footnotes were added.
