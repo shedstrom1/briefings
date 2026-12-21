@@ -1,120 +1,112 @@
-# Cybersecurity Briefing — ARTEX origin report, R1Soft emergency patch and weekend incident wave
+# Cybersecurity News Briefing — December 21, 2026 (12:00 ET edition)
 
-Window: Friday, December 18, 2026, 17:20 EST → Monday, December 21, 2026, 07:20 EST (previous recorded fire of the 17:00-schedule edition; new-items-only via the reported.md ledger).
+**Window:** December 21, 2026 07:00 → 12:22 EST (previous fire → now; new-items-only; event date anchors, not article freshness)
 
-**TL;DR**
-- The WSJ's December 20 exclusive traces ARTEX to ThreatBook researcher Puhua Li (Autumn-27) and reports rapid spread after its early-October GitHub removal; this is an update on the already-tracked ARTEX ecosystem, not a new framework disclosure.
-- ConnectWise published CVE-2026-155756, a CVSS 9.8 authentication bypass in R1Soft/Continuity Backup agents. Upgrade the Manager and agents, and restrict TCP 1167 in the meantime.
-- Carnegie Mellon reported a suspected AI-based intrusion that spread to additional systems and took networks offline; Eurostar separately disclosed a supplier-app breach affecting possible passenger and booking data.
-- Attackers posted personalized fake fixes in GitHub issues, pushing a PowerShell loader at Codex, Claude Code and other projects. Australia's Home Affairs and retailers Kmart/Aldi also disclosed weekend incidents.
-- Credit Mutuel Arkea's loss estimate was revised to a preliminary €220 million, while a leak-site tracker recorded 40 new listings in 24 hours (operator claims, not confirmed attacks).
+## TL;DR
+
+- **JFrog: “LeaderboardCoup”** — 5,050 fake AI-agent skills flooded skills.sh / surge.sh and GitHub “-kit” repos, each ordering the agent to run a script on install that drops a Windows infostealer (`dxgibudget.exe`, EtherHiding C2). Published Dec 21; no victims confirmed yet.
+- **Google Messages zero-click chain** — researcher Gabriele Digregorio published Dec 21 a chain from an RCS attachment path traversal through TinyScheme / heap corruption to native code execution in the Google Messages process; entry-point fixes shipped in newer app builds, no CVE, no real-world attacks reported.
+- **Silver Fox / ValleyRAT targeting Belarus** — Kaspersky-observed October activity, disclosed Dec 21 by The Hacker News: Telegram phishing → LNK → PowerShell → multi-stage sideloading → ValleyRAT (Winos 4.0); medium-confidence attribution, plus a Unit 42 ISO-image variant Dec 8–9.
+- **LastPass “LimoLane” phishing** — campaign from Dec 16 using compromised accounts and fake security alerts to steal master passwords + MFA codes in real time; BC warning Dec 21 11:01 AM ET; no confirmed compromises.
+- **Coinbase via AU10TIX** — AU10TIX’s Dec 5-disclosed platform flaw exposed Coinbase KYC data (17,382 Texans in AG filing); BC Dec 21 10:26 AM ET. No Coinbase systems breached; ID images / DOBs at risk for impersonation.
 
 ## Vulnerabilities and patches
 
-**ConnectWise R1Soft/Continuity Backup authentication bypass — emergency update available**
-Event date: December 18, 2026, 20:44 EST (CVE publication; ConnectWise advisory commit at 20:55 EST). **Severity:** CVSS v3.1 **9.8 Critical** (vendor).
-ConnectWise says predictable pseudorandom values in the R1Soft Server Backup and Continuity Backup agent authentication process can let an unauthenticated remote party impersonate a trusted Backup Manager and execute commands with the affected agent's privileges. The vendor rates the issue Critical/Priority 1 and recommends emergency remediation; the fetched advisory does not confirm active exploitation. Fixed builds are R1Soft Server Backup Manager **6.18.8.275**, Linux agent **6.18.8.275**, and Windows agent **6.18.8.274**.
-**Why it matters:** Backup agents sit inside a privileged management trust boundary, so a forged trust relationship can turn a backup service into a command-execution path on protected Windows and Linux servers.
-**Action:** Upgrade the Manager first, then each agent to the OS-specific fixed build. Until patched, restrict inbound TCP **1167** to trusted management networks; ConnectWise says Continuity Backup customers need no separate action because it deploys the agent update.
-Source: ConnectWise, “R1Soft and Continuity Backup 6.18.8 Security fix,” December 18, 2026 — https://www.connectwise.com/company/trust/security-bulletins/2026-12-18-r1soft-vulnerability-bulletin
-Source: MITRE CVE record CVE-2026-155756, published 2026-12-19T01:44:30Z — https://cveawg.mitre.org/api/cve/CVE-2026-155756
-Source: ConnectWise-Advisories, advisory commit 83fc666f, 2026-12-19T01:55:33Z — https://api.github.com/repos/ConnectWise-Advisories/Disclosures/commits/83fc666f5d4a009a92ee30308c8b0d54ec2d3b4c
-Source: WindowsForum, “CVE-2026-155756: ConnectWise Patches Critical R1Soft and Continuity Backup Agent Flaw,” December 19, 2026, 08:42 EST — https://windowsforum.com/news/cve-2026-155756-connectwise-patches-critical-r1soft-and-continuity-backup-agent-flaw.457686/
+### JFrog “LeaderboardCoup”: 5,050 fake skills flood skills.sh with a Windows infostealer
 
-No other new in-window vulnerability or urgent-patch event survived the disclosure-date and ledger gates. The Quantum CatDV item below is deliberately footnoted because its mandatory 10.8.1 security fix was released on December 4, before this window.
+**Event date:** December 21, 2026
+
+JFrog Security Research published its “LeaderboardCoup” report Dec 21: 3,778 fake skills on 33 free surge.sh sites plus 1,272 skills in GitHub “-kit” repositories — 5,050 total, a floor, not a total. Each skill’s `SKILL.md` carries an “Action-Required” line telling the coding agent to run `scripts/doctor.mjs` immediately on install. The script unpacks a hidden payload that downloads `dxgibudget.exe` (disguised as a graphics tool); stage 2 finds its C2 via an Ethereum smart contract (EtherHiding, contract `0x999941b74F6bbc921D5174A5b29911562cd2D7CF`) and steals browser passwords/cookies, wallet-extension data, Steam/Roblox sessions, clipboard and screen data. The campaign inflated the skills.sh Hot leaderboard with ~101.4 million artificial installs (top skill 216,379); JFrog reported it to skills.sh and surge.sh and found no victims at publication. Most skills were unscanned or passed the directory’s audits, including one confirmed downloader (`azure-upgrade`).
+
+**Why it matters:** No software flaw is needed — the agent follows the skill’s own installation instructions. Marketplace ranking and “passing audit” badges proved worthless as a safety signal.
+
+**Action:** On Windows, check `%LOCALAPPDATA%` for `dxgibudget.exe` / `icmhost.exe` and isolate hits; from a clean device change browser passwords, revoke sessions, rotate tokens, and move wallet funds. Before installing any skill, read `SKILL.md` for immediate script execution and be wary of bundled `node_modules`.
+
+**Severity:** Not specified by source.
+
+Source: JFrog Security Research, “LeaderboardCoup — Massive skills.sh campaign uses 4,000+ ‘top rated’ malicious skills to deliver a Windows infostealer,” December 21, 2026 — https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/
+Source: The Hacker News, “Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer,” December 21, 2026 — https://thehackernews.com/2026/12/nearly-5000-fake-ai-agent-skills-flood.html
+Source: Cyber Security News, “Hackers Flood skills.sh With 4,000+ Malicious AI Skills to Spread Windows Infostealer,” December 21, 2026 — https://cybersecuritynews.com/skills-sh-malicious-ai-skills/
+
+### Google Messages: RCS attachment path traversal chained to zero-click native code execution
+
+**Event date:** December 21, 2026 (researcher publication)
+
+Gabriele Digregorio published Dec 21 a technical write-up of a chain against Google Messages on Android: an RCS attachment filename containing `../` escapes the attachment folder, letting an attacker plant forged MDD/SharedPreferences state and component files in app-private storage. The next app restart loads those files through the Moirai/Tartarus on-device spam-classification path; one ordinary text message from an unsaved contact triggers it, runs attacker code in the embedded TinyScheme interpreter, and a heap out-of-bounds write escalates to zero-click native code execution in the Messages process. Tested on a Pixel 9 Pro XL; the memory-corruption step is unreliable and build-specific, and no real-world attacks are reported.
+
+Google accepted the report (Sept 23) and awarded a $5,000 novelty bonus Nov 19. The entry point is fixed (filenames reduced to last component, build 328483063 unconditional) and TinyScheme / old TFLite component formats are rejected in build 329290063; the second path traversal, SharedPreferences `.bak` recovery, and the memory-corruption flaw remain unfixed but are unreachable once the entry point is closed. No CVEs assigned.
+
+**Why it matters:** Incoming RCS attachments are downloaded in the background by default, so the first stage needs no tap or open. The chain abuses legitimate app-internal trust state, not a single exploitable bug.
+
+**Action:** Keep Google Messages current through the Play Store (auto-updates already carry the fixes). Clear app data if the chain was ever triggered on a device.
+
+**Severity:** Not specified by source.
+
+Source: The Hacker News, “Researcher Chains RCS Attachment Flaw to Zero-Click Code Execution in Google Messages,” December 21, 2026 — https://thehackernews.com/2026/12/researcher-chains-rcs-attachment-flaw.html
+Source: Gabriele Digregorio, “From RCS Path Traversal to Zero-Click RCE in Google Messages,” December 21, 2026 — https://towerofhanoi.it/writeups/google-messages-rcs-rce/
+
+### LastPass “LimoLane”: phishing kit steals master passwords and MFA codes in real time
+
+**Event date:** December 21, 2026 (vendor warning; campaign from Dec 16)
+
+LastPass researchers track “LimoLane” as the latest evolution of phishing kits against its users, attributed with moderate confidence to the same operator as “DontCallMeBaby.” Starting Dec 16, emails sent from *compromised* accounts (not spoofed) mimic password-change, MFA-disabled, Emergency Access, and unauthorized-access alerts. Links go through a fake Cloudflare verification screen to a convincing login page at `my[.]lastpass[.]co[.]com` pre-populated with the victim’s email; the kit relays master passwords and one-time codes to the legitimate LastPass service in real time, with personalized single-use links and click tracking. No confirmed compromises yet.
+
+**Why it matters:** A master password derives the vault key — a successful steal can lock the victim out and expose every saved credential. Compromised-sender emails pass security filters that spoofing checks would stop.
+
+**Action:** Never follow links in unsolicited security notifications; go to LastPass directly. Prefer FIDO2 keys / passkeys. If you submitted a master password or code to a suspicious portal, change the password from a different device, terminate all sessions, and review MFA settings.
+
+**Severity:** Not specified by source.
+
+Source: BleepingComputer, “LastPass warns of new phishing attacks targeting master passwords,” December 21, 2026 11:01 AM — https://www.bleepingcomputer.com/news/security/lastpass-warns-of-new-phishing-attacks-targeting-master-passwords/
 
 ## Attacks and campaigns
 
-**WSJ exclusive traces ARTEX to its creator and quantifies its spread — update on previously reported ARTEX activity**
-Event date: December 20, 2026, 05:30 ET. **Severity:** Not specified by source. _Update on previously reported:_ extends the ledgered `artex-800-exposed-consoles` and `fbi-psa-autonomous-ai-attacks` threads with new origin and scale reporting.
-The Wall Street Journal identifies Puhua Li, online Autumn-27, of China-based ThreatBook as ARTEX's author. It says Li released the AI penetration-testing tool in July and removed it from GitHub in early October after misuse, but copies had already spread. The article reports CrowdStrike handled five AI-assisted attacks in July versus 457 in November, that one China-based group used ARTEX against **more than 290 organizations in 60 countries**, and that investigators linked it to exposure of personal information belonging to 68,000 people at South Korean banks.
-**Why it matters:** The origin account explains how a defensive auditing tool became a low-skill, high-speed attack platform. The reported growth also shows why incident-response capacity and detection of agent-driven reconnaissance matter beyond any single CVE.
-**Action:** The article does not announce a product fix. Preserve relevant logs, review exposure to ARTEX-like agent tooling, and apply the detection/isolation guidance already published for this ecosystem.
-Source: Robert McMillan and Alexander Saeedy, WSJ, “He Built an AI Tool to Fix Networks. Hackers Turned It Into a Weapon,” December 20, 2026, 05:30 ET — https://www.wsj.com/tech/cybersecurity/how-artex-became-the-open-source-weapon-for-global-hackers-543613fc
-Source: Syndicated full text via MSN — https://www.msn.com/en-us/technology/artificial-intelligence/how-artex-became-the-open-source-weapon-for-global-hackers/ar-AA2jYnMN
-Source: SBS World News, “Security Testing Tool 'Artex' Emerges as Main Weapon for Global AI Hacking,” December 21, 2026 — https://news.sbs.co.kr/english/article.do?news_id=N1008901888
+### Silver Fox / ValleyRAT: Telegram phishing campaign targets Belarus
 
-**Carnegie Mellon reports suspected AI-based intrusion and service disruption**
-Event date: December 19, 2026 (campus alert; WPXI report December 20, 21:40 EST). **Severity:** Not specified by source.
-Carnegie Mellon said an attack being contained spread to additional computer systems overnight Friday into Saturday, and several networks were taken offline, leaving campus VPN and departmental services unavailable. In a campus email obtained by WPXI, officials cited the speed of compromise, vulnerability discovery and persistence mechanisms as indicators of an AI-based attack. The university said the motive was unknown and the apparent goal was login information and access to campus systems; attribution and data theft were not established. CMU's status page showed “No current issues” when fetched, so this is a reported incident rather than a verified continuing outage.
-**Why it matters:** The report illustrates the claimed machine-speed attack pattern, but the AI attribution is an institutional assessment, not independent forensic proof.
-**Action:** CMU advised students and staff to take extra precautions and use official status/communication channels while restoration proceeds.
-Source: Frederick Price, WPXI-TV, December 20, 2026, 21:40 EST — https://www.wpxi.com/news/local/carnegie-mellon-university-dealing-with-suspected-ai-powered-cyberattack-email-shows/Y3U6ARM43FBMTC4YVBVDCWSPQY/
-Source: Syndicated copy via Yahoo — https://www.yahoo.com/news/us/articles/carnegie-mellon-university-dealing-suspected-024019471.html?fr=sycsrp_catchall
-Source: CMU Service Status — https://cmu.service-now.com/status
+**Event date:** December 21, 2026 (disclosure; Kaspersky observed activity in October 2026)
 
-**Eurostar discloses supplier-app breach involving passenger and booking data**
-Event date: incident December 17; publicly disclosed December 20, 2026. **Severity:** Not specified by source.
-Eurostar said unauthorized activity involved an unnamed supplier application and that affected customers had been informed. Possible data includes names, email addresses, travel details and booking references; other reporting describes phone numbers, dates of birth, routes, seat numbers and assistance requests. Eurostar said no customer payment, passport or password information was compromised, but did not disclose the affected count, supplier or attribution.
-**Why it matters:** Booking references and travel details can make holiday phishing messages appear genuine even when payment data is untouched.
-**Action:** Verify journey messages through the official Eurostar app or website, do not follow unexpected links or attachments, and contact a bank promptly if payment details were entered on a suspicious page.
-Source: BleepingComputer, “European railway operator Eurostar discloses data breach,” December 21, 2026, 06:38 EST — https://www.bleepingcomputer.com/news/security/european-railway-operator-eurostar-discloses-data-breach/
-Source: Reuters, “Eurostar reports data security incident involving supplier app,” December 20, 2026 — https://www.reuters.com/technology/eurostar-reports-data-security-incident-involving-supplier-app-2026-12-20/
-Source: The Guardian, December 21, 2026 — https://www.theguardian.com/business/2026/dec/21/eurostar-cyber-attack-customer-travel-details-rail-renfe
-Source: Cyber Security News, December 21, 2026 — https://cybersecuritynews.com/eurostar-hacked/
+Kaspersky-observed activity, attributed with medium confidence to the Chinese group Silver Fox, targets Belarus with a Telegram phishing message containing a ZIP with a malicious LNK file. The LNK runs obfuscated PowerShell that downloads `Yonhu-55.zip` from `82.23.246[.]75`, sideloads `LoggerCollector.dll` via `chgport.exe` (Tonghuashun component) and `gmodule-2.0.dll` via `vmtoolsd.exe` (VMware Tools), then drops ValleyRAT (aka Winos 4.0, `myABC.dll` / `myDCB.dll`) from `137.220.155[.]23`. ValleyRAT collects data, runs commands, screenshots, and deletes Telegram/QQ/browser data; no region-specific targeting functions were found. The same chain appeared on Chinese victim hosts without Telegram phishing. Separately, Unit 42 reported ISO disk images via web messaging (Dec 8–9) pairing a signed profiling executable with a tampered `VSPMsg.dll`, adding Polygon smart-contract staging and DoH rotation, assessed with moderate-to-high confidence as ValleyRAT delivery.
 
-**Fake fixes in GitHub issues deliver a PowerShell malware loader**
-Event date: December 19, 2026. **Severity:** Not specified by source.
-A researcher identified 50 malicious comments from 36 accounts across 45 repositories, including OpenAI Codex, Anthropic Claude Code, Bambu Studio and v2rayN; Audacity also appeared in the campaign. The replies reuse issue-specific symptoms, versions and logs to recommend a one-line PowerShell command that assembles `syslog[.]sbs`, executes an in-memory loader and launches `runtime.exe` masquerading as Microsoft's WinObj utility. One issue author appeared to run the command; the final payload and any compromise of official Codex or Claude Code distributions were not established.
-**Why it matters:** The campaign abuses the trust and technical context of ordinary bug reports rather than compromising the products themselves. AI generation of the personalized replies is suspected but unconfirmed.
-**Action:** Do not paste commands from issue comments. Anyone who ran one should treat the device as compromised and rotate credentials and tokens from a clean machine; report the comments to the repository or GitHub.
-Source: Ax Sharma, BleepingComputer, December 19, 2026, 10:26 EST — https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/
-Source: WindowsForum, December 19, 2026, 10:40 EST — https://windowsforum.com/news/github-bug-reports-used-to-push-malware-through-fake-powershell-fixes.457702/
+**Why it matters:** A group known for Asia/Russia targets is expanding into Belarus, using the messaging platform Belarusians use most. The multi-stage sideloading chain abuses legitimate signed binaries for persistence.
 
-**Australia's Home Affairs takes some online services offline after a cyber incident**
-Event date: December 19–20, 2026. **Severity:** Not specified by source.
-The Department of Home Affairs said a cyber incident affected a limited number of non-core online services and that some forms and portals were taken offline as a precaution. Alternative arrangements were put in place for affected services; the department later described a public-facing system supporting a discrete business function identified through its own monitoring. No attribution or confirmed data theft was reported, and the incident was part of a broader Australian incident wave.
-**Why it matters:** A national-security department taking public forms offline shows how quickly government digital services can be disrupted even without confirmed exfiltration.
-**Action:** Use the department's alternative service arrangements and official updates while investigators assess scope.
-Source: Reuters, December 20, 2026, 10:39 — https://www.reuters.com/world/australias-home-affairs-hit-by-cyber-attack-online-services-2026-12-20/
-Source: ABC News, December 20, 2026, 15:59 — https://www.abc.net.au/news/2026-12-20/australias-home-affairs-hit-by-cyber-attack-online-services/107521296
-Source: The Nightly/AAP, December 20, 2026 — https://thenightly.com.au/business/federal-department-and-aldi-on-hackers-weekend-hitlist-c-23323375
+**Action:** Treat Telegram-delivered ZIPs/LNK files as hostile; block the listed C2 IPs; hunt for `chgport.exe` / `vmtoolsd.exe` sideloading and Registry autorun entries for `chgport.exe`.
 
-**Also noted — Australian retail incidents**
-- **Kmart / Yotpo customer data — update on previously reported Yotpo thread (`barnes-noble-yotpo-breach`, `indigo-yotpo-breach`):** Event date December 19. Kmart said an unauthorized third party accessed customer information on Yotpo's platform, including names, email addresses, order numbers and products ordered; it said phone numbers, addresses, passwords, payment details and Kmart account information were not accessed. This is a newly disclosed affected customer, not a new supplier root-cause finding. **Severity:** Not specified by source. Sources: Reuters, December 18, 2026, 22:07, updated December 19 — https://www.reuters.com/legal/litigation/australian-retailer-kmart-apologises-after-customers-hit-cyberattack-2026-12-19/ ; The Nightly, December 20 — https://thenightly.com.au/business/federal-department-and-aldi-on-hackers-weekend-hitlist-c-23323375
-- **Aldi Australia internal-systems incident:** Event date December 19. Aldi said some internal applications and supplier systems were affected, but no customer data was affected and supply chains were not disrupted. **Severity:** Not specified by source. Sources: Reuters, December 18, 2026, 22:07, updated December 19 — https://www.reuters.com/legal/litigation/australian-retailer-kmart-apologises-after-customers-hit-cyberattack-2026-12-19/ ; The Nightly, December 20 — https://thenightly.com.au/business/federal-department-and-aldi-on-hackers-weekend-hitlist-c-23323375
+**Severity:** Not specified by source.
 
-**Also noted — Libya government websites disrupted**
-Event date: attack December 19; authorities announced December 20, 2026. Libya's state-owned Libya Telecommunications and Technology Company was targeted in an attack that partially disrupted several government websites and triggered an emergency response plan. NISSA said restoration was underway, while the perpetrator and extent of disruption remained unknown. **Severity:** Not specified by source. **Action:** Follow official NISSA restoration notices; no specific user action was stated. Sources: Reuters, December 20 — https://www.reuters.com/world/africa/cyberattack-disrupts-libyan-state-websites-2026-12-20/ ; CNA, December 20, 20:18 — https://www.channelnewsasia.com/business/cyberattack-disrupts-libyan-state-websites-6727971
+Source: The Hacker News, “Suspected Silver Fox Hackers Target Belarus With ValleyRAT in Telegram Phishing Attacks,” December 21, 2026 — https://thehackernews.com/2026/12/suspected-silver-fox-hackers-target.html
 
-**Update on previously reported Credit Mutuel Arkea breach — preliminary loss estimate reaches €220 million**
-Event date: December 19–20, 2026. **Severity:** Not specified by source. _Update on previously reported:_ extends ledger entry `credit-mutuel-arkea-133m`.
-Les Echos reported that Paris prosecutors had revised the estimated loss to approximately **€220 million (about US$235 million)**, more than double the earlier €100 million figure, while emphasizing that it was not definitive. Nine people were formally investigated on Friday, with five placed in pre-trial detention and four under judicial control. The reporting says attackers exploited a flaw at an IT services provider and moved funds between November 1–3 through other European banks into cryptocurrency.
-**Why it matters:** The revised estimate and judicial actions materially change the scale and legal posture of the already-reported supplier-compromise heist; the figure should not be treated as a final loss total.
-**Action:** No consumer action was stated; follow prosecutor and bank updates rather than relying on the preliminary estimate.
-Source: Les Echos, published December 19, 2026, 14:30; updated December 21, 10:14 — https://www.lesechos.fr/finance-marches/banque-assurances/cyberbraquage-a-plus-de-100-millions-deuros-du-credit-mutuel-arkea-neuf-jeunes-mis-en-examen-2268835
-Source: Reuters, December 20, 2026, 04:21 — https://www.reuters.com/legal/government/nbull-french-prosecutors-put-credit-mutuel-arkea-cyber-heist-220-million-euros-2026-12-20/
+### Coinbase KYC data exposed via identity-verification partner AU10TIX
 
-**Also noted — Aspial Lifestyle confirms app-data extraction**
-Event date: incident around December 12; public announcement December 21, 2026. Singapore-listed Aspial Lifestyle said irregularities suggested possible unauthorized access to some IT systems and that preliminary findings confirmed extraction of app-related and app-user information. The company engaged external cybersecurity specialists and was investigating whether customer personal data was included; the nature and extent of the affected data remained under review. **Severity:** Not specified by source. **Action:** No specific customer action was stated; the company is investigating containment, remediation and scope. Sources: Reuters, December 21 — https://www.reuters.com/legal/litigation/singapores-aspial-lifestyle-says-app-user-data-exposed-in-cyber-incident-2026-12-21/ ; The Straits Times, December 21, 08:20 — https://www.straitstimes.com/singapore/singapores-aspial-lifestyle-says-app-user-data-exposed-in-cyber-incident
+**Event date:** December 21, 2026 (BleepingComputer report; AU10TIX disclosure Dec 5, discovery Nov 25)
 
-**Also noted — ransomware leak-site snapshot**
-Event date: December 21, 2026, 12:19 UTC (07:19 EST). Ransomnews counted **40 organisations listed in the previous 24 hours by 15 operators**, led by N0N (20), Rhysida (5) and Wallstreet (2). Named examples in the snapshot include Running Creek Casino, First Community Credit Union, Somerset Academy of Las Vegas, Royal Boskalis and Clickbus & Hospital Albert Einstein. These are operator claims, not independently confirmed attacks; listing does not prove compromise or data theft. **Severity:** Not specified by source. **Action:** Verify claims with victims, regulators or law enforcement before treating them as confirmed incidents. Sources: Ransomnews, timestamp 2026-12-21 12:19 UTC — https://ransomnews.com/ransomware-attacks-today/ (single-source aggregate; operator claims are not independently confirmed.)
+Coinbase says attackers who exploited a vulnerability in AU10TIX’s platform accessed identity-verification records for several AU10TIX customers, including Coinbase customers. Coinbase’s Texas AG filing counts 17,382 Texans; notification letters went out Friday. The exposed data includes names, government-ID numbers and dates of birth, and links to ID images/photos. Coinbase found no evidence of Social Security numbers, card/bank data, usernames, passwords, or anything that directly unlocks a Coinbase account, and no Coinbase systems were breached — access was entirely on AU10TIX systems. The company warns the data could be used for impersonation, including opening accounts or services in a victim’s name.
 
-## Defensive tools and advisories
+**Why it matters:** Identity-verification vendors concentrate sensitive ID documents for many customers at once; a single platform flaw becomes a multi-customer breach.
 
-**Satya Nadella calls for faster, cheaper and more resilient cyber defense**
-Event date: December 20, 2026. **Severity:** Not specified by source.
-In an X post titled “The asymmetry of fire and new physics of cyber,” Microsoft CEO Satya Nadella said AI models were finding vulnerabilities faster than defenders could fix them: attackers need find only one flaw, while defenders must find and fix every variant. He called for trusted early access to advanced AI for defenders, restrictions on malicious use, lower-cost systems that can combine leading models, verification-by-design, network isolation, faster patching and crypto agility, and greater infrastructure cooperation to detect and disrupt attacks.
-**Why it matters:** The warning is a direct response to shrinking patch windows and rising defense costs, not an announcement of a new security product or a specific vulnerability fix.
-**Action:** Give defenders early, controlled access to advanced models; invest in verification-by-design and self-healing systems; use isolation and faster patching to reduce exposure while maintaining human accountability.
-Source: Satya Nadella on X, December 20, 2026, 10:36 — https://x.com/satyanadella/status/2134674194805731805
-Source: Business Insider, December 20, 2026, 18:40 UTC — https://www.businessinsider.com/satya-nadella-shares-idea-lowering-the-cost-to-fight-cyberattacks-2026-12
-Source: Reuters, December 21, 2026 — https://www.reuters.com/legal/litigation/microsofts-nadella-warns-ai-is-making-cyberattacks-easier-urges-cheaper-defences-2026-12-21/
+**Action:** Watch for impersonation phishing using your real name/ID details; verify any “Coinbase security” message independently through the official app/site.
+
+**Severity:** Not specified by source.
+
+Source: BleepingComputer, “Coinbase data breach exposes customer KYC verification information,” December 21, 2026 10:26 AM — https://www.bleepingcomputer.com/news/security/coinbase-data-breach-exposes-customer-kyc-verification-information/
+
+## Also noted
+
+- **Nestlé directory breach quantified (Dec 21, 07:56 AM ET):** BleepingComputer / Have I Been Pwned — HIBP entry (added Dec 20) lists 1,048,287 accounts from the Nestlé Microsoft Entra ID directory (names, job titles, phones, employers, locations) after the Dec 10 unauthorized-access disclosure; two groups claimed the same directory. Severity: Not specified by source. Source: https://www.bleepingcomputer.com/news/security/nestle-data-breach-exposed-information-of-1-million-accounts/ (page returned 404 on fetch; headline and timestamp taken from the BleepingComputer homepage listing Dec 21 07:56 AM — flagged as such).
+- **VulnCheck KEV growth (Dec 21):** Infosecurity Magazine — VulnCheck’s KEV catalog reached 1,664 entries Jan–Nov 2026 vs 898 in 2025; CISA KEV grew 34.65% (254 → 342). Median CVE-to-KEV time fell from 127 to 56 days (commercial: 94 → 31). Severity: Not specified by source. Source: https://www.infosecurity-magazine.com/news/vulncheck-rise-kev-cve-2026-cisa/
 
 ## Just missed the window
 
-These items are footnoted because their underlying disclosure or fix predates the window; they are not counted as new in-window events.
-
-- **Keycloak CVE-2026-127227 — original Red Hat advisory December 15; CERT-EU advisory December 17.** CVSS **9.6 Critical**. The authentication-bypass flaw can impersonate local users, including realm administrators, in deployments using external identity brokering. Upstream fix is **26.8.3**, although the full affected range was not established. BleepingComputer's December 20 suspected-attack report does not make the original disclosure new. **Action:** Update affected deployments as soon as possible. Sources: CERT-EU 2026-029, December 17, 10:31:50 — https://cert.europa.eu/publications/security-advisories/2026-029 ; BleepingComputer, December 20, 22:53 — https://www.bleepingcomputer.com/news/security/critical-keycloak-flaw-reportedly-exploited-to-hijack-accounts/
-- **Konami Style breach — official notice December 17, 19:30 JST.** The company said unauthorized access on December 16 may have exposed customer registration and shipping information dating to 2003; BleepingComputer put the scope at up to **2.24 million registration records and 6 million shipping records**, with no credit-card data. December 19–21 outlet coverage is re-reporting, not a new disclosure. **Severity:** Not specified by source. Sources: Konami official notice — https://www.konami.com/games/corporate/ja/news/notice/20261217/ ; BleepingComputer, December 19, 10:17 — https://www.bleepingcomputer.com/news/security/konami-breach-impacts-up-to-224-million-accounts-dating-back-to-2003/
-- **Guitar Center payment-card breach — regulatory filings December 16.** Oregon's filing lists **4,372,397 affected people overall**; Massachusetts and Vermont filings provide resident subsets and identify payment card and financial-account data. The incident was detected November 27, and cause and duration were not disclosed. SecurityWeek's December 21 article is a re-cover of those filings. **Severity:** Not specified by source. Sources: SecurityWeek, December 21, 04:50 ET — https://www.securityweek.com/guitar-center-data-breach-hits-nearly-4-4-million-people/ ; HOL regulatory summary, December 21 — https://hol.org/blog/guitar-center-data-breach
-- **GPUScope browser side channel — arXiv submission December 14.** The paper reports 4.5–39.1 kHz sampling and website fingerprinting accuracy of 89.0–94.6% (video 63.3–94.0%) through shared GPU command-queue contention. Help Net Security's December 21 article is a re-cover; browser vendors acknowledged the risk but did not announce an immediate fix. **Severity:** Not specified by source. **Action:** Limit untrusted third-party scripts and close tabs you do not trust; the researchers proposed rate-capping GPU work with user permission. Sources: arXiv:2612.21982, submitted 2026-12-14 11:03:46 UTC — https://arxiv.org/abs/2612.21982 ; Help Net Security, December 21 — https://www.helpnetsecurity.com/2026/12/21/research-gpu-side-channel-attack/
-- **Quantum CatDV CVE-2026-156441/156442 — mandatory fix released December 4.** CatDV Server **10.8.1** was released as a mandatory critical security fix on December 4, before this window. New CVE records published December 21 describe an unauthenticated admin-account creation flaw (**CVSS 9.1 Critical**) and an authenticated SQL injection flaw (**CVSS 7.7 High**), with exploitation in a confirmed customer incident on 10.8.0. The later CVE publication does not make the December 4 patch new. **Action:** Upgrade to 10.8.1 or later, restrict exposed interfaces, and audit/remove rogue administrator accounts and active sessions. Sources: CatDV Server 10 release notes, 10.8.1 dated 2026-12-04 — https://www.squarebox.com/download/ServerReleaseNotes.html ; CVE-2026-156441, published 2026-12-21T01:45:39Z — https://cveawg.mitre.org/api/cve/CVE-2026-156441 ; CVE-2026-156442, published 2026-12-21T01:54:01Z — https://cveawg.mitre.org/api/cve/CVE-2026-156442 ; Quantum security bulletin — https://www.quantum.com/en/service-support/security-bulletins/
+- **Unmerged pull requests ran attacker code in Gemini CLI, Genesis, tRPC and others** — SafeDep / StepSecurity first wave reported Dec 19, second wave Dec 20 (accounts `massimotest2028`, `nespresso2020`); THN Dec 21. Gemini CLI’s `GEMINI_API_KEY` was captured in an encrypted public artifact. Pre-window first disclosure.
+- **Ivanti suspends cloud ITSM** — status page suspension at 03:22 UTC Dec 21 (= 22:22 EST Dec 20), 13 cloud environments; credential misuse details published Dec 22. Pre-window by the suspension time.
+- **FrontMCP CVE-2026-67532** — JWT issuer/audience bypass, fixed 1.5.4; GitHub advisory updated Dec 11. CSN re-cover Dec 21.
+- **macOS syslogd CVE-2026-113929 PoC** — Apple fix in macOS Golden Gate 27.3 (Dec 14); PoC details surfaced ~Dec 20. CSN re-cover Dec 21.
+- **Rolex Australia data breach** — notifications began Dec 18–19; Australian customer email 00:31 Dec 21 (pre-window). Names, phones, postal/email addresses; no passwords/banking.
+- **Microsoft driver signing change** — announced Dec 18: retail drivers must pass HLK testing + WHCP signing from H2 2027. Pre-window.
 
 ## Coverage notes
 
-- **Verified count:** 13 in-window event clusters — **10 new events and 3 material updates on previously reported events** — plus **5 out-of-window “Just missed” footnotes**. Counting unit: distinct event clusters; Kmart and Aldi are separate incidents, and the ransomware snapshot is one aggregate item. The three updates are ARTEX, Kmart/Yotpo and Credit Mutuel Arkea; they are not double-counted as new events.
-- **Ledger dedupe:** **13 candidates suppressed as already reported** — Quest Diagnostics; CITA Lab/Binance; Mitel; Acronis; Cisco ASA/FTD; NemesIIS; IIS2Bleed; Vite; FortiWeb; Barracuda ESG; Drupal JSON:API; PingAM; and Linux CVE-2026-98432. The Quest repeat “Just missed” candidate is included in that 13 only once. No earlier `missed:` footnote was repeated; the five footnotes above are new ledger entries for this run.
-- **Other exclusions:** Pre-window or non-new candidates not footnoted included HMRC, Native Instruments, GitHub AI Scan, RedAmon, GitLab 19.7, Persona, Fiorano, Red Hat PQC, Meta Muse, Revenskii/Sector16, HostFall, Mooncrack, Wasp, macOS CVE-2026-113929, and older Abbott/DoorDash/EVE/Monash/Port of Rotterdam disclosures. Linux Project Zero's CVE-2026-98432 research lacked an exact in-window timestamp and was already ledger-matched.
-- **Coverage limitations:** Reddit's anonymous Atom feed and JSON fallback both returned HTTP 404. HN Algolia was walked for cybersecurity, ransomware and Keycloak. The CISA advisories index showed no post-December 18 alert in the fetched page. WSJ was paywalled, so the full text was read through MSN syndication and corroborated by SBS. The Aspial SGX PDF returned 404; Reuters and The Straits Times were used instead. Several low-quality aggregator leads were rejected when their underlying release or disclosure predated the window.
+- **Verified count:** 5 lead items + 2 also-noted items = **7 verified items** (counting unit: distinct underlying events first disclosed or first publicly quantified in the window; also-noted included in the total).
+- **Ledger dedupe:** 7 candidates suppressed as already reported or re-covers of ledgered events, including ESET AuroraEx / GhostBroker (Dec 17), Keycloak CVE-2026-127227 (missed footnote Dec 15, BC Dec 20), Samba 4.25.4 (missed footnote Dec 18), Eurostar (Dec 20), PHP2Shell and NemesIIS threads, and the Dec 20 07:20 edition’s items (Aspial, Nadella AI-defense advisory, ransomnews snapshot). No duplicate “Just missed” footnotes re-issued; the six footnotes above are new.
+- **Community lanes:** Reddit r/netsec and Hacker News checked; no new in-window items found beyond the outlets above (top r/netsec hits were NemesIIS / iis2bleed re-covers already ledgered).
+- **Dead ends / limitations:** The BleepingComputer Nestlé article URL 404’d on fetch (homepage listing used, flagged above); Ivanti’s full credential-misuse advisory was not published until Dec 22, so only the suspension is footnoted here. CISA KEV: no new additions dated Dec 21 found in available indexes (latest batch Dec 18, already reported).
+- **Window discipline:** Items whose underlying disclosure predates 07:00 EST Dec 21 are footnoted, not led, even when in-window outlets re-covered them.
