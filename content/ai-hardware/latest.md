@@ -1,164 +1,105 @@
-# AI Hardware & Local Models Brief — 2026-12-22 07:45 ET
+# AI Hardware & Local Models Brief — 2026-12-22 12:45 EST
 
-Window: 2026-12-21 17:45 EST → 2026-12-22 07:45 EST (2026-12-21T22:45:00Z → 2026-12-22T12:45:00Z). New items only; the underlying event date governs.
+Window: 2026-12-22 07:45 EST → 2026-12-22 12:45 EST (previous fire → current fire; America/New_York).
 
 ## TL;DR
-
-- Shanghai AI Laboratory released **Sage-A1.5-27B** open weights with a day-0 Q4_K_M GGUF; the Q4 repo is about 16.8 GB on disk.
-- **Strata 0.2.38** adds out-of-box Muse Glimmer 1.5 30B support across consumer GPUs, including reported RTX 5060 Ti 16GB results.
-- Reuters reports **more than 2 million Intel Crescent Island** purchase commitments in China; Samsung also made the **Exynos 2700** official with AI matrix/NPU upgrades.
-- KTransformers, Magnitude, and new Basalt community rows add heterogeneous-inference fixes and consumer-GPU benchmark data.
+- Longsys launched a pluggable LPDIMM memory module for edge AI devices, and Qualcomm's Adreno 2026.12.1 driver package fixes a reported LLM performance regression on Snapdragon X2.
+- NVIDIA's official Dory2.0-4B GGUF conversion, Polyvorn Vorn-1.1-3B, and a preliminary QwenMix3.8-9B distillation expand the local-model options.
+- New Qwen4 and Muse Glimmer quant/adapter tiers target RTX 5060 Ti 16GB and Apple M4 16GB class machines.
+- Magnitude 0.3.49, a vLLM CPU-offload fix, llama.cpp Vulkan optimizations, and The Register's Rambler Bench change local inference and benchmarking.
 
 ## AI hardware and silicon
 
-**Intel Crescent Island: more than 2 million China purchase commitments**  
-Event: 2026-12-22 01:33 EST (Reuters; TechPowerUp followed at 03:40 EST).
+**Longsys launches LPDIMM for edge AI inference devices** — 2026-12-22 (primary launch page; Tom's Hardware at 12:20 EST)
+Longsys says its first LPDIMM is a pluggable LPDDR5/5X module with a SODIMM-compatible form factor for next-generation laptops, high-performance mini PCs, and edge AI inference devices. Compared with standard DDR5 SODIMM, the vendor claims approximately 60% lower operating power, approximately 20% higher performance, and approximately 20% lower system cost by reducing the number of DRAM chips from eight to as few as one.
+**Why it matters:** A pluggable, upgradeable low-power memory module could change memory choices for edge inference and mini-PC designs; these are vendor claims, not independent benchmarks.
+**Local inference:** Targets edge AI inference devices, laptops, and high-performance mini PCs; no specific GPU or VRAM requirement is stated.
+Source: Longsys, “Just One DRAM Chip Is Enough! Longsys Launches Its First LPDIMM,” 2026-12-22 — https://www.longsys.com/about-longsys/news/7763.html
+Source: Tom's Hardware, 2026-12-22 17:20 UTC (12:20 EST) — https://www.tomshardware.com/pc-components/ddr5/longsys-fights-memory-shortages-with-new-lpdimm-form-factor-lpddr5x-comes-to-sodimm-style-modules
 
-Reuters reports that ByteDance, Alibaba, and Tencent are among customers committed to buy more than 2 million Intel Crescent Island chips, potentially worth $16–22 billion; one source said no firm orders had been placed. Intel is reportedly pricing the chips at $8,000–$11,000, can supply more than 500,000 annually, targets 1 million a year, and expects mass production in Q2 2027. TechPowerUp describes the D270 with 32 Xe3P cores, 256 XMX engines, 32 MB of unified L2 cache, and up to 480 GB of LPDDR5X in partner configurations (160 GB in Intel-branded cards).
-
-**Why it matters:** Intel is pitching Crescent Island as an alternative to NVIDIA's RTX Pro 5500 in China, but export controls, uncertain order binding, and supply-versus-demand remain constraints.
-
-**Local inference:** Data-center inference accelerator, not a consumer/local-inference device; 160–480 GB LPDDR5X depending on configuration, with mass production expected in Q2 2027.
-
-Source: Reuters, “EXCLUSIVE: Intel wins major China AI chip commitments as Nvidia falters,” published 2026-12-22 01:33 EST (timestamp confirmed by MarketScreener) — https://www.reuters.com/world/china/intel-wins-major-china-ai-chip-commitments-nvidia-falters-2026-12-22/
-Source: MarketScreener syndication, published 2026-12-22 01:33 am EST — https://www.marketscreener.com/news/intel-wins-commitments-in-china-for-more-than-2-million-crescent-island-ai-chips-according-to-a-sou-ce7850d3df88f121
-Source: TechPowerUp, published 2026-12-22 08:40:57 UTC — https://www.techpowerup.com/356035/chinese-hyperscalers-order-two-million-intel-crescent-island-gpus-worth-usd-20-billion
-Source: StockAnalysis, published 2026-12-22 04:55 AM ET — https://stockanalysis.com/news/intel-china-ai-chip-commitments-crescent-island/
-
-**Samsung Exynos 2700 goes official with AI matrix and NPU upgrades**  
-Event: 2026-12-22 05:47 EST (VideoCardz 10:47 GMT).
-
-Samsung's official product page lists a second-generation 2nm SoC with a 40K MAC NPU rated up to 33% better performance and 50% better efficiency, CPU gains up to 19% with 38% better efficiency, and an Xclipse 970 GPU with up to 33% better performance and 40% better efficiency. It also lists dedicated WMMA matrix acceleration with up to 4x computational throughput, ENSS 2.0, and Side-by-Side packaging with up to 20% lower thermal resistance. Notebookcheck reports LPDDR5X rather than LPDDR6 and an expected Galaxy S27 debut in early 2027; the performance figures are Samsung's internal comparisons against Exynos 2600.
-
-**Why it matters:** Two SME2 matrix units and dedicated WMMA hardware could improve on-device agentic AI, but Samsung does not confirm AMD/RDNA5 graphics and the figures are not independently verified here.
-
-**Local inference:** Mobile SoC for Galaxy S27-class devices in early 2027; on-device NPU/GPU with LPDDR5X, with no desktop VRAM figure supplied.
-
-Source: VideoCardz, published 2026-12-22 10:47 GMT — https://videocardz.com/newz/samsung-announces-exynos-2700-mobile-soc-makes-no-mention-of-amd-rdna5-graphics
-Source: Samsung Semiconductor, Exynos 2700 official specifications (accessed 2026-12-22) — https://semiconductor.samsung.com/processor/mobile-processor/exynos-2700/
-Source: Notebookcheck, published 2026-12-22 — https://www.notebookcheck.net/Exynos-2700-goes-official-Samsung-claims-up-to-33-higher-GPU-performance.1485887.0.html
+**Qualcomm releases Adreno 2026.12.1 GPU drivers for Snapdragon X and X2** — 2026-12-22 17:00 GMT (12:00 EST)
+The package includes driver 31.0.187.1 for first-generation Snapdragon X systems and 32.0.187.1 for Snapdragon X2 systems, with the same installer. Qualcomm says it fixed a reported LLM performance degradation on Snapdragon X2; the release also contains gaming and application stability fixes, while some anti-cheat and external-monitor issues remain.
+**Why it matters:** This is a driver-level fix that can affect local LLM performance on Windows on ARM; Qualcomm provides no benchmark numbers in the release notes quoted by VideoCardz.
+**Local inference:** Snapdragon X/X2 Windows on ARM laptops with Adreno GPUs; no VRAM sizing change is implied.
+Source: VideoCardz, “Qualcomm releases Adreno 2026.12.1 GPU drivers for Snapdragon X and X2,” 2026-12-22 17:00 GMT — https://videocardz.com/newz/qualcomm-releases-adreno-2026-12-1-gpu-drivers-for-snapdragon-x-and-x2
 
 ## Model releases
 
-**Sage-A1.5-27B open weights + day-0 Q4_K_M GGUF**  
-Event: 2026-12-21 22:58 EST (HF createdAt 2026-12-22T03:58:31Z); Q4_K_M GGUF at 23:19 EST (04:19:40Z).
+**Polyvorn Vorn-1.1-3B brings Turkish vocabulary surgery and coding gains** — Hugging Face createdAt 2026-12-22 13:39:30 UTC (08:39 EST)
+Vorn 1.1 is the first major Turkish language and coding upgrade to Vorn 1.0, adding T10240 Turkish vocabulary surgery, bilingual continued pre-training, hybrid-`<think>` SFT, and on-policy SimPO. The card reports Turkish token fertility down 39.67%, MBPP+ at 80.7% versus 73.0%, and HumanEval+ preserved at 84.1%; GGUF files range from 2.40 to 3.19 GiB. It inherits an uncensored Nanbeige derivative, and the card warns that it is not globally safety-aligned.
+**Why it matters:** This is a compact looped dense transformer with substantial Turkish and coding changes; the benchmark figures are author-reported.
+**Local inference:** Q4_K_M is 2.40 GiB for 4–6 GB VRAM, Q5_K_M is 2.78 GiB for 6 GB VRAM, and Q6_K is 3.19 GiB for 6–8 GB+ GPUs; llama.cpp b13368 or newer is required.
+Source: Hugging Face model card, 2026-12-22 — https://huggingface.co/Polyvorn/Vorn-1.1-3B
+Source: Hugging Face API, createdAt 2026-12-22T13:39:30Z — https://huggingface.co/api/models/Polyvorn/Vorn-1.1-3B
 
-Shanghai AI Laboratory released a dense 27-billion-parameter Apache-2.0 model built on Qwen3.8-27B and Sage-A1.5, with agentic subagents, verification mode, and tool use. The model card reports GAIA 93.2, MatTools 59.1, MLE-Lite 77.3, and first place among comparable models on 10 of 18 benchmarks; these are lab-reported results. The HF API lists approximately 55.6 GB of files for the base repository and approximately 16.8 GB for the Q4_K_M GGUF repository.
-
-**Why it matters:** This is a new open-weight scientific/agentic model with an immediate GGUF quant, rather than a weights-only release.
-
-**Local inference:** The base repository is about 55.6 GB of files; Q4_K_M is about 16.8 GB on disk, so target a 24–32 GB GPU or DGX Spark/CPU offload. A 16 GB RTX 5060 Ti is not a clean full-VRAM fit.
-
-Source: HF API, createdAt 2026-12-22T03:58:31Z — https://huggingface.co/api/models/InternScience/Sage-A1.5-27B
-Source: Sage-A1.5-27B model card — https://huggingface.co/InternScience/Sage-A1.5-27B
-Source: HF API for Q4_K_M GGUF, createdAt 2026-12-22T04:19:40Z — https://huggingface.co/api/models/InternScience/Sage-A1.5-27B-Q4_K_M-GGUF
-Source: Q4_K_M GGUF model card — https://huggingface.co/InternScience/Sage-A1.5-27B-Q4_K_M-GGUF
+**QwenMix3.8-9B is a preliminary 9B distillation toward Qwen3.8-27B** — Hugging Face createdAt 2026-12-22 14:31:57 UTC (09:31 EST)
+bigattichouse distilled Qwen3.5-9B toward Qwen3.8-27B using a rank-64 LoRA on every linear layer, then merged the adapter into BF16 weights. The card reports KL to the teacher of 0.090 versus 0.258 for the base, tool-call exact match of 0.86, and MMLU of 0.785 versus 0.820; the full evaluation is still preliminary and no quantized builds have been published.
+**Why it matters:** It attempts to bring Qwen3.8 reasoning-effort and tool-call behavior to a 9B model without the 27B model's knowledge, so it is a research release rather than a drop-in replacement.
+**Local inference:** About 19 GB of GPU memory in BF16; the card recommends 6-bit or higher after GGUF conversion, targeting a 24 GB+ GPU or slow CPU execution.
+Source: Hugging Face model card, preliminary release December 2026 — https://huggingface.co/bigattichouse/QwenMix3.8-9B
+Source: Hugging Face API, createdAt 2026-12-22T14:31:57Z — https://huggingface.co/api/models/bigattichouse/QwenMix3.8-9B
 
 ## Community spins and quantizations
 
-**Supra2.7-M3-Base: 100M pure-Mamba base model**  
-Event: 2026-12-22 05:14 EST (HF createdAt 2026-12-22T10:14:14Z).
+**NVIDIA publishes an official Dory2.0-4B GGUF conversion** — GGUF createdAt 2026-12-22 16:14:25 UTC (11:14 EST); BF16 checkpoint created 2026-12-20 (pre-window)
+NVIDIA published a BF16 GGUF export of Dory2.0-4B for llama.cpp. The 4B looped hybrid GDP/attention model supports one to four loops per request, last-loop KV caching, and self-speculative decoding; the card reports AIME25 rising from 74.8 to 94.6 and SWE-bench Verified from 47.1 to 65.5 between one and four loops. The BF16 checkpoint repository was created on December 20, so this item is the in-window GGUF conversion, not a new base-weight release.
+**Why it matters:** A single checkpoint can trade compute for accuracy while keeping the attention KV cache at the one-loop footprint; official GGUF makes local testing easier, although upstream engine support remains branch/draft based.
+**Local inference:** The BF16 GGUF is about 8.24 GB on disk (approximately 7.7 GiB), suitable for 8–16 GB class GPUs or Macs with KV headroom; 256K context is supported, but Dory-enabled engine branches are required.
+Source: Hugging Face GGUF model card, release date 2026-12-22 — https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF
+Source: Hugging Face API, createdAt 2026-12-22T16:14:25Z — https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF
+Source: Hugging Face BF16 API, createdAt 2026-12-20T00:56:37Z (pre-window checkpoint context) — https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16
 
-SupraLabs released an Apache-2.0 Mamba3 SISO model with 102,114,624 parameters, 12 blocks, a 262,144-token training context, pure state-space processing without attention layers, and a fixed recurrent state of about 9 MiB. The card reports 204 MB of BF16 weights (408 MB FP32), reference decoding at 1,540 tok/s prefill and 64 tok/s decode on a 4 GB GTX 750, and training on one RTX PRO 6000 Blackwell 96 GB. It is base-only with no instruction tuning; its reported mean score of 39.01 trails Supra2.6-Pro-Base at 42.45.
+**Update on previously reported Qwen4 family: chronic-frolic UD-Q4_K_M** — Hugging Face createdAt 2026-12-22 12:54:08 UTC (07:54 EST)
+This independent build replaces 78 tensors in unsloth's UD-Q4_K_M with quantized OpenUncensored BF16 weights. The card reports mean KLD of 0.0334 versus 0.0610 for OpenUncensored Q4_K_M (45% less divergence), a 35.2 GB file, and updated MTP drafter acceptance of 58.8% on neutral prompts versus 49.5%. On an RTX 5060 Ti 16GB, the author reports about 30 tok/s in llama.cpp with experts in RAM and 65–84 tok/s on short prompts, or about 71 tok/s at 300k tokens, in Strata.
+**Why it matters:** This is a new quant tier on the previously reported `Qwen4-35B-A3B-Uncensored-v2-GGUF` line (ledger 2026-12-05), with direct 16 GB hardware measurements; the KL sample is small and testing used one machine.
+**Local inference:** A 35.2 GB GGUF plus a 0.9 GB vision projector; RTX 5060 Ti 16GB with 32 GB RAM and CPU offload for the per-layer token table, with Strata `vram_elastic` needed for the expert cache.
+Source: Hugging Face model card, 2026-12-22 — https://huggingface.co/chronic-frolic/Qwen4-35B-A3B-OpenUncensored-UD-Q4_K_M-GGUF
+Source: Hugging Face API, createdAt 2026-12-22T12:54:08Z — https://huggingface.co/api/models/chronic-frolic/Qwen4-35B-A3B-OpenUncensored-UD-Q4_K_M-GGUF
 
-**Why it matters:** The constant-state architecture is interesting for tiny local experiments, but it is not a general assistant and long-context recall is only partial at 32k–64k.
+**Update on previously reported Muse Glimmer family: laravi Abliterated IQ2_M** — Hugging Face createdAt 2026-12-22 16:35:46 UTC (11:35 EST)
+laravi released a 9.17 GiB IQ2_M GGUF of Muse Glimmer 1.5 30B with Tri-Projected abliteration, ORPO, and a full-layer importance matrix, plus a 1.47 GiB DFlash2 drafter and 1.20 GiB vision projector. The author reports Apple M4 16GB results of 14.75 tok/s for tool use and 22.57 tok/s with DFlash2, a 50,646-token live context, and zero added swap at 16k; these are author-reported results, not independent benchmarks.
+**Why it matters:** This is a new quant/adapter tier on the previously reported `muse-glimmer-1.5-30b` (2026-12-18) and `muse-glimmer-1.5-derivative-wave-1219` (2026-12-19) lines, aimed at 16 GB Apple Silicon.
+**Local inference:** The 9.17 GiB main file plus 1.47 GiB drafter and 1.20 GiB vision projector targets Apple M4/M1/M2/M3 machines with 16 GB unified memory; 8 GB Macs are not recommended.
+Source: Hugging Face model card, 2026-12-22 — https://huggingface.co/laravi/Muse-Glimmer-1.5-30B-Abliterated-IQ2_M-GGUF
+Source: Hugging Face API, createdAt 2026-12-22T16:35:46Z — https://huggingface.co/api/models/laravi/Muse-Glimmer-1.5-30B-Abliterated-IQ2_M-GGUF
 
-**Local inference:** 204 MB BF16 or 408 MB FP32; the reference used 423 MB peak VRAM on a 4 GB GTX 750, with a fixed 9.25 MiB state and no KV cache.
-
-Source: HF API, createdAt 2026-12-22T10:14:14Z — https://huggingface.co/api/models/SupraLabs/Supra2.7-M3-Base
-Source: Supra2.7-M3-Base model card — https://huggingface.co/SupraLabs/Supra2.7-M3-Base
-
-**Update on previously reported LFM2.5 CPU routing: AMD publishes W4A16 and W8A8 checkpoints**  
-Event: 2026-12-21 20:51 EST for W8A8 and 21:18 EST for W4A16 (HF createdAt 2026-12-22T01:51:52Z and 02:18:34Z).
-
-AMD published official LLM Compressor checkpoints for LiquidAI's LFM2.5-24B-A2B: W4A16 is 11.9 GiB (about 73% smaller) and W8A8 is 22.6 GiB (about 49% smaller). The cards report GSM8K recovery of 98.19% and 100.66% versus BF16, with vLLM 0.35.0, ZenDNN 6.2.0, and ZenTorch 2.14.0.5; W4A16 requires `VLLM_CPU_INT4_W4A8=1`.
-
-**Why it matters:** These are material new quant tiers for the previously reported LFM2.5 CPU-routing work (ledger 2026-11-28), giving AMD EPYC users official CPU-only MoE options.
-
-**Local inference:** AMD EPYC CPU inference only, not GPU inference; 11.9 GiB or 22.6 GiB on disk, with no VRAM requirement.
-
-Source: HF API for W8A8, createdAt 2026-12-22T01:51:52Z — https://huggingface.co/api/models/amd/LFM2.5-24B-A2B-w8a8-llmcompressor
-Source: W8A8 model card — https://huggingface.co/amd/LFM2.5-24B-A2B-w8a8-llmcompressor
-Source: HF API for W4A16, createdAt 2026-12-22T02:18:34Z — https://huggingface.co/api/models/amd/LFM2.5-24B-A2B-w4a16-llmcompressor
-Source: W4A16 model card — https://huggingface.co/amd/LFM2.5-24B-A2B-w4a16-llmcompressor
+**Update on previously reported Muse Glimmer family: m4ck SoloSpec Polish** — Hugging Face createdAt 2026-12-22 13:03:17 UTC (08:03 EST)
+m4ck continued oneiron-dev's SoloSpec drafting adapter mostly on Polish text. On one RTX 5070 Ti with Basalt, the author reports code at 107.1→126.4 tok/s (+18.0%), Polish essays at 78.5→91.0 tok/s (+15.9%), Polish analysis at 121.8→139.4 tok/s (+14.4%), and English articles at 81.6→87.3 tok/s (+7.0%), with identical outputs in the tested runs. It requires a SoloSpec-capable engine and must not be loaded as a plain LoRA.
+**Why it matters:** This is a new drafting adapter on the previously reported Muse Glimmer family; it changes speed rather than quality, and the samples are small single runs.
+**Local inference:** RTX 5070 Ti with a Basalt SoloSpec port and the base model pack; no new base weights are included.
+Source: Hugging Face model card, 2026-12-22 — https://huggingface.co/m4ck/Muse-Glimmer-1.5-30B-SoloSpec-Polish
+Source: Hugging Face API, createdAt 2026-12-22T13:03:17Z — https://huggingface.co/api/models/m4ck/Muse-Glimmer-1.5-30B-SoloSpec-Polish
 
 ## Inference software and benchmarks
 
-**Strata 0.2.38 adds out-of-box Muse Glimmer 1.5 30B support**  
-Event: 2026-12-22 03:24 EST (GitHub published 2026-12-22T08:24:13Z).
+**Update on previously reported Magnitude cli@0.3.48: cli@0.3.49** — GitHub release 2026-12-22 12:58:15 UTC (07:58 EST)
+Magnitude 0.3.49 fixes remaining Qualcomm Adreno X2-90 Vulkan miscompilation and 1,024-thread workgroup hangs, a Metal 3 attention_prefill nonfinite bug, unified-memory live-record overwrite, and partial-bank MTP/drafter yield issues. It also includes resizable workspace and appearance settings and shutdown fixes.
+**Why it matters:** This is an update on the previously reported `cli@0.3.48` from the 2026-12-22 07:45 fire, with hardware-specific correctness fixes rather than a new model.
+**Local inference:** Windows ARM64 Snapdragon X2-90 Adreno, Apple Silicon Metal, and AMD/Intel Vulkan; no new VRAM requirement.
+Source: GitHub release `@magnitudedev/cli@0.3.49`, 2026-12-22 12:58:15 UTC — https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.49
 
-Strata's release adds full support for Meta Muse-Glimmer 1.5 30B across NVIDIA, AMD, Intel Arc, and Apple Silicon M1–M5, with official GSQ-RCO and Unsloth quants, DFlash-2 drafting, vision/thinking modes, and automatic GPU memory tuning. The release notes report RTX 5060 Ti 16GB GSQ-RCO-IQ2_XS/IQ3_S plain speeds of 42/34 tok/s and normal chat/code speeds of 64/58 tok/s; DGX Spark 122 GB reports 15/11 tok/s plain.
+**vLLM #71712 keeps CPU-offloaded Engram/PLE shards off the GPU** — merged 2026-12-22 15:25 UTC (10:25 EST)
+The merged PR changes fastsafetensors loading so Engram/PLE shards are mmap'd into CPU memory when `engram_config.cpu_offload=True`, instead of staging them in GPU HBM. Author validation on 2x L4 TP2 with a 13 GiB shard went from CUDA OOM to passing with approximately 1.5 MiB peak GPU VRAM; unit tests passed.
+**Why it matters:** This prevents load-time OOM for large MoE/Engram checkpoints on memory-constrained GPUs; it is a main-branch merge, not a stable release.
+**Local inference:** Helps 16–24 GB GPU systems running DeepSeek-V4.1-Flash or Qwen4Exp PLE with CPU offload; no model weights change.
+Source: GitHub PR #71712, merged 2026-12-22 — https://github.com/vllm-project/vllm/pull/71712
 
-**Why it matters:** This is a one-click local deployment path for a 30B model on consumer hardware, with hardware-specific measurements; the numbers are vendor-reported rather than independent benchmarks.
+**llama.cpp Vulkan get_rows and NVIDIA shader-compile optimizations** — commits 2026-12-22 08:32–08:33 EST
+Commit 869eb962 (#34419) adds short-row and vec4 get_rows pipelines; it reports RTX 5090 time dropping from 9.01 to 2.68 µs and RTX 4070 from 26.97 to 5.05 µs for a Qwen4 QSA shape, with up to +5.7% long-context decode. Commit f157f868 (#35036) disables spirv-opt by default on the NVIDIA proprietary driver; reported model-load shader compile time drops from 2047 to 400 ms for Qwen4 Q4_K, from 936 to 220 ms for gpt-oss-20b, and from 1901 to 404 ms for Inkling 2 Mini.
+**Why it matters:** These are Vulkan/NVIDIA performance and startup improvements without changing model weights; some mat-vec cases regress, so benchmark your workload.
+**Local inference:** RTX 50xx/40xx Vulkan and the NVIDIA proprietary driver, especially for Qwen4 QSA long-context inference and local model loading.
+Source: GitHub commit 869eb962, 2026-12-22 13:33:39 UTC — https://github.com/ggml-org/llama.cpp/commit/869eb962
+Source: GitHub commit f157f868, 2026-12-22 13:32:59 UTC — https://github.com/ggml-org/llama.cpp/commit/f157f868
 
-**Local inference:** RTX 5060 Ti 16GB with IQ2_XS/IQ3_S (42/34 plain tok/s; 64/58 normal chat/code); DGX Spark 122 GB (15/11 plain tok/s).
-
-Source: GitHub release, published 2026-12-22T08:24:13Z — https://github.com/Niko1221/Strata/releases/tag/v0.2.38
-
-**KTransformers v0.7.3 adds Qwen4 inference and on-demand expert loading**  
-Event: 2026-12-22 01:57 EST (GitHub published 2026-12-22T06:57:58Z).
-
-Version 0.7.3 enables on-demand expert loading by default for eligible BF16 fine-tuning and adds Qwen4-35B-A3B text inference with CPU routed experts and a GPU shared expert, plus CUDA Graphs at batch sizes 1, 2, 4, and 8. The release notes report Qwen4 BF16 on one RTX 5090 with 22 CPU threads improving from 15.73 to 37.57 output tok/s (FP8: 15.03 to 36.69), and add Intel Panther Lake XMX/NPU and Arm/Ascend training support.
-
-**Why it matters:** Heterogeneous CPU/GPU MoE inference and fine-tuning can change what fits on a single GPU; the quoted Qwen4 numbers are RTX 5090 results, not 5060 Ti results.
-
-**Local inference:** Single RTX 5090 with CPU offload in the release measurements; a 5060 Ti 16GB setup would require CPU expert offload and is not directly benchmarked here.
-
-Source: GitHub release, published 2026-12-22T06:57:58Z — https://github.com/kvcache-ai/ktransformers/releases/tag/v0.7.3
-
-**Magnitude 0.3.48 fixes Adreno X2-90 and AMD Vulkan compute paths**  
-Event: 2026-12-21 17:54 EST (GitHub published 2026-12-21T22:54:23Z; assets uploaded 22:52–22:54Z).
-
-Magnitude 0.3.48 fixes Vulkan `compute_numerics` and single-view shader compilation failures on Qualcomm Adreno X2-90 GPUs (issue #688), including a probe revision bump and shader interface changes. It also removes Windows AMDVLK/LLPC compute shader hazards across 25 Qwen3.6/Qwen4 MoE, projection, routing, recurrent, attention, drafting, and normalization kernel families (#716), and disqualifies GPUs that fail mandatory floor probes so they can fall back to a healthy GPU or CPU.
-
-**Why it matters:** These are capability fixes for local inference on Qualcomm Adreno and AMD Vulkan hardware, not just cosmetic changes.
-
-**Local inference:** Windows ARM64 Adreno X2-90 and AMD RDNA/LLPC Vulkan systems; no new VRAM requirement, but affected model loads may now work or fall back cleanly.
-
-Source: GitHub release, published 2026-12-21T22:54:23Z — https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.48
-Source: Adreno X2-90 issue #688 — https://github.com/magnitudedev/magnitude/issues/688
-Source: AMD Vulkan issue #716 — https://github.com/magnitudedev/magnitude/issues/716
-
-**Basalt #3981: Qwen4 STQ 2.750bpw on RTX 5060 Ti 16GB**  
-Event: merged 2026-12-22 02:12 EST (2026-12-22T07:12:37Z).
-
-A community-submitted Basalt row covers the florian862-art STQ 2.750bpw-12GB pack (PAIR1 v8, STQ_P1_N48), with all experts in VRAM on one 16 GB card and the built-in DFlash2 drafter. The PR reports decode at 330.0 tok/s (conv 189.4, struct 439.5, prose 166.5), prefill at 3,922.8 tok/s for 16K and 5,443.5 tok/s for 64K.
-
-**Why it matters:** This adds a public 16 GB consumer-GPU data point for a 35B-A3B MoE quant; it is community-submitted rather than an independent benchmark.
-
-**Local inference:** RTX 5060 Ti 16GB with all experts in VRAM; 330 tok/s decode reported.
-
-Source: GitHub PR #3981, merged 2026-12-22T07:12:37Z — https://github.com/jesdga95/basalt/pull/3981
-
-**Also noted — Basalt #4013: Qwen4 STQ 2.75bpw on RTX 5060 Laptop GPU 8GB**  
-Event: merged 2026-12-22 07:27 EST (2026-12-22T12:27:35Z).
-
-A community row was added for an i9-14900HX/31 GB Linux system using Basalt 0.9.0. The PR body provides no throughput figures, only validation that the benchmark JSON passed.
-
-**Why it matters:** This extends the public benchmark set to an 8 GB laptop GPU, but without numbers it is a coverage data point rather than a performance claim.
-
-**Local inference:** RTX 5060 Laptop GPU 8GB; no tok/s figure supplied.
-
-Source: GitHub PR #4013, merged 2026-12-22T12:27:35Z — https://github.com/jesdga95/basalt/pull/4013
-
-**Basalt #4016: Mistral-5-Nano MXFP4 on RTX 5060 Ti 16GB**  
-Event: merged 2026-12-22 07:43 EST (2026-12-22T12:43:12Z).
-
-A community-submitted Basalt v0.10.0 row covers Mistral-5-Nano MXFP4 with int8 KV on Windows, using the community-1 preset on an RTX 5060 Ti 16GB (180 W), Core Ultra 9 285K, and 191 GiB RAM. The PR reports decode at 123.6 tok/s, prefill at 3,790.8 tok/s for 16K and 4,078.6 tok/s for 64K; validation scripts passed.
-
-**Why it matters:** This adds a new Mistral-5-Nano MXFP4 consumer-GPU benchmark point at the edge of the fire window.
-
-**Local inference:** RTX 5060 Ti 16GB; 123.6 tok/s decode reported.
-
-Source: GitHub PR #4016, merged 2026-12-22T12:43:12Z — https://github.com/jesdga95/basalt/pull/4016
-
-## Just missed the window
-
-- **SGLang v1.0.1 — tag/commit pre-window; not counted as a new item.** The GitHub tag object and commit are dated 2026-12-19T00:26:50Z (2026-12-18 19:26 EST), while the release object was published 2026-12-22T05:08:06Z (00:08 EST). The release notes include PyTorch 2.15/CUDA 13.4, training-free loop, NVFP4 online quantization, and GGUF/ComfyUI FP8 loading, but the underlying tag predates this window. Source: GitHub release, published 2026-12-22T05:08:06Z — https://github.com/sgl-project/sglang/releases/tag/v1.0.1 ; tag API `repos/sgl-project/sglang/git/ref/tags/v1.0.1` (tagger 2026-12-19T00:26:50Z).
+**The Register introduces Rambler Bench** — published 2026-12-22 15:00 UTC (10:00 EST)
+Rambler Bench adds CPU, battery, and AI suites for workstations and notebooks. AI inference uses gpt-oss 20B and Gemma-3 4B at 4-bit on CPU with llama.cpp, Whisper.cpp transcription, and an agentic coding benchmark with eight Terminal Bench 2.1 problems measuring TTFT, TPOT, throughput, and time to completion; prefix caching and speculative decoding are included.
+**Why it matters:** This is a new independent benchmark methodology for local AI hardware, rather than fixed 256-token chatbot runs; first results are expected in future reviews.
+**Local inference:** CPU-based LLM inference and AI workstations/notebooks; no specific VRAM requirement.
+Source: The Register, published 2026-12-22 15:00 UTC — https://www.theregister.com/systems/2026/12/22/why-and-how-the-register-created-new-hardware-benchmarks-to-test-cpus-laptops-and-workstations-for-the-ai-age/5318029
 
 ## Coverage notes
-
-- Verified: 11 report units (2 hardware, 1 model release, 2 community/base/quant, 6 inference/benchmark), comprising 10 new items and 1 update on previously reported LFM2.5 CPU routing. The SGLang footnote is not counted.
-- Ledger dedupe: 11 candidates suppressed as already reported (8 prior report units + 3 repeat missed footnotes). One new missed footnote was added for SGLang v1.0.1.
-- Window exclusions: AMD EPYC 9006 SP8 primary blog was 2026-12-21T08:57-08:00; Neutree page time was 2026-12-21T00:00Z; Vals RSS was 2026-12-21T12:00Z; Phonon-small's original publication was 2026-12-15; HP/GIGABYTE RTX Spark X posts decoded to 2026-12-21 13:43/15:40 UTC. These were not counted as new in-window items.
-- Coverage limitations: r/LocalLLaMA anonymous Atom returned 429 then 404; HN/HF/GitHub sweeps and the outlets above were used instead. Some vendor benchmark figures are self-reported and are labeled as such.
+- Verified 12 report units: 2 hardware/silicon, 2 model releases, 4 community/quant items (including 3 updates on previously reported families), and 4 inference/benchmark items (including 1 update on Magnitude 0.3.48). No just-missed footnotes this run.
+- Ledger dedupe: 6 explicit candidates suppressed as already reported — KTransformers v0.7.3, Magnitude cli@0.3.48, jesdga95 #3981/#4013/#4016, and the repeat SGLang v1.0.1 missed footnote. New quant/adapter tiers on Qwen4/Muse Glimmer families were included only as updates naming prior ledger entries.
+- Sources swept: Techmeme river, The Register Atom/article, Tom's Hardware feed/article, VideoCardz, Longsys primary newsroom, Hugging Face API (1,000-record createdAt sweep; 846 in-window records, boundary reached), GitHub releases/commits for llama.cpp/vLLM/SGLang/Magnitude, and HN Algolia. Reddit r/LocalLLaMA search returned HTTP 404; no additional in-window community item was verified from HN.
+- Excluded as out-of-window or out-of-scope: the custom-AI-chip/HBM forecast (underlying DigiTimes report dated 2026-10-19), the GIGABYTE AERO AION RTX Spark article (07:28 EST, before the window), and routine nightly CI-bot prereleases. Partner-content pieces were not counted as news events.
+- Voice is disabled fleet-wide; no audio was rendered.
