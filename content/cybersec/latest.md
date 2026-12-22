@@ -1,91 +1,63 @@
-# Cybersecurity News Briefing — 22 December 2026, 07:20 EST
+# Cybersecurity News Briefing — December 22, 2026 (12:00 ET edition)
 
-Window: 2026-12-21 17:20 EST → 2026-12-22 07:20 EST (previous fire → now; new items only).
+Window: 2026-12-22 07:20–12:20 EST (previous fire → now; new items only).
 
 ## TL;DR
-
-- **Ivanti ITSM cloud remains offline.** New in-window reporting adds that disaster-recovery failover is not an option and that geographic restrictions may lock Neurons agents in Singapore, Beijing, Hong Kong and Shanghai; stolen integration credentials were used against customer Microsoft environments.
-- **Fourteen new ransomware leak-site postings** appeared in the window, concentrated in healthcare, legal and manufacturing. These are operator claims, not confirmed breaches.
-- **No new in-window vulnerability/patch or defensive-tool release was verified.** Several high-profile items were pre-window or already in the ledger.
-- **Just missed:** PopSQL/Tiger Cloud's detailed incident update was posted at 17:18 EST, two minutes before the window opened.
+- Ivanti's ITSM cloud remains offline; its latest advisory says all credentials shared with ITSM are compromised and must be rotated, with attempted exploitation reported by hundreds of customers.
+- Abstract launched Agentic Detection and Response with in-stream detection and new Agentic DFIR, A-UEBA and ASE offerings.
+- Airia added verified agent identity and signed delegation controls; UK ministers were told to accelerate cyber resilience.
+- Five new ransomware leak-site postings (operator claims unverified). Apple's Dec 21 update also fixed two additional CVEs (just missed).
 
 ## Vulnerabilities and patches
-
-No new in-window vulnerability or urgent-patch disclosures were verified.
+**No new in-window vendor patch or CISA KEV addition verified**
+CISA refreshed its KEV catalog at 10:13 EST (catalogVersion 2026.12.22; dateReleased 15:13:22 UTC). The count remained 1,861, and the GitHub diff against Dec 18 showed metadata/text changes only—no new CVE additions.
+Source: CISA KEV JSON, Dec 22, 2026 15:13:22 UTC — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+Source: cisagov/kev-data compare, Dec 22, 2026 15:31:45 UTC — https://api.github.com/repos/cisagov/kev-data/compare/b1ef00331a9d0310564b42d15796615e02b73a28...6ba7e640667f144c11e811dee3f5c51846c9d487
 
 ## Attacks and campaigns
+**Update on previously reported: Ivanti ITSM credential compromise**
+Event date: Dec 22, 2026, 07:45 MT (09:45 EST) advisory update; CyberScoop at 10:46 EST.
+Ivanti says credentials customers shared with ITSM should be considered compromised and rotated for all commercial customers. It has received reports from hundreds of customers seeing attempted exploitation and says inbound ITSM/service-principal traffic should be treated as malicious and prohibited. Ivanti said it had not seen ticket-data compromise for all but one customer and was contacting that customer; it does not believe a zero-day is being used.
+Why it matters: stolen application secrets can mint service-principal tokens with existing permissions, enabling Microsoft Graph reconnaissance, mailbox searches and persistent access. Rotation must be paired with log review and secret reissue after service restoration.
+Action: Rotate the credentials relevant to your environment now; block suspected IPs/Tencent traffic; review Entra ID service-principal and Microsoft Graph logs from Dec 20 onward; reissue secrets when ITSM returns.
+Source: Ivanti IT Service Management Security Incident, change log Dec 22, 2026 07:45 MT (09:45 EST) — https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident?language=en_US
+Source: CyberScoop, Dec 22, 2026 10:46 EST — https://cyberscoop.com/ivanti-itsm-cloud-offline-artex-ai-attack-storm-3429/
 
-### **Update on previously reported: Ivanti ITSM cloud suspension (`ivanti-itsm-suspension`)**
-
-**Event date:** Original activity began 17 December; the cloud suspension occurred 20–21 December. New containment-impact reporting was published 22 December at 06:26 EST.
-
-Ivanti says attackers accessed a database of customer integration credentials and used them against a limited number of customer environments. The Register reports that disaster-recovery infrastructure cannot be used because of the attack's nature, and that geographic IP restrictions may also lock Neurons agents in Singapore, Beijing, Hong Kong and Shanghai. SecurityWeek says at least one customer environment was compromised; Ivanti says only a handful of customers may have had data affected and has contacted them.
-
-**Why it matters:** Trusted third-party application credentials can authenticate without a user password or MFA prompt, allowing reconnaissance, mailbox searches and persistence. Patching alone does not remove access already granted to a service principal.
-
-**Action:** Rotate potentially exposed secrets, review service-principal sign-ins and Microsoft Graph activity from 17 December onward, check for unauthorized credential additions, disable Anonymous User functionality and preserve sign-in/audit logs. Severity: **Not specified by source**.
-
-**Sources:**
-- Ivanti Cloud Status, ITSM incident updates through 2026-12-22 10:07 UTC (05:07 EST): https://status.ivanti.com/
-- The Register, “Ivanti down and out: Pulls IT service management cloud offline after AI-powered attack,” published 2026-12-22 11:26 UTC (06:26 EST): https://www.theregister.com/security/2026/12/22/ivanti-down-and-out-pulls-it-service-management-cloud-offline-after-ai-powered-attack/5318108
-- SecurityWeek, “Ivanti Halts ITSM Cloud in Response to AI-Assisted Cyberattack,” published 2026-12-22 04:44 ET: https://www.securityweek.com/ivanti-halts-itsm-cloud-in-response-to-ai-assisted-cyberattack/
-- BleepingComputer, “Ivanti shuts down ITSM cloud services after AI-driven cyberattack,” published 2026-12-22 06:11 ET: https://www.bleepingcomputer.com/news/security/ivanti-suspends-itsm-cloud-environments-after-ai-powered-cyberattack/
-- Context (pre-window): Microsoft Threat Intelligence, Storm-3429 post, 2026-12-21 22:10:15 UTC (17:10:15 EST): https://x.com/MsftSecIntel/status/2135135786915807389
-
-### **Ransomware leak-site postings: 14 new claims in the window**
-
-**Event dates:** 2026-12-21 17:21 EST through 2026-12-22 04:17 EST.
-
-Ransomware.live's timestamped list contains 14 new postings after three backdated or re-listed entries were excluded. The postings span healthcare, legal, manufacturing and technology targets and are attributed to Dark Project, Vortex, Qilin, Obsoft, Redwire, INC Ransom, Space Bears, Spirals, Rhysida, RunSomeWares and Morpheus. These are operator claims, not independently confirmed attacks.
-
-**Why it matters:** Leak-site activity can precede victim confirmation, but the claims also show continued extortion pressure on healthcare, legal and industrial organizations. A listing alone does not establish data theft or compromise.
-
-**Action:** Monitor for victim or regulator confirmation; if an organization is notified, rotate exposed credentials and review relevant logs. Severity: **Not specified by source**.
-
-| ET timestamp | Victim | Operator |
-|---|---|---|
-| 2026-12-21 17:21 EST | Pioneer Drive Baptist Church | Dark Project |
-| 2026-12-21 17:36 EST | TAKKION | Vortex |
-| 2026-12-21 20:13 EST | ITS InfoCom | Qilin |
-| 2026-12-21 20:14 EST | Advanced Communications and Electronics | Qilin |
-| 2026-12-21 21:54 EST | Company #9 | Obsoft |
-| 2026-12-21 22:00 EST | Crowell & Moring | Redwire |
-| 2026-12-21 22:01 EST | Medcare Redwire | Redwire |
-| 2026-12-21 22:13 EST | L & Co PLT | INC Ransom |
-| 2026-12-21 22:18 EST | Athena Care Homes (UK) Limited | Space Bears |
-| 2026-12-21 22:19 EST | Hallmark Luxury Care Homes | Space Bears |
-| 2026-12-21 23:00 EST | MediCard \| AIA | Spirals |
-| 2026-12-22 03:44 EST | DOMAR Construction & Development Ltd | Rhysida |
-| 2026-12-22 03:58 EST | Anderson Industrial Engines Co., Inc. | RunSomeWares |
-| 2026-12-22 04:17 EST | Bay Area Community Health | Morpheus |
-
-**Sources:**
-- Ransomware.live, “Latest victims” (timestamped entries; times shown in UTC): https://www.ransomware.live/
-- Ransomnews, “Ransomware attacks today: 66 victims listed, 22 Dec 2026,” as of 2026-12-22 12:15 UTC: https://ransomnews.com/ransomware-attacks-today/
-- Group pages checked for discovery dates: https://www.ransomware.live/group/Qilin , https://www.ransomware.live/group/Dark%20Project , https://www.ransomware.live/group/Vortex , https://www.ransomware.live/group/Redwire , https://www.ransomware.live/group/spacebears , https://www.ransomware.live/group/Morpheus
+**Ransomware leak-site postings (5)**
+Event date: Dec 22, 2026, 08:45–11:52 EST (site timestamps read as UTC).
+The new listings are Kangra Coal (EclipseEnergy, 16:52 UTC), Pollak Food & Medical Distributors (Aoqin, 16:50 UTC), douglascounty-ne.gov (incransom, 15:11 UTC), Dragasur C.A (Aoqin, 14:20 UTC), and Premier Medical Laboratory, Inc (incransom, 13:45 UTC). These are operator claims, not independently confirmed attacks.
+Why it matters: healthcare, government, energy/utilities and food distribution are affected; Aoqin and incransom account for three of the five postings.
+Action: Validate any claimed victim and monitor leak-site activity; no vendor action is stated.
+Source: Ransomware.live Latest victims, fetched Dec 22, 2026 12:20 EST — https://ransomware.live/
 
 ## Defensive tools and advisories
+**Abstract launches Agentic Detection and Response**
+Event date: Dec 22, 2026, 08:55 ET.
+Abstract launched a platform that detects attacks in the data stream before storage and uses Astro AI to investigate and contain them within customer policies. New Agentic DFIR, A-UEBA and ASE services are available now; Abstract says its in-stream test detected an intrusion in under a second versus tens of minutes for scheduled search tools.
+Why it matters: the offering targets machine-speed agentic attacks where collect-store-search workflows are too slow, and it works alongside existing security tools without migration.
+Action: Evaluate in-stream detection and Agentic DFIR for incident response; the vendor says the offerings are available now.
+Source: Abstract Security Inc / PRNewswire, Dec 22, 2026 08:55 ET — https://www.prnewswire.com/news-releases/abstract-launches-agentic-detection-and-response-to-detect-and-stop-ai-attacks-as-ai-driven-attacks-outpace-incident-responders-302973241.html
 
-No new defensive-tool release was verified in the window. The nlip-depsguard paper was submitted 14 December and its repository was pushed 19 December; RedAmon's Help Net Security article was published 21 December at 06:30 UTC, so both are pre-window.
+**Airia expands AI control plane with agent identity and delegation controls**
+Event date: Dec 22, 2026, 08:33 EST (Help Net Security RSS).
+Airia binds each model and tool call to a verified agent identity using Entra ID, Okta, OAuth 2.0 Token Exchange, ID-JAG or DPoP. It digitally signs handoffs between agents, enforces permissions at runtime and records the agent, person and decision behind each action.
+Why it matters: this addresses delegated authority and revocation across agent chains, rather than only human login identity.
+Action: Use verified agent identity and signed delegation; revoke an agent's authority without disrupting unrelated agents.
+Source: Help Net Security, Dec 22, 2026 08:33 EST — https://www.helpnetsecurity.com/2026/12/22/airia-ai-agent-identity/
+
+**Also noted: UK PM tells ministers to move faster on cyber defense**
+Event date: Dec 22, 2026, 11:20 EST.
+Prime Minister Andy Burnham asked ministers to strengthen the resilience of government departments and critical national infrastructure at the first Cabinet Committee on Artificial Intelligence meeting. No implementation plan has been published.
+Why it matters: this is a policy signal for AI-driven cyber risk, not a new technical control.
+Source: The Record, Dec 22, 2026 11:20 EST — https://therecord.media/uk-prime-minister-urges-faster-ai-cyberdefense-development
 
 ## Just missed the window
-
-### **PopSQL/Tiger Cloud security incident — detailed update at 17:18 EST, two minutes before the window**
-
-**Event date:** Incident identified 20 December; detailed status update posted 2026-12-21 22:18 UTC (17:18 EST).
-
-An unauthorized party created accounts using email addresses on a corporate domain, escalated privileges and accessed PopSQL's production environment. Between approximately 00:45 and 08:00 UTC on 20 December, it decrypted certain saved database credentials and AI provider API keys; integration tokens and saved queries were also exposed. A later update at 2026-12-22 00:43 UTC does not make the original disclosure in-window.
-
-**Why it matters:** Saved AI-provider keys and database credentials can enable LLMjacking and access to customer data or cloud resources. The incident also shows why integration tokens need rotation even when no successful misuse is confirmed.
-
-**Action:** Rotate saved credentials, revoke third-party access, rotate Tiger Cloud database credentials, review logs from 19 December onward and be alert to phishing. Severity: **Not specified by source**.
-
-**Source:** PopSQL status, updates at 2026-12-21 22:18 UTC and 2026-12-22 00:43 UTC: https://popsqlstatus.com
+- **Apple iOS/iPadOS 27.3.1 additional fixes (released Dec 21)** — Apple also fixed CVE-2026-114015 in BoringSSL (CVSS 8.1 per CyberScoop; a privileged network position could intercept traffic) and CVE-2026-145443 in WebKit (severity not specified by source; Private Relay IP disclosure). These fixes were released Dec 21, outside the window; the previously reported MobileBackup CVE-2026-145459 is not repeated.
+  Source: Apple Support, released Dec 21, 2026 — https://support.apple.com/en-us/150281
+  Source: CyberScoop, Dec 22, 2026 12:06 EST (in-window re-coverage) — https://cyberscoop.com/apple-patches-ios-27-3-1-zero-day-cve-2026-145459-mobilebackup/
 
 ## Coverage notes
-
-- **Verified count:** 15 in-window reportable events (1 update on a previously reported incident + 14 new leak-site postings), plus 1 just-missed footnote. The 14 postings are verified as postings, not as confirmed breaches.
-- **Ledger dedupe:** 17 candidates were suppressed as already reported, including repeat “Just missed” footnotes.
-- **Backdated/re-listed exclusions:** Castle Biosciences (prior Vortex listing on 17 November), Seneca Insurance (November attack/listing) and Bayawan City (17 December victim date) were not counted as new.
-- **Pre-window exclusions:** OpenWrt 25.12.7 (GitHub published 2026-12-21 02:14 UTC), ClickDimensions (pre-window status/Huntress disclosure), Yazio (original disclosure 2 December), IKEA Finland (page dated 19 December), HMRC (ICO action 18 December), Kaspersky Coruna/DarkSword (published 2026-12-21 17:45 UTC), nlip-depsguard (paper 14 December/repository pushed 19 December), RedAmon (published 2026-12-21 06:30 UTC), and Hunt.io's defense-supplier report (pre-window; The Record coverage fell after the 12:20 UTC cutoff).
-- **Coverage limitations:** Reddit's anonymous feed returned HTTP 404 after the fallback attempt; no Reddit items were verified. The HN Algolia river was checked. CISA's advisories index showed no new entries after 18 December. Some sources were date-only or published after the cutoff and were excluded rather than stretched into the window.
+- Verified: 9 in-window developments (1 update on a previously reported incident + 8 new items, including 5 leak-site postings), plus a no-new-KEV-additions check. Two additional Apple CVEs are footnoted as just missed.
+- Ledger dedupe: 8 candidates suppressed as already reported (Nestlé, Apple MobileBackup, GPT-6.2 Cyber, two Woolworths incidents, Australia Post, Monash IVF, and the initial Ivanti suspension). The new Ivanti credential-rotation update is included as an update, not a new item.
+- Out-of-window re-coverage not promoted: HMRC, Russian pharmacy chains, Yazio, USPS, PyMilvus, Yodeck, ClickDimensions, and the Australia attribution briefing.
+- Coverage limitations: Help Net Security WP API failed twice (500/504), so RSS was used instead. Reddit's anonymous feed returned HTTP 404; HN Algolia was checked. The BleepingComputer Vercel skills.sh article URL could not be resolved after multiple attempts and was excluded. CISA's advisories index had no new items after Dec 18.
