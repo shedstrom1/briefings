@@ -1,131 +1,164 @@
-# AI Hardware & Local Models Brief
+# AI Hardware & Local Models Brief — 2026-12-22 07:45 ET
 
-**Window:** 2026-12-21 14:34 → 17:45 EST (previous fire, the delayed 12:45-slot run at 14:34 → this fire; 19:34–22:45 UTC)  
-**Verified items:** 8 in-window report units (6 lead + 2 also-noted items) and 3 one-time “Just missed the window” footnotes. No new AI-silicon or base-weight releases were verified.
+Window: 2026-12-21 17:45 EST → 2026-12-22 07:45 EST (2026-12-21T22:45:00Z → 2026-12-22T12:45:00Z). New items only; the underlying event date governs.
 
 ## TL;DR
 
-- **ISTA-DASLab’s Muse Glimmer 1.5 GSQ-RCO GGUFs** bring four non-uniform quantization tiers from 2.50 to 3.24 bits/weight; IQ3_XXS retains 99.7% of the base model’s task average with 9.94 GB of GPU weights.
-- **Basalt community benchmarks** report a best-of-10 RTX 5070 NVFP4 decode of 470.9 tok/s (mean 458.8) with expert offload, plus a small RTX 5060 Ti refresh.
-- **vLLM** landed HiSparse QSA paged-input support, compressed-tensors Ergo NVFP4 support, and B12X MXFP4 fixes relevant to DGX Spark.
-- **Unsloth Studio** extended the 24 GB DeepSeek expert-first plan to fixed 128K–189K contexts; **llama.cpp** corrected Apple MoE-cache memory accounting.
+- Shanghai AI Laboratory released **Sage-A1.5-27B** open weights with a day-0 Q4_K_M GGUF; the Q4 repo is about 16.8 GB on disk.
+- **Strata 0.2.38** adds out-of-box Muse Glimmer 1.5 30B support across consumer GPUs, including reported RTX 5060 Ti 16GB results.
+- Reuters reports **more than 2 million Intel Crescent Island** purchase commitments in China; Samsung also made the **Exynos 2700** official with AI matrix/NPU upgrades.
+- KTransformers, Magnitude, and new Basalt community rows add heterogeneous-inference fixes and consumer-GPU benchmark data.
 
 ## AI hardware and silicon
 
-No new GPU, NPU, accelerator, memory-module, workstation, mini-PC, or single-board announcement was verified inside the window. Hardware-looking HN items were re-surfaces of older disclosures; see Coverage notes.
+**Intel Crescent Island: more than 2 million China purchase commitments**  
+Event: 2026-12-22 01:33 EST (Reuters; TechPowerUp followed at 03:40 EST).
+
+Reuters reports that ByteDance, Alibaba, and Tencent are among customers committed to buy more than 2 million Intel Crescent Island chips, potentially worth $16–22 billion; one source said no firm orders had been placed. Intel is reportedly pricing the chips at $8,000–$11,000, can supply more than 500,000 annually, targets 1 million a year, and expects mass production in Q2 2027. TechPowerUp describes the D270 with 32 Xe3P cores, 256 XMX engines, 32 MB of unified L2 cache, and up to 480 GB of LPDDR5X in partner configurations (160 GB in Intel-branded cards).
+
+**Why it matters:** Intel is pitching Crescent Island as an alternative to NVIDIA's RTX Pro 5500 in China, but export controls, uncertain order binding, and supply-versus-demand remain constraints.
+
+**Local inference:** Data-center inference accelerator, not a consumer/local-inference device; 160–480 GB LPDDR5X depending on configuration, with mass production expected in Q2 2027.
+
+Source: Reuters, “EXCLUSIVE: Intel wins major China AI chip commitments as Nvidia falters,” published 2026-12-22 01:33 EST (timestamp confirmed by MarketScreener) — https://www.reuters.com/world/china/intel-wins-major-china-ai-chip-commitments-nvidia-falters-2026-12-22/
+Source: MarketScreener syndication, published 2026-12-22 01:33 am EST — https://www.marketscreener.com/news/intel-wins-commitments-in-china-for-more-than-2-million-crescent-island-ai-chips-according-to-a-sou-ce7850d3df88f121
+Source: TechPowerUp, published 2026-12-22 08:40:57 UTC — https://www.techpowerup.com/356035/chinese-hyperscalers-order-two-million-intel-crescent-island-gpus-worth-usd-20-billion
+Source: StockAnalysis, published 2026-12-22 04:55 AM ET — https://stockanalysis.com/news/intel-china-ai-chip-commitments-crescent-island/
+
+**Samsung Exynos 2700 goes official with AI matrix and NPU upgrades**  
+Event: 2026-12-22 05:47 EST (VideoCardz 10:47 GMT).
+
+Samsung's official product page lists a second-generation 2nm SoC with a 40K MAC NPU rated up to 33% better performance and 50% better efficiency, CPU gains up to 19% with 38% better efficiency, and an Xclipse 970 GPU with up to 33% better performance and 40% better efficiency. It also lists dedicated WMMA matrix acceleration with up to 4x computational throughput, ENSS 2.0, and Side-by-Side packaging with up to 20% lower thermal resistance. Notebookcheck reports LPDDR5X rather than LPDDR6 and an expected Galaxy S27 debut in early 2027; the performance figures are Samsung's internal comparisons against Exynos 2600.
+
+**Why it matters:** Two SME2 matrix units and dedicated WMMA hardware could improve on-device agentic AI, but Samsung does not confirm AMD/RDNA5 graphics and the figures are not independently verified here.
+
+**Local inference:** Mobile SoC for Galaxy S27-class devices in early 2027; on-device NPU/GPU with LPDDR5X, with no desktop VRAM figure supplied.
+
+Source: VideoCardz, published 2026-12-22 10:47 GMT — https://videocardz.com/newz/samsung-announces-exynos-2700-mobile-soc-makes-no-mention-of-amd-rdna5-graphics
+Source: Samsung Semiconductor, Exynos 2700 official specifications (accessed 2026-12-22) — https://semiconductor.samsung.com/processor/mobile-processor/exynos-2700/
+Source: Notebookcheck, published 2026-12-22 — https://www.notebookcheck.net/Exynos-2700-goes-official-Samsung-claims-up-to-33-higher-GPU-performance.1485887.0.html
 
 ## Model releases
 
-No new open-weight base-model release was verified inside the window. Apple FLiTo was resurfaced on HN, but its checkpoint repository and early coverage predate this window; it is footnoted below rather than counted as a new release.
+**Sage-A1.5-27B open weights + day-0 Q4_K_M GGUF**  
+Event: 2026-12-21 22:58 EST (HF createdAt 2026-12-22T03:58:31Z); Q4_K_M GGUF at 23:19 EST (04:19:40Z).
+
+Shanghai AI Laboratory released a dense 27-billion-parameter Apache-2.0 model built on Qwen3.8-27B and Sage-A1.5, with agentic subagents, verification mode, and tool use. The model card reports GAIA 93.2, MatTools 59.1, MLE-Lite 77.3, and first place among comparable models on 10 of 18 benchmarks; these are lab-reported results. The HF API lists approximately 55.6 GB of files for the base repository and approximately 16.8 GB for the Q4_K_M GGUF repository.
+
+**Why it matters:** This is a new open-weight scientific/agentic model with an immediate GGUF quant, rather than a weights-only release.
+
+**Local inference:** The base repository is about 55.6 GB of files; Q4_K_M is about 16.8 GB on disk, so target a 24–32 GB GPU or DGX Spark/CPU offload. A 16 GB RTX 5060 Ti is not a clean full-VRAM fit.
+
+Source: HF API, createdAt 2026-12-22T03:58:31Z — https://huggingface.co/api/models/InternScience/Sage-A1.5-27B
+Source: Sage-A1.5-27B model card — https://huggingface.co/InternScience/Sage-A1.5-27B
+Source: HF API for Q4_K_M GGUF, createdAt 2026-12-22T04:19:40Z — https://huggingface.co/api/models/InternScience/Sage-A1.5-27B-Q4_K_M-GGUF
+Source: Q4_K_M GGUF model card — https://huggingface.co/InternScience/Sage-A1.5-27B-Q4_K_M-GGUF
 
 ## Community spins and quantizations
 
-### **ISTA-DASLab releases four GSQ-RCO GGUF tiers for Muse Glimmer 1.5**
+**Supra2.7-M3-Base: 100M pure-Mamba base model**  
+Event: 2026-12-22 05:14 EST (HF createdAt 2026-12-22T10:14:14Z).
 
-**Event date:** 2026-12-21; Hugging Face repository created at 16:54:26 EST and last modified at 17:26:20 EST.
+SupraLabs released an Apache-2.0 Mamba3 SISO model with 102,114,624 parameters, 12 blocks, a 262,144-token training context, pure state-space processing without attention layers, and a fixed recurrent state of about 9 MiB. The card reports 204 MB of BF16 weights (408 MB FP32), reference decoding at 1,540 tok/s prefill and 64 tok/s decode on a 4 GB GTX 750, and training on one RTX PRO 6000 Blackwell 96 GB. It is base-only with no instruction tuning; its reported mean score of 39.01 trails Supra2.6-Pro-Base at 42.45.
 
-ISTA-DASLab released non-uniform, per-tensor GGUF quantizations of the 29.6B-parameter dense multimodal Muse Glimmer 1.5 using its GSQ and RCO methods. The four language-model builds are IQ2_XS (2.50 bpw), IQ2_S (2.75), IQ3_XXS (3.00), and IQ3_S (3.24). The BF16 token embedding remains in system memory and is separate from the GPU-weight figures below; the vision projector and DFlash-2 draft are also separate files.
+**Why it matters:** The constant-state architecture is interesting for tiny local experiments, but it is not a general assistant and long-context recall is only partial at 32k–64k.
 
-| Build | GPU weights | GGUF file size | Task-average recovery vs BF16 |
-|---|---:|---:|---:|
-| IQ2_XS | 8.30 GB | 10.99 GB | 95.9% |
-| IQ2_S | 9.12 GB | 11.81 GB | 98.1% |
-| IQ3_XXS | 9.94 GB | 12.63 GB | 99.7% |
-| IQ3_S | 10.75 GB | 13.44 GB | 98.8% |
+**Local inference:** 204 MB BF16 or 408 MB FP32; the reference used 423 MB peak VRAM on a 4 GB GTX 750, with a fixed 9.25 MiB state and no KV cache.
 
-The card reports a 2.69 GB embedding, a 2.06 GB Q8_0 or 3.85 GB BF16 vision projector, and a 1.65 GB DFlash-2 draft. Its AIME25/GPQA-Diamond/LiveCodeBench task average is author-measured; the single-run DeepSWE results are explicitly noisy and are not part of that average.
+Source: HF API, createdAt 2026-12-22T10:14:14Z — https://huggingface.co/api/models/SupraLabs/Supra2.7-M3-Base
+Source: Supra2.7-M3-Base model card — https://huggingface.co/SupraLabs/Supra2.7-M3-Base
 
-**Why it matters:** This is a meaningful low-bit option for a dense multimodal model that can be evaluated on more than just perplexity. IQ3_XXS is the quality-led tier, while IQ2_S offers a smaller footprint with 98.1% recovery.
+**Update on previously reported LFM2.5 CPU routing: AMD publishes W4A16 and W8A8 checkpoints**  
+Event: 2026-12-21 20:51 EST for W8A8 and 21:18 EST for W4A16 (HF createdAt 2026-12-22T01:51:52Z and 02:18:34Z).
 
-**Local inference:** Hardware-fit guide, not a guarantee: text-only IQ3_XXS needs 9.94 GB of GPU weights plus the 2.69 GB CPU-resident embedding; adding the Q8_0 projector and draft brings GPU-resident weights to about 13.65 GB before KV cache (the total download is larger because the embedding stays on CPU). A 16 GB-class card with host RAM is therefore plausible depending on context and projector choice; the BF16 projector needs 3.85 GB.
+AMD published official LLM Compressor checkpoints for LiquidAI's LFM2.5-24B-A2B: W4A16 is 11.9 GiB (about 73% smaller) and W8A8 is 22.6 GiB (about 49% smaller). The cards report GSM8K recovery of 98.19% and 100.66% versus BF16, with vLLM 0.35.0, ZenDNN 6.2.0, and ZenTorch 2.14.0.5; W4A16 requires `VLLM_CPU_INT4_W4A8=1`.
 
-Source: ISTA-DASLab model card and API, created 2026-12-21 21:54:26 UTC (16:54:26 EST), updated 2026-12-21 22:26:20 UTC (17:26:20 EST) — https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF  
-Source: full model-card README read for sizes, methods, and evaluations — https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/raw/main/README.md  
-Source: HF API timestamp record — https://huggingface.co/api/models/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF
+**Why it matters:** These are material new quant tiers for the previously reported LFM2.5 CPU-routing work (ledger 2026-11-28), giving AMD EPYC users official CPU-only MoE options.
+
+**Local inference:** AMD EPYC CPU inference only, not GPU inference; 11.9 GiB or 22.6 GiB on disk, with no VRAM requirement.
+
+Source: HF API for W8A8, createdAt 2026-12-22T01:51:52Z — https://huggingface.co/api/models/amd/LFM2.5-24B-A2B-w8a8-llmcompressor
+Source: W8A8 model card — https://huggingface.co/amd/LFM2.5-24B-A2B-w8a8-llmcompressor
+Source: HF API for W4A16, createdAt 2026-12-22T02:18:34Z — https://huggingface.co/api/models/amd/LFM2.5-24B-A2B-w4a16-llmcompressor
+Source: W4A16 model card — https://huggingface.co/amd/LFM2.5-24B-A2B-w4a16-llmcompressor
 
 ## Inference software and benchmarks
 
-### **Basalt community benchmark wave: RTX 5070 NVFP4 and RTX 5060 Ti**
+**Strata 0.2.38 adds out-of-box Muse Glimmer 1.5 30B support**  
+Event: 2026-12-22 03:24 EST (GitHub published 2026-12-22T08:24:13Z).
 
-**Event date:** 2026-12-21; PR #3913 merged at 16:52:20 EST and PR #3930 at 17:13:42 EST. This is an update on the previously reported Basalt v0.10.0 benchmark family.
+Strata's release adds full support for Meta Muse-Glimmer 1.5 30B across NVIDIA, AMD, Intel Arc, and Apple Silicon M1–M5, with official GSQ-RCO and Unsloth quants, DFlash-2 drafting, vision/thinking modes, and automatic GPU memory tuning. The release notes report RTX 5060 Ti 16GB GSQ-RCO-IQ2_XS/IQ3_S plain speeds of 42/34 tok/s and normal chat/code speeds of 64/58 tok/s; DGX Spark 122 GB reports 15/11 tok/s plain.
 
-The RTX 5070 row uses the revised official NVFP4 pack (34.38 GB) on a 12 GiB card at a 250 W limit with 32 GB of RAM. Its submitted best-of-10 result is 470.9 tok/s token-weighted decode (mean 458.8, range 446.1–470.9), with 10,765.7 tok/s prefill at 16K and 12,325.1 tok/s at 64K. The run places 7.0 GiB of routed experts in VRAM and 9.9 GiB in pinned RAM. The earlier December 5 row was 307.5 tok/s, but the pack, engine, and machine state all changed, so this is not a controlled engine-only A/B comparison.
+**Why it matters:** This is a one-click local deployment path for a 30B model on consumer hardware, with hardware-specific measurements; the numbers are vendor-reported rather than independent benchmarks.
 
-The same community wave refreshed the RTX 5060 Ti row on the same setup: decode moved from 395.0 to 398.4 tok/s, 16K prefill from 9,502.0 to 9,523.7 tok/s, and 64K prefill from 10,554.0 to 10,606.1 tok/s at 180 W.
+**Local inference:** RTX 5060 Ti 16GB with IQ2_XS/IQ3_S (42/34 plain tok/s; 64/58 normal chat/code); DGX Spark 122 GB (15/11 plain tok/s).
 
-**Why it matters:** The rows show current Basalt v0.10.0 behavior and revised NVFP4 packaging on 12–16 GB cards with substantial expert offload. They are useful hardware-sizing data, but the RTX 5070 comparison should not be read as a pure engine speedup.
+Source: GitHub release, published 2026-12-22T08:24:13Z — https://github.com/Niko1221/Strata/releases/tag/v0.2.38
 
-**Local inference:** RTX 5070 12 GB + 32 GB RAM and RTX 5060 Ti 16 GB class; the NVFP4 pack requires host-RAM/NVMe offload for the full model.
+**KTransformers v0.7.3 adds Qwen4 inference and on-demand expert loading**  
+Event: 2026-12-22 01:57 EST (GitHub published 2026-12-22T06:57:58Z).
 
-Source: Basalt PR #3913, merged commit c999beb79 at 2026-12-21 21:52:20 UTC (16:52:20 EST) — https://github.com/jesdga95/basalt/pull/3913  
-Source: Basalt PR #3930, merged commit 33d6bc80c at 2026-12-21 22:13:42 UTC (17:13:42 EST) — https://github.com/jesdga95/basalt/pull/3930
+Version 0.7.3 enables on-demand expert loading by default for eligible BF16 fine-tuning and adds Qwen4-35B-A3B text inference with CPU routed experts and a GPU shared expert, plus CUDA Graphs at batch sizes 1, 2, 4, and 8. The release notes report Qwen4 BF16 on one RTX 5090 with 22 CPU threads improving from 15.73 to 37.57 output tok/s (FP8: 15.03 to 36.69), and add Intel Panther Lake XMX/NPU and Arm/Ascend training support.
 
-### **vLLM HiSparse QSA now uses standard paged inputs**
+**Why it matters:** Heterogeneous CPU/GPU MoE inference and fine-tuning can change what fits on a single GPU; the quoted Qwen4 numbers are RTX 5090 results, not 5060 Ti results.
 
-**Event date:** 2026-12-21 15:49:34 EST (merge commit 43f860815).
+**Local inference:** Single RTX 5090 with CPU offload in the release measurements; a 5060 Ti 16GB setup would require CPU expert offload and is not directly benchmarked here.
 
-PR #74770 gives QSA kernels the same block-table, position, and request inputs with and without HiSparse, removing custom physical-block modes. That lets PrimTS and FlashInfer run under HiSparse instead of forcing a Triton split-K fallback on B200. In the author’s tests, B200 NVFP4 throughput rose 33% with forced host offload (2,102 vs 1,581 tok/s) and 27% with all KV resident (1,968 vs 1,552 tok/s); H200 FP8 was approximately parity.
+Source: GitHub release, published 2026-12-22T06:57:58Z — https://github.com/kvcache-ai/ktransformers/releases/tag/v0.7.3
 
-**Why it matters:** Sparse-attention KV offload becomes usable across more attention implementations, which is important for long-context serving. The throughput figures are author-reported and should be treated as a targeted result, not a universal benchmark.
+**Magnitude 0.3.48 fixes Adreno X2-90 and AMD Vulkan compute paths**  
+Event: 2026-12-21 17:54 EST (GitHub published 2026-12-21T22:54:23Z; assets uploaded 22:52–22:54Z).
 
-**Local inference:** B200/H200-class GPUs running Qwen4-35B-A3B and related sparse-attention workloads; this is high-end cluster hardware, not a 16 GB consumer-card result.
+Magnitude 0.3.48 fixes Vulkan `compute_numerics` and single-view shader compilation failures on Qualcomm Adreno X2-90 GPUs (issue #688), including a probe revision bump and shader interface changes. It also removes Windows AMDVLK/LLPC compute shader hazards across 25 Qwen3.6/Qwen4 MoE, projection, routing, recurrent, attention, drafting, and normalization kernel families (#716), and disqualifies GPUs that fail mandatory floor probes so they can fall back to a healthy GPU or CPU.
 
-Source: vLLM PR #74770, merged commit 43f860815 at 2026-12-21 20:49:34 UTC (15:49:34 EST) — https://github.com/vllm-project/vllm/pull/74770
+**Why it matters:** These are capability fixes for local inference on Qualcomm Adreno and AMD Vulkan hardware, not just cosmetic changes.
 
-### **vLLM adds compressed-tensors Ergo NVFP4 support**
+**Local inference:** Windows ARM64 Adreno X2-90 and AMD RDNA/LLPC Vulkan systems; no new VRAM requirement, but affected model loads may now work or fall back cleanly.
 
-**Event date:** 2026-12-21 16:03:49 EST (merge commit 0122acd15). **Update on previously reported vLLM #74387.**
+Source: GitHub release, published 2026-12-21T22:54:23Z — https://github.com/magnitudedev/magnitude/releases/tag/%40magnitudedev/cli%400.3.48
+Source: Adreno X2-90 issue #688 — https://github.com/magnitudedev/magnitude/issues/688
+Source: AMD Vulkan issue #716 — https://github.com/magnitudedev/magnitude/issues/716
 
-PR #74510 adds serving support for RedHatAI/Ergo-NVFP4 and its four-layer toy sibling. It fixes stacked-expert transposition and routes the compressed-tensors `experts.` prefix correctly instead of silently loading corrupted expert layouts. A B200 toy checkpoint passed with perplexity 1.0001; the 8× B200 TP8/EP8 validation reported GPQA-Diamond 0.901, MMLU-Pro 0.870, and SWE-bench Verified 0.770, at parity with the other Ergo quantization siblings.
+**Basalt #3981: Qwen4 STQ 2.750bpw on RTX 5060 Ti 16GB**  
+Event: merged 2026-12-22 02:12 EST (2026-12-22T07:12:37Z).
 
-**Why it matters:** A second Ergo NVFP4 checkpoint format is now servable without the earlier expert-layout failure mode. This is a datacenter serving milestone rather than a consumer-GPU launch.
+A community-submitted Basalt row covers the florian862-art STQ 2.750bpw-12GB pack (PAIR1 v8, STQ_P1_N48), with all experts in VRAM on one 16 GB card and the built-in DFlash2 drafter. The PR reports decode at 330.0 tok/s (conv 189.4, struct 439.5, prose 166.5), prefill at 3,922.8 tok/s for 16K and 5,443.5 tok/s for 64K.
 
-**Local inference:** 8× B200 TP8/EP8 for the full Ergo checkpoint; the toy checkpoint is intended for smaller validation setups.
+**Why it matters:** This adds a public 16 GB consumer-GPU data point for a 35B-A3B MoE quant; it is community-submitted rather than an independent benchmark.
 
-Source: vLLM PR #74510, merged commit 0122acd15 at 2026-12-21 21:03:49 UTC (16:03:49 EST) — https://github.com/vllm-project/vllm/pull/74510
+**Local inference:** RTX 5060 Ti 16GB with all experts in VRAM; 330 tok/s decode reported.
 
-### **vLLM B12X MXFP4 fixes target DGX Spark**
+Source: GitHub PR #3981, merged 2026-12-22T07:12:37Z — https://github.com/jesdga95/basalt/pull/3981
 
-**Event date:** 2026-12-21; PR #65233 merged at 14:59:50 EST and PR #65240 at 16:25:44 EST.
+**Also noted — Basalt #4013: Qwen4 STQ 2.75bpw on RTX 5060 Laptop GPU 8GB**  
+Event: merged 2026-12-22 07:27 EST (2026-12-22T12:27:35Z).
 
-PR #65233 fixes a b12x warmup failure for W4A8 MXFP4 MoE layers whose per-rank intermediate size is 64 modulo 128, using FlashInfer’s prepared native launchers. PR #65240 adds an optional compressed-scale path for MXFP4 expert scales. On two DGX Spark nodes, the latter reduced reported weights per rank from 83.56 to 80.01 GiB and increased KV capacity from 514,048 to 698,368 tokens (+36%), but single-run decode was 2% slower at concurrency 1 and 4–5% slower at concurrency 4/8, with about 20 seconds more cold startup.
+A community row was added for an i9-14900HX/31 GB Linux system using Basalt 0.9.0. The PR body provides no throughput figures, only validation that the benchmark JSON passed.
 
-**Why it matters:** The first change restores compact MXFP4 serving on GB10; the second offers a memory/KV-capacity tradeoff rather than a universal speedup. Affected shapes include DeepSeek-V4.1-Flash TP4, MiniMax-M2.x TP8, and Qwen4-35B-A3B TP8.
+**Why it matters:** This extends the public benchmark set to an 8 GB laptop GPU, but without numbers it is a coverage data point rather than a performance claim.
 
-**Local inference:** DGX Spark GB10/SM121 and other Blackwell systems using b12x MXFP4 MoE.
+**Local inference:** RTX 5060 Laptop GPU 8GB; no tok/s figure supplied.
 
-Source: vLLM PR #65233, merged commit 563128bbcd at 2026-12-21 19:59:50 UTC (14:59:50 EST) — https://github.com/vllm-project/vllm/pull/65233  
-Source: vLLM PR #65240, merged commit a60fea0f38 at 2026-12-21 21:25:44 UTC (16:25:44 EST) — https://github.com/vllm-project/vllm/pull/65240
+Source: GitHub PR #4013, merged 2026-12-22T12:27:35Z — https://github.com/jesdga95/basalt/pull/4013
 
-### **Unsloth Studio extends the 24 GB DeepSeek expert-first plan to fixed contexts**
+**Basalt #4016: Mistral-5-Nano MXFP4 on RTX 5060 Ti 16GB**  
+Event: merged 2026-12-22 07:43 EST (2026-12-22T12:43:12Z).
 
-**Event date:** 2026-12-21 14:51:13 EST (merge commit 9fa0717676). **Update on previously reported Unsloth #24828.**
+A community-submitted Basalt v0.10.0 row covers Mistral-5-Nano MXFP4 with int8 KV on Windows, using the community-1 preset on an RTX 5060 Ti 16GB (180 W), Core Ultra 9 285K, and 191 GiB RAM. The PR reports decode at 123.6 tok/s, prefill at 3,790.8 tok/s for 16K and 4,078.6 tok/s for 64K; validation scripts passed.
 
-PR #24846 lets 23–24 GiB cards use ngram-mod plus the MoE expert cache instead of the DSpark drafter for fixed contexts from 131,072 through 189,440 tokens, provided at least 23 GiB is free and at least 230 GiB of host memory is available. The previously measured Auto plan on an RTX 4090 improved d0 from 23.5 to 35.7 tok/s (1.52×), d16k from 23.2 to 33.3 tok/s (1.43×), and pp8k from 431 to 564 tok/s (1.31×). Fixed-context launches were not timed, and other cards in the same VRAM window were not run.
+**Why it matters:** This adds a new Mistral-5-Nano MXFP4 consumer-GPU benchmark point at the edge of the fire window.
 
-**Why it matters:** Fixed-length DeepSeek serving no longer falls back to the slower DSpark plan merely because the user did not choose Auto context. That is a meaningful 24 GB workflow fix, but the fixed-context performance claim remains unmeasured.
+**Local inference:** RTX 5060 Ti 16GB; 123.6 tok/s decode reported.
 
-**Local inference:** 24 GB NVIDIA cards with at least 230 GB host RAM; RTX 4090 was measured, while RTX 3090/A5000/4090D-class cards were not tested.
-
-Source: Unsloth PR #24846, merged commit 9fa0717676 at 2026-12-21 19:51:13 UTC (14:51:13 EST) — https://github.com/unslothai/unsloth/pull/24846
-
-## Also noted
-
-- **llama.cpp b13583 fixes Apple MoE-cache memory accounting** — published 2026-12-21 15:42:59 EST. On macOS/iOS, `vm_statistics64.free_count` already includes `speculative_count`; subtracting that field prevents overestimating free memory and delaying the 1.2× direct-I/O threshold. **Why it matters:** it corrects MoE-cache/direct-I/O behavior on Apple Silicon without a claimed throughput change. **Local inference:** macOS/iOS Apple Silicon MoE cache and direct I/O. Source: llama.cpp b13583 release, published 2026-12-21 20:42:59 UTC — https://github.com/ggml-org/llama.cpp/releases/tag/b13583
-
-- **Speculative-decoding kernel wave: SGLang DMTP fusion + TensorRT-LLM SM103 DSpark kernels** — SGLang #60312 merged at 17:00:42 EST and TensorRT-LLM #24144 at 16:03:24 EST. SGLang reports 2.97–4.71% lower decode-step time, but full-generation equivalence remains unverified. TensorRT reports 7.5–13.3% lower operator latency, while explicitly reporting no consistent end-to-end generation speedup. **Why it matters:** these are incremental Blackwell/GB300 kernel improvements, not guaranteed consumer-GPU speedups. **Local inference:** SGLang on 4× B200 and TensorRT-LLM on 4× GB300 SM103. Sources: SGLang PR #60312, merged commit 9501f01822 at 2026-12-21 22:00:42 UTC (17:00:42 EST) — https://github.com/sgl-project/sglang/pull/60312; TensorRT-LLM PR #24144, merged commit b66fc5f7a at 2026-12-21 21:03:24 UTC (16:03:24 EST) — https://github.com/NVIDIA/TensorRT-LLM/pull/24144
+Source: GitHub PR #4016, merged 2026-12-22T12:43:12Z — https://github.com/jesdga95/basalt/pull/4016
 
 ## Just missed the window
 
-- **White Whale v1.5.0** — released at 13:33:49 EST, before this window; the 16:33:10 EST HN post is re-coverage. The release adds decode-KV reuse for DeepSeek V4.1 Flash on two RTX PRO 6000 cards with 128–256 GB host RAM. Sources: https://github.com/theogravity/white-whale/releases/tag/v1.5.0 and https://news.ycombinator.com/item?id=50997745
-
-- **Liquid AI LFM3-DFlash2** — the announcement’s X status ID decodes to 13:57:23 EST, before this window; HN resurfaced it at 16:01:14 EST. The DFlash2 drafters for LFM3-1.7B and LFM3-VL-2B report 1,353 tok/s text on an M5 Max and 178 tok/s on a Galaxy S26 Ultra; the HF cards were created on December 4/15 and modified at 12:10 EST. Sources: https://www.liquid.ai/blog/lfm3-dflash2, https://x.com/liquidai/status/2135087251596202401, and https://news.ycombinator.com/item?id=50997319
-
-- **Apple FLiTo** — HN resurfaced it at 17:10:05 EST, but the HF checkpoint repository was created on December 14 and last modified at 13:18:47 EST; early X coverage also decodes to December 16–17. The one-step image-to-3D checkpoints and Mac demo are therefore not a new December 21 release. Sources: https://huggingface.co/api/models/apple/FLiTo, https://apple-aiml-research.github.io/ml-flito/, and https://news.ycombinator.com/item?id=50998269
+- **SGLang v1.0.1 — tag/commit pre-window; not counted as a new item.** The GitHub tag object and commit are dated 2026-12-19T00:26:50Z (2026-12-18 19:26 EST), while the release object was published 2026-12-22T05:08:06Z (00:08 EST). The release notes include PyTorch 2.15/CUDA 13.4, training-free loop, NVFP4 online quantization, and GGUF/ComfyUI FP8 loading, but the underlying tag predates this window. Source: GitHub release, published 2026-12-22T05:08:06Z — https://github.com/sgl-project/sglang/releases/tag/v1.0.1 ; tag API `repos/sgl-project/sglang/git/ref/tags/v1.0.1` (tagger 2026-12-19T00:26:50Z).
 
 ## Coverage notes
 
-- **Verified count:** 8 in-window report units (6 lead + 2 also-noted items) and 3 one-time footnotes. The counting unit is a report unit, not a commit: the Basalt wave contains two hardware rows, the B12X unit contains two related PRs, and the speculative-decoding wave contains two PRs. Footnotes are excluded from the qualifying count.
-- **Ledger dedupe:** 9 clear candidates were suppressed as already reported or repeat footnotes: 6 event families (NemoChonk Nano, NemoChonk Flash, Muse Glimmer 1.5, DeepSeek V4.1 Flash, Qwen4-35B-A3B, and PALIT XTR Station 395/ELITE) plus 3 repeat “Just missed” footnotes (Nemotron-Labs-Cascade-3-30B-A3B, Loyal Pack-of-Pups, and Relic-Y2K-20B). White Whale, Liquid AI DFlash2, and Apple FLiTo had no prior `missed:` ledger entry and are footnoted once now. vLLM #74770 and #65233 appeared in the prior run only as explicitly excluded post-window items, so they are eligible here.
-- **Discovery and verification:** The HF createdAt sweep covered 483 in-window repositories before crossing the window-start boundary; the HN sweep covered 201 in-window stories. GitHub commits/releases were checked across 20 inference repositories. Indexes and searches covered Techmeme, Tom’s Hardware, The Register, ServeTheHome, TechPowerUp, VideoCardz, Hugging Face trending/API, vendor newsrooms, HN, and Reddit, with candidates from more than five independent outlets. Lead items had their primary pages or full model cards/PRs read.
-- **Limitations and dead ends:** Reddit r/LocalLLaMA anonymous subreddit/search lanes failed twice (404/429). Moonshi and the MoE-speedup blog were blocked; one empty HF repository had no model card; NVIDIA news and MLCommons news URLs returned 404; browser execution was unavailable in cron. Nativ Community NemoChonk NVFP4 conversions and karwin7664 Llama 70B quantization packs were date/file-verified but not promoted because they had zero downloads and no independent quality evaluation. The aLoRA Dispatch 06 write-up was excluded because its field log dates the checkpoint, evaluation, and live promotion to December 18–19 rather than December 21. oneDNN 3.15 (05:50 EST), GNM (July/December 16–17), TechXplore IntMOSAIC (December 14), and Lanyon AI (December 20) were pre-window re-surfaces and were not included as new items.
+- Verified: 11 report units (2 hardware, 1 model release, 2 community/base/quant, 6 inference/benchmark), comprising 10 new items and 1 update on previously reported LFM2.5 CPU routing. The SGLang footnote is not counted.
+- Ledger dedupe: 11 candidates suppressed as already reported (8 prior report units + 3 repeat missed footnotes). One new missed footnote was added for SGLang v1.0.1.
+- Window exclusions: AMD EPYC 9006 SP8 primary blog was 2026-12-21T08:57-08:00; Neutree page time was 2026-12-21T00:00Z; Vals RSS was 2026-12-21T12:00Z; Phonon-small's original publication was 2026-12-15; HP/GIGABYTE RTX Spark X posts decoded to 2026-12-21 13:43/15:40 UTC. These were not counted as new in-window items.
+- Coverage limitations: r/LocalLLaMA anonymous Atom returned 429 then 404; HN/HF/GitHub sweeps and the outlets above were used instead. Some vendor benchmark figures are self-reported and are labeled as such.
