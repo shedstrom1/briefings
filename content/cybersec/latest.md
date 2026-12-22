@@ -26,7 +26,7 @@ Source: CyberScoop, Dec 22, 2026 10:46 EST — https://cyberscoop.com/ivanti-its
 **Ransomware leak-site postings (5)**
 Event date: Dec 22, 2026, 08:45–11:52 EST (site timestamps read as UTC).
 The new listings are Kangra Coal (EclipseEnergy, 16:52 UTC), Pollak Food & Medical Distributors (Aoqin, 16:50 UTC), douglascounty-ne.gov (incransom, 15:11 UTC), Dragasur C.A (Aoqin, 14:20 UTC), and Premier Medical Laboratory, Inc (incransom, 13:45 UTC). These are operator claims, not independently confirmed attacks.
-Why it matters: healthcare, government, energy/utilities and food distribution are affected; Aoqin and incransom account for three of the five postings.
+Why it matters: healthcare, government, energy/utilities and food distribution are affected; Aoqin and incransom account for four of the five postings (two each).
 Action: Validate any claimed victim and monitor leak-site activity; no vendor action is stated.
 Source: Ransomware.live Latest victims, fetched Dec 22, 2026 12:20 EST — https://ransomware.live/
 
