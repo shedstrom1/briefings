@@ -1,80 +1,69 @@
-# Cybersecurity News Briefing — 2026-12-22 17:20 EST
+# Cybersecurity News Briefing — 2026-12-23 07:20 EST
 
-Window: 2026-12-22 12:20–17:20 EST (previous fire → run time; new items only).
+Window: 2026-12-22 17:20 EST → 2026-12-23 07:20 EST (previous fire → now; new items only)
 
 ## TL;DR
-- CISA added **ServiceNow CVE-2026-138442** (CVSS 4.0 **9.3 Critical**) and **Apple CVE-2026-145459** (CVSS 3.1 **7 High**) to its Known Exploited Vulnerabilities catalog on December 22; both have a **December 25** federal remediation due date.
-- The UK Labour Party confirmed that **limited member/supporter personal data was accessed** in its earlier cyber incident; its main membership/donation systems and financial information were not improperly accessed.
-- A new **Demon Cookies** adversary-in-the-middle phishing kit was disclosed, using fake Adobe Sign lures and locally generated verification codes to target Microsoft 365 accounts despite MFA.
-- Cloudflare announced **Autonomous WAF** in closed beta for stateful/agentic attack detection and published eBPF-based UDP flood protection for Cloudflare Realtime.
-
-## Vulnerabilities and patches
-
-**Update on previously reported: ServiceNow AI Platform sandbox escape added to CISA KEV (CVE-2026-138442)**
-- **Event date:** 2026-12-22 (KEV addition; catalog released 12:44 EST). Original vulnerability disclosure: 2026-12-17.
-- **Severity:** CVSS 4.0 **9.3 Critical** (ServiceNow CNA).
-- ServiceNow says the unauthenticated sandbox escape can bypass script-sandbox restrictions and execute arbitrary code on an affected AI Platform instance. It detected **limited exploitation before remediation** and notified affected customers directly. CISA added the CVE to KEV on December 22 with a **2026-12-25** due date and forensic-triage flag.
-- **Why it matters:** This is an update on the previously footnoted ServiceNow issue (`CVE-2026-138442-servicenow-ai-platform`, 2026-12-18), not a new vulnerability. KEV status raises the remediation priority for internet-facing and hosted instances.
-- **Action:** Apply the appropriate ServiceNow AI Platform updates or upgrade to a patched release; affected customers were notified directly. Federal agencies have a **2026-12-25** due date.
-- **Source:** CISA KEV JSON, catalog 2026.12.22 released 2026-12-22 17:44:22 UTC — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-- **Source:** NVD CVE-2026-138442, last modified 2026-12-22 — https://nvd.nist.gov/vuln/detail/CVE-2026-138442
-- **Source:** ServiceNow KB3241765, last updated 2026-12-22 — https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765
-
-**Update on previously reported: Apple MobileBackup flaw added to CISA KEV (CVE-2026-145459)**
-- **Event date:** 2026-12-22 (KEV addition). Apple released the fix on 2026-12-21.
-- **Severity:** CVSS 3.1 **7 High** (CISA-ADP/NVD; The Hacker News reports 7.0).
-- Apple says processing a maliciously crafted SQLite database during MobileBackup may lead to arbitrary code execution. The issue was addressed by restricting folders where SQLite databases are processed during backup. Apple is aware of a report that it **may have been exploited in an extremely sophisticated attack against specific targeted individuals on versions before iOS 27.3**.
-- **Why it matters:** This is an update on the previously reported Apple fix (`CVE-2026-145459`, 2026-12-21). The new KEV addition confirms active exploitation and gives federal agencies a **2026-12-25** deadline.
-- **Action:** Install **iOS/iPadOS 27.3.1 or later**; federal agencies have a **2026-12-25** due date.
-- **Source:** CISA KEV JSON, catalog 2026.12.22 released 2026-12-22 17:44:22 UTC — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-- **Source:** NVD CVE-2026-145459, last modified 2026-12-22 — https://nvd.nist.gov/vuln/detail/CVE-2026-145459
-- **Source:** Apple security content for iOS/iPadOS 27.3.1, released 2026-12-21 — https://support.apple.com/en-us/150281
+- Microsoft says Storm-3429 used newly added app secrets and certificates to persist in Microsoft Entra tenants after the Ivanti ITSM credential theft; rotating stolen credentials alone is insufficient.
+- Ransomware.live indexed 11 new leak-site postings in the window, including large unverified claims against Chesterfield Township Police Department, DVA International and Bridgeway.
+- Ransomnews found that 18 of Soul's first 25 victim titles had already appeared under Insomnia 50–210 days earlier, showing why repeated names are not proof of a new attack.
+- No new in-window vulnerability/patch disclosures or KEV additions were verified; Sola Security published agentic-attack defensive guidance.
 
 ## Attacks and campaigns
 
-**Update on previously reported: UK Labour Party confirms limited member/supporter data access**
-- **Event date:** 2026-12-22 (new confirmation; original incident was footnoted on 2026-12-10 as `labour-party-cyber-incident`).
-- **Severity:** Not specified by source.
-- Labour told members that some personal data belonging to members and supporters was accessed in the incident that forced digital campaigning and membership tools offline. Its main membership and donation systems, and the financial information they hold, were **not** improperly accessed; some data on other digital party systems was accessed, including a limited amount of personal data previously shared with the party.
-- Labour notified the NCSC, the Information Commissioner’s Office and police, and is working with digital forensics specialists. It did not disclose the number affected or the responsible party, and promised fuller details in January.
-- **Why it matters:** This is an update on the previously footnoted Labour incident, not a new attack. It moves the disclosure from service disruption to confirmed, limited personal-data access and creates a phishing risk for affected members and supporters.
-- **Action:** Affected members should handle unexpected emails, texts or calls cautiously and not click links, sign in, or share passwords, verification codes or recovery codes. Labour said it will write again in January with fuller details.
-- **Source:** The Record, 2026-12-22 17:39 UTC (12:39 EST) — https://therecord.media/uk-labor-party-data-breach
-- **Source:** Crypto Briefing, 2026-12-22 12:50 EST — https://cryptobriefing.com/uk-labour-party-member-data-breach/
+**Update on previously reported: Storm-3429 used newly added app secrets to persist in Microsoft Entra tenants**
+Event date: 2026-12-22 (new Microsoft disclosure at 22:35:12 EST; observed campaign activity was Dec 18–21). Severity: Not specified by source.
+Microsoft says attackers used valid Ivanti-linked client secrets to sign in to Entra tenants, then added client secrets or certificates to other applications and service principals and signed in with those new credentials. In some tenants they searched mailboxes for terms such as “password”, “secret” and “VPN”, retrieved messages, and obtained Azure storage keys or AKS credentials where permissions allowed. Some added secrets were set to expire in December 2028.
+Why it matters: this is a material update to the previously reported Ivanti incident. Removing the stolen Ivanti credentials does not remove attacker-created application credentials, and mailbox searches may have exposed additional secrets.
+Action: review Entra ID sign-in, audit and Microsoft Graph logs from December 17 onward; inspect every application and service principal for unauthorized secrets, certificates, owners and permissions; remove unauthorized credentials and rotate secrets found in searched mailboxes.
+Source: Microsoft Security Blog, “Storm-3429 uses AOFs to target Ivanti integration credentials for Microsoft Graph reconnaissance and mailbox access”, published 2026-12-23 03:35:12 UTC (2026-12-22 22:35:12 EST), https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/
+Source: The Hacker News, “Hackers Behind Ivanti Breach Signed In to Microsoft Tenants Using Newly Created App Secrets”, published 2026-12-23 03:06:55 EST (RSS 13:36:55 +0530), https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html
+Source: Help Net Security, “AI-driven attack forces Ivanti to shut down its cloud ITSM platform”, published 2026-12-23 04:18:56 EST (RSS 09:18:56 UTC), https://www.helpnetsecurity.com/2026/12/23/ivanti-cloud-itsm-ai-attack-stolen-credentials/
 
-**New Demon Cookies AitM phishing kit targets Microsoft 365 despite MFA**
-- **Event date:** 2026-12-22 (kit details disclosed; ZeroBEC identified the underlying campaign on 2026-12-11).
-- **Severity:** Not specified by source.
-- ZeroBEC described a previously unreported adversary-in-the-middle kit using fake Adobe Sign requests with a funding-agreement PDF and calendar invitation. The lure leads to a fake Adobe sign-in page that generates and validates a nine-digit code locally in the browser, then redirects to a Microsoft 365 lookalike login page rather than a Microsoft-issued verification flow.
-- The kit has source-code overlap with DEBULL. ZeroBEC saw two Microsoft 365 sign-ins for one compromised account almost back-to-back; a France-based IP hosted the Demon Cookies v3.5.9 admin panel on port 8443, with six additional panels identified in Turkey, Germany, the Netherlands, Romania, Spain and Singapore. The panel uses Flask/Werkzeug and a six-digit operator authenticator, and a design brief suggests AI-assisted development.
-- **Why it matters:** The kit combines AitM account takeover with locally generated verification state, showing how phishing infrastructure can imitate a verification step without Microsoft issuing the code. The distributed panels and possible AI-assisted development increase the need to review sign-ins and device registrations, not just passwords.
-- **Action:** Not specified by source.
-- **Source:** The Hacker News, 2026-12-22 17:31:20 UTC (12:31:20 EST) — https://thehackernews.com/2026/12/new-demon-cookies-phishing-kit-enables.html
+**New ransomware leak-site postings — operator claims, not independently confirmed**
+Discovery dates: 2026-12-23 04:22–11:59 UTC (2026-12-22 23:22–06:59 EST), all inside the window. Severity: Not specified by source.
+- **USRobotics** — Ransomhouse; discovered 2026-12-23 11:59 UTC. Source: https://ransomware.live/id/VVNSb2JvdGljc0ByYW5zb21ob3VzZQ
+- **OMS GROUP** — Qilin; discovered 2026-12-23 11:58 UTC. Source: https://ransomware.live/id/T01TIEdST1VQQHFpbGlu
+- **Chesterfield Township Police Department** — Rhysida; discovered 2026-12-23 11:04 UTC. The listing claims 114,142 files totaling 1.84 TB, including 65,538 SSN records, 802,241 dates of birth and 245,561 driver licences. Source: https://ransomware.live/id/Q2hlc3RlcmZpZWxkIFRvd25zaGlwIFBvbGljZSBEZXBhcnRtZW50QHJoeXNpZGE
+- **DOMOSA Decoraciones, C.A.** — Ransomhouse; discovered 2026-12-23 11:03 UTC; estimated attack date Dec 10. Source: https://ransomware.live/id/RE9NT1NBIERlY29yYWNpb25lcywgQy5BLkByYW5zb21ob3VzZQ
+- **DVA International GmbH** — Aurora; discovered 2026-12-23 10:52 UTC. The listing claims a 1.04 TB dataset, including a 979 GB email archive, employee profiles, HR material and financial documents. Source: https://ransomware.live/id/RFZBIEludGVybmF0aW9uYWwgR21iSEBhdXJvcmE
+- **BI Management GmbH** — Aurora; discovered 2026-12-23 09:44 UTC. The listing claims approximately 400 GB across five servers, including HR and special-category data. Source: https://ransomware.live/id/QkkgTWFuYWdlbWVudCBHbWJIQGF1cm9yYQ
+- **Adecco Group AG** — Falcon; discovered 2026-12-23 09:22 UTC; final deadline Dec 26 at 09:10 UTC. Source: https://ransomware.live/id/QWRlY2NvIEdyb3VwIEFHQEZhbGNvbg
+- **Neurocrine Biosciences** — Falcon; discovered 2026-12-23 09:21 UTC; final deadline Dec 26 at 09:10 UTC. Source: https://ransomware.live/id/TmV1cm9jcmluZSBCaW9zY2llbmNlcywgSW5jQEZhbGNvbg
+- **Collins Law** — Qilin; discovered 2026-12-23 08:51 UTC. Source: https://ransomware.live/id/Q29sbGlucyBMYXdAcWlsaW4
+- **MDFlow Systems** — Spirals; discovered 2026-12-23 04:54 UTC; deadline Dec 29 at 11:01 UTC. Source: https://ransomware.live/id/TURGbG93IFN5c3RlbXNAU3BpcmFscw
+- **Bridgeway, Inc. Data Breach** — HYFLOCK; discovered 2026-12-23 04:22 UTC. The listing claims more than 500 GB, including medical/PHI, HR, SQL backup and financial data; deadline Dec 31 at 04:15 UTC. Source: https://ransomware.live/id/QnJpZGdld2F5LCBJbmMuIERhdGEgQnJlYWNoQEhZRkxPQ0s
+Why it matters: these are unverified extortion claims, not confirmed breaches. The large claimed datasets warrant monitoring for victim confirmation and related phishing, but the listings alone do not establish that data was stolen.
+Action: affected organizations should verify through official channels; no source-stated action.
+
+**Research: Soul and Insomnia share 18 names in ransomware claims**
+Event date: research published 2026-12-23 00:56:10 EST (Ransomnews feed 05:56:10 UTC). Severity: Not specified by source.
+Ransomnews compared 16,837 listings under 241 group names and found that 18 of Soul's first 25 titles (72%) had already appeared under Insomnia 50–210 days earlier, with a median gap of 93 days. Across the dataset, 82 of 155 repeated titles took more than 30 days to appear under a second group name; five organizations had notices predating both listings, and three groups listed “Nephrology Associates” for two different practices.
+Why it matters: repeated victim names can reflect copied descriptions, transferred material or a rebrand rather than a second intrusion, and exact-name matching can misattribute victims.
+Action: use organization notices and independent evidence before treating a repeated listing as a new attack or assuming the same files are held.
+Source: Ransomnews, “Soul and Insomnia share 18 names in ransomware claims”, published 2026-12-23 05:56:10 UTC (2026-12-23 00:56:10 EST), https://ransomnews.com/soul-insomnia-ransomware-claims-2026/
+
+**Just missed the window — ScyllaDB Cloud incident report**
+Event date: 2026-12-22 17:06:18 EST (ScyllaDB letter dateModified 22:06:18 UTC), 14 minutes before the window opened. Severity: Not specified by source.
+NebuSec's report describes a zero-day SSRF in an internal Jenkins build monitor, bulk credential theft and a second intrusion on Dec 19 using credentials deleted from Jenkins but still valid at their issuers. Review logs from Dec 14 onward and rotate credentials; sources: ScyllaDB letter, https://www.scylladb.com/2026/12/19/scylla-cloud-security-incident/ ; NebuSec report, https://nebusec.ai/research/scylladb-security-incident/ ; THN re-cover published 2026-12-23 05:00:46 EST, https://thehackernews.com/2026/12/scylla-attacker-got-back-in-using.html
+
+## Vulnerabilities and patches
+
+**No new in-window vendor advisories or KEV additions verified.**
+CISA KEV remains catalog version 2026.12.22 with 1,863 CVEs, released 2026-12-22 17:44:22 UTC. Apparent Linux kernel, OpenWrt, W3C and PyMilvus stories were re-covers of earlier disclosures and were excluded.
+Source: CISA Known Exploited Vulnerabilities JSON, catalog released 2026-12-22 17:44:22 UTC, https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 
 ## Defensive tools and advisories
 
-**Cloudflare announces Autonomous WAF in closed beta**
-- **Event date:** 2026-12-22 (announced 15:50:57 EST).
-- **Severity:** Not specified by source.
-- Autonomous WAF is a new Cloudflare WAF capability that analyzes a zone’s traffic roughly every 10 minutes to detect stateful attacks, anomalies and agentic vulnerability scanning. It combines heuristics, a lightweight ML model and independent LLMs, then sends a Suspected Attack alert and recommends a custom WAF rule; it does **not** block or challenge traffic by default, and a human reviews and deploys the rule.
-- In the first 65 hours of closed beta, it analyzed 17 enrolled zones, raised 30 alerts grouped into 15 detections on four zones, and reported about 96% of high/critical alerts as real attacks while catching about half of attacks in a held-out benchmark. Cloudflare reported no false alarms across 180+ windows of quiet background traffic.
-- **Why it matters:** Per-request signatures can miss scanners that rotate tools, IP addresses and TLS fingerprints. Autonomous WAF is designed to catch those patterns by comparing traffic over time, complementing rather than replacing Managed Rules.
-- **Action:** Contact your Cloudflare account team to enroll zones in the closed beta; keep Managed Rules deployed and review any recommended rule before deployment.
-- **Source:** Cloudflare, 2026-12-22 20:50:57 UTC (15:50:57 EST) — https://blog.cloudflare.com/autonomous-waf/
-- **Source:** Cloudflare RSS, same publication timestamp — https://blog.cloudflare.com/rss/
-
-**Cloudflare publishes eBPF UDP flood protection for Realtime STUN/TURN**
-- **Event date:** 2026-12-22 (published 13:28:16 EST).
-- **Severity:** Not specified by source.
-- Cloudflare describes a network filter using eBPF socket filters at the edge to validate STUN/TURN packet structure and allocation state, alongside per-end-user rate limiting. The work addresses a 2025 incident in which a shared DoS-protection limit caused packet loss for other users.
-- Cloudflare says its public STUN server received hundreds of thousands of invalid packets over 72 hours between November 18–21, versus a usual rate of about 20,000 invalid packets per second. Subsequent spikes were not comparable to the 2025 incident.
-- **Why it matters:** The filter is intended to drop malformed or abusive UDP traffic before it consumes edge capacity without adding latency to legitimate real-time traffic, which is relevant to STUN/TURN and other UDP-based real-time services.
-- **Action:** Cloudflare asks operators of STUN/TURN or other real-time UDP services to share mitigations; no customer action is required.
-- **Source:** Cloudflare, 2026-12-22 18:28:16 UTC (13:28:16 EST) — https://blog.cloudflare.com/dos-protection-stun-turn/
-- **Source:** Cloudflare RSS, same publication timestamp — https://blog.cloudflare.com/rss/
+**Sola Security publishes a 30-day defensive prioritization plan for agentic attacks — vendor guidance, not a new product release**
+Event date: guidance published 2026-12-23 03:08:56 EST (Help Net Security RSS 08:08:56 UTC). Severity: Not specified by source.
+Sola Security co-founder and COO Ron Peled recommends connecting existing SIEM, EDR, IAM, SOAR and cloud tools into a coordinated defensive layer, monitoring for machine-speed bursts, and using automated high-confidence, reversible containment such as token revocation, endpoint isolation, IP blocking and restricting vulnerable resources. The plan also calls for external attack-surface hardening, privilege and API-key audits, frequent agentic penetration testing and measurement of mean time to contain.
+Why it matters: agentic attacks compress response times, but existing tools can be orchestrated without wholesale replacement; high-impact actions still require human approval.
+Action: inventory and lock down exposed assets, audit standing privileges and stale API keys, activate unused high-impact capabilities, and measure mean time to contain.
+Source: Help Net Security, “Defending against agentic cyberattacks without replacing your security stack”, published 2026-12-23 08:08:56 UTC (2026-12-23 03:08:56 EST), https://www.helpnetsecurity.com/2026/12/23/sola-security-defending-against-agentic-cyberattacks/
 
 ## Coverage notes
-- **Verified:** 6 items — 2 KEV updates on previously reported vulnerabilities, 1 breach update on a previously reported incident, 1 new phishing-kit disclosure, and 2 defensive releases.
-- **Ledger dedupe:** 8 candidates were suppressed as already reported, including repeat “Just missed” footnotes. A further 21 candidates were excluded by the event-date/window gate because the underlying disclosure predated the window or was a re-cover. Two retrieval dead ends (Shell2shell and the Codeberg/Forgejo commit) were not included.
-- **Community/index checks:** HN Algolia was swept for 343 stories in the window. Reddit’s anonymous feeds returned 404/rate-limit responses, and the InfoSecurity RSS endpoint returned 404. CISA’s advisory index had no new alert after December 18; the KEV JSON catalog was used for the two December 22 additions.
-- Out-of-window re-covers and unverified leads were excluded rather than padded into the brief.
+- Verified count: 14 qualifying items (1 update on a previously reported event + 13 new items), plus 1 just-missed footnote. Counting unit: one Ivanti update, 11 individual leak-site postings, one Ransomnews research item and one Sola guidance item.
+- Ledger dedupe count: 11 event groups suppressed as already reported — ServiceNow, Apple, ShinyHunters, Ivanti's earlier suspension/credential-rotation coverage, Demon Cookies, UK Labour, Airia, Abstract, Node.js JSON.parse, Guitar Center and Erie Indemnity. Repeat just-missed footnotes were not re-listed.
+- The new Chesterfield Township Police Department posting was treated as distinct from the previously ledgered Chesterfield Township listing because it is a separate victim page with a different dataset and timestamp.
+- Out-of-window re-covers excluded included the Redis update (2026-12-22 15:33 EST), the Linux CVE batch (CVE published 2026-12-22 08:45 EST), W3C/OpenWrt/PyMilvus, Voya/Sompo/Nomad/Dicker/USPS/Yazio, the Google DeepMind blog (2026-12-21) and the existing GHOSTS framework profile.
+- Reddit and some search endpoints were rate-limited or unavailable, and MSRC search was under maintenance; the verified items above came from reachable primary sources and security indexes.
