@@ -47,6 +47,22 @@ Hookclamp is a pure Node.js ESM project with dual-runtime hooks for Antigravity 
 Source: minh27ten/hookclamp, repository created 2026-12-23T21:34:25Z, https://github.com/minh27ten/hookclamp
 Source: Hacker News, submitted 2026-12-23T21:59:38Z, https://news.ycombinator.com/item?id=51029505
 
+**RigLock v0.2.1: local-first agent orchestration and guardrails** — Event date: 2026-12-23 12:56 EST (GitHub release 17:56:41Z).
+
+RigLock v0.2.1 packages local-first multi-model orchestration, cold-start anti-self-approval, and 0-token Git guardrails for coding agents. Its sample benchmark reports a 4.49x maximum and 6.63x mean prompt-byte ratio versus an un-sliced baseline, with zero human interventions and zero coordinator tokens; those figures are sample-only.
+
+**Why it matters:** It is a local-first option for deterministic agent orchestration and self-approval prevention, with zero telemetry by default.
+
+Source: Wilson1030/RigLock, GitHub release v0.2.1, published 2026-12-23T17:56:41Z, https://github.com/Wilson1030/RigLock/releases/tag/v0.2.1
+
+**z0 v0.5.1: startup plugin-field fix** — Event date: 2026-12-23 13:31 EST (GitHub release 18:31:24Z).
+
+z0 v0.5.1 is a small fix release of the root module. It corrects the startup error that names the field of `z0.Plugin` to change (`Plugin.Name`, `Plugin.Handler`, `Plugin.Pages`, and others), which had named options that no longer exist, such as `WithHandler`. There are no API or migration changes, and the `contrib` modules remain at v0.5.0.
+
+**Why it matters:** This is a user-facing configuration fix for the Go/PostgreSQL agent framework; the first public v0.5.0 release was earlier in the day and is outside this window.
+
+Source: agentum-cloud/z0, GitHub release v0.5.1, published 2026-12-23T18:31:24Z, https://github.com/agentum-cloud/z0/releases/tag/v0.5.1
+
 ## AI security and governance
 
 **Update on previously reported: OpenAI details federal AI agency principles** — Event date: 2026-12-23 15:56 EST (X post 20:56:00.567Z). Ledger entry: `openai-agency-pitch` (2026-12-15).
@@ -68,7 +84,7 @@ Source: Hacker News re-coverage, 2026-12-23T17:33:10Z, https://news.ycombinator.
 
 ## Coverage notes
 
-- Verified entries: 6 total — 5 in-window entries (4 new and 1 update) plus 1 missed footnote. Counting unit: report entries, not source URLs.
+- Verified entries: 8 total — 7 in-window entries (6 new and 1 update) plus 1 missed footnote. Counting unit: report entries, not source URLs.
 - Ledger dedupe: 12 candidates suppressed as already reported — InfraTrust Pulse, Semafor open-source coalition, Redwood/METR update, four engine PRs (llama.cpp PR-34944 and PR-35512, vLLM PR-75909, SGLang PR-60906), Muse Realtime Voice, Nvidia chip ownership/revenue share, two METR assessments, and the Axios/Zhang encryption re-coverage.
 - In-window re-coverages of pre-window disclosures were excluded and are not included in the verified count.
-- Discovery spanned Techmeme, HN Algolia, GitHub releases/APIs, Hugging Face, CISA, BleepingComputer, and first-party blogs. Reddit's anonymous feed returned HTTP 404; no Reddit items were verified. Several candidate pages were blocked or date-only and were not counted. GitHub bot CI prereleases were excluded; Hermes v1.1.0 was the only human-tagged in-window release found.
+- Discovery spanned Techmeme, HN Algolia, GitHub releases/APIs, Hugging Face, CISA, BleepingComputer, and first-party blogs. Reddit's anonymous feed returned HTTP 404; no Reddit items were verified. Several candidate pages were blocked or date-only and were not counted. GitHub bot CI prereleases were excluded; human-tagged in-window releases included Hermes v1.1.0, RigLock v0.2.1, and z0 v0.5.1.
