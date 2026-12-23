@@ -1,100 +1,96 @@
-# AI News Briefing — December 23, 2026 (07:00 ET)
+# AI News Briefing — December 23, 2026 (12:00 ET)
 
-Window: 2026-12-22 17:00 EST → 2026-12-23 07:00 EST (previous fire → now; America/New_York).
+Window: 2026-12-23 07:00–12:00 EST (previous fire → current fire; ET).
 
 ## TL;DR
-- **Local inference:** SGLang merged XPress speculative decoding (#46539); contributor benchmarks report roughly 24–25% higher output throughput on GSM8K, with a passing RTX 5090 CI job.
-- **Agent tools:** Freehands v0.1.0 shipped its initial open-source release with pluggable code modes, stateful notebooks, and multi-agent peering.
-- **Governance update:** Trump left the S.6088 AI-chip export-control bill unsigned; congressional passage was earlier, but the signing decision remained pending in-window.
-- **Security update:** Microsoft documented Storm-3429 persistence through newly added Ivanti-linked app secrets and certificates.
+
+- **Local inference:** llama.cpp's GLU in-place merge cuts CUDA compute-buffer memory by 21–23% in contributor tests, with speed unchanged; vLLM also merges a KV-offload scheduling fix.
+- **Security:** InfraTrust's December Pulse links AI-agent-assisted campaigns to edge devices and self-hosted infrastructure, with 15 of 22 KEV additions tied to AI-agent campaigns.
+- **Governance:** Open-source AI advocates involving Hugging Face, Mozilla and the Finney Foundation are organizing to educate incoming Congress and counter frontier-lab lobbying.
+- **Update:** Redwood Research publishes a detailed critique of the already-reported METR Anthropic assessments, including new no-CoT capability claims.
 
 ## Models and local inference
 
-**SGLang merges XPress speculative decoding (#46539)**  
-Event: merged 2026-12-22 22:50:27 UTC (17:50:27 EST).
+**llama.cpp computes GLU in place, reducing CUDA compute-buffer memory**  
+Event: merged 2026-12-23 11:48:38 EST (PR #34944; commit `fea8bb7`).
 
-SGLang adds `Qwen3XPressModel` support, loads the published refiner weights, and runs Jacobi refinement with Triton through the DFlash CUDA Graph path. The PR rejects non-CUDA devices, TP > 1, incompatible vocabularies/dtypes, and non-dense target LM heads. Contributor benchmarks on GSM8K report output-throughput gains of 24.6% at concurrency 1, 24.8% at 4, 25.4% at 16, and 23.9% at 32; accept length rises 28.4% on GSM8K and 31.9% on AIME26. CI included a passing `1-gpu-5090` job; 66 of 67 checks passed.
+The change lets GLU output reuse its gate input's memory and also fixes the fused CUDA gate/up/GLU path to keep only the matmul inputs alive. In the contributor's RTX 3060 tests, compute-buffer memory fell 21–23% across several 8B and 20B models, while speed was unchanged within noise and outputs remained unchanged.
 
-**Why it matters:** This is a serving-path improvement, not a new model-weight release; it can improve interactive local inference when a compatible Qwen3-8B XPress draft/refiner is available. The numbers are contributor-reported, not an independent benchmark.
+**Why it matters:** This is a memory-footprint optimization, not a speedup.
 
-Sources:
-- SGLang PR #46539, merged 2026-12-22 22:50:27 UTC — https://github.com/sgl-project/sglang/pull/46539
-- XPress paper, arXiv:2608.02438 (submitted 2026-08-03; revised 2026-10-26; background method, not the in-window event) — https://arxiv.org/abs/2608.02438
+Source: llama.cpp PR #34944, merged 2026-12-23 11:48:38 EST — https://github.com/ggml-org/llama.cpp/pull/34944  
+Source: merge commit `fea8bb7`, 2026-12-23 16:48:38 UTC — https://github.com/ggml-org/llama.cpp/commit/fea8bb72b5dce8f371f9278e7bb503263f060889
 
-**Update on previously reported Ergo work: vLLM adds the Ergo-NVFP4 recipe (#76939)**  
-Event: merged 2026-12-22 22:24:21 UTC (17:24:21 EST). Ledger: `Ergo` and `engines-1216-am`.
+**vLLM merges a KV-offload scheduling fix for blocked requests**  
+Event: merged 2026-12-23 11:58:38 EST (PR #75909; commit `c966421`).
 
-The recipe now exposes `RedHatAI/Ergo-NVFP4` as an `nvfp4` variant for GB300/GB200/B200/B300, with TP8/EP8, FlashInfer TRT-LLM experts, a vLLM 0.36.0+ floor, and a 782 GB VRAM minimum. Validation cited in the PR is on one 8×B200 node, with parity against MXFP4/MXFP8 siblings on GPQA-Diamond, MMLU-Pro, and SWE-bench Verified.
+The PR skips the offload commit while a CPU-tier hit cannot fit in free GPU blocks and every hit key is readable in CPU, avoiding repeated pin/unpin work on every scheduler step. In the contributor's H200 setup with Qwen3-8B, blocked-request TTFT fell from 86.9 s to 39.8 s for the CPU tier and from 93.7 s to 40.5 s with CPU+P2P; these are contributor-reported results, not independent benchmarks.
 
-**Why it matters:** This makes the NVFP4 Ergo checkpoint directly selectable in the recipe; it is a recipe change, not an engine-code or model-weight release.
+**Why it matters:** It reduces scheduler overhead when prefix-cache hits wait for GPU blocks, which is relevant to deployments using CPU KV offload.
 
-Source: vLLM PR #76939, merged 2026-12-22 22:24:21 UTC — https://github.com/vllm-project/vllm/pull/76939
+Source: vLLM PR #75909, merged 2026-12-23 11:58:38 EST — https://github.com/vllm-project/vllm/pull/75909  
+Source: merge commit `c966421`, 2026-12-23 16:58:38 UTC — https://github.com/vllm-project/vllm/commit/c966421b26cc6fbb0bbaffdd97eaf24235f0a099
 
-**Also noted — SGLang adds SM120 W8A8/W4A8 MoE support via HPC-Ops (#57991)**  
-Event: merged 2026-12-23 02:45:01 UTC (2026-12-22 21:45:01 EST). Ledger: `sglang-1220-pm2` (prior SM120 work).
+**llama.cpp overlaps MoE shared-expert work with in-graph cache fills**  
+Event: merged 2026-12-23 11:48:10 EST (PR #35512; commit `19941f0`).
 
-The opt-in `--moe-runner-backend hpc_ops` path extends to RTX PRO Blackwell SM120 for 128-block FP8/MXFP8 and MXFP4 experts. Contributor benchmarks on 4× RTX PRO 5000 report +5.8–14.4% output tok/s versus other runnable backends, with GSM8K accuracy within run-to-run noise.
+The CUDA graph optimizer reorders independent nodes so shared-expert computation can overlap asynchronous cache fills, with a `GGML_CUDA_CACHE_OVERLAP` toggle for A/B testing. Contributor benchmarks on Qwen3.5-35B-A3B showed bit-exact output and gains of about 1.3% at 3300 MiB CPU share and 1.4% at 12000 MiB on an RTX PRO 6000 Blackwell.
 
-Source: SGLang PR #57991, merged 2026-12-23 02:45:01 UTC — https://github.com/sgl-project/sglang/pull/57991
+**Why it matters:** The change targets MoE inference latency, especially where shared experts are larger or bandwidth is lower, but the author explicitly did not test Windows or larger shared-expert models.
 
-**Also noted — llama.cpp fixes Adreno 850 MoE expert matmuls (#35601)**  
-Event: merged 2026-12-23 06:55:54 UTC (01:55:54 EST). Ledger: `llamacpp-1220-pm2` (prior Adreno 850 work).
+Source: llama.cpp PR #35512, merged 2026-12-23 11:48:10 EST — https://github.com/ggml-org/llama.cpp/pull/35512  
+Source: merge commit `19941f0`, 2026-12-23 16:48:10 UTC — https://github.com/ggml-org/llama.cpp/commit/19941f014d1a8c208eaf4524995edd0a113c6fa7
 
-The one-warp `mul_mat_id` tile avoids the shared-memory check that disabled MoE expert matmuls and fell back to CPU on Adreno 850. The contributor reports granite-3b MoE improving from 191 to 638 t/s at pp512 and from 21 to 57 t/s at tg128.
+**SGLang merges UMT5/T5 diffusion text-encoder optimizations**  
+Event: merged 2026-12-23 11:28:03 EST (PR #60906; commit `34a2721`).
 
-**Why it matters:** This restores GPU execution for MoE expert matmuls on Adreno 850; the speedups are contributor-reported.
+The PR fuses T5 LayerNorm and gate/up projections, extends TP-local relative-bias handling, and batches positive/negative CFG text encoding. It reports bitwise BF16 parity and a contributor-measured text-encoding latency reduction from 63.81 ms to 33.10 ms (about 1.9×) on 2× H200 with Wan2.2.
 
-Source: llama.cpp PR #35601, merged 2026-12-23 06:55:54 UTC — https://github.com/ggml-org/llama.cpp/pull/35601
+**Why it matters:** This improves diffusion/multimodal serving paths, but the result is hardware-specific and should not be extrapolated to consumer GPUs.
+
+Source: SGLang PR #60906, merged 2026-12-23 11:28:03 EST — https://github.com/sgl-project/sglang/pull/60906  
+Source: merge commit `34a2721`, 2026-12-23 16:28:03 UTC — https://github.com/sgl-project/sglang/commit/34a2721af9f3104a1acdb57d714d85207988ec0d
 
 ## Agent tools
 
-**Freehands v0.1.0 ships its initial open-source release**  
-Event: released 2026-12-22 23:02:48 UTC (18:02:48 EST); HN submission 2026-12-23 03:00:31 UTC (2026-12-22 22:00:31 EST).
-
-Freehands is a cross-platform Rust harness with pluggable code modes (including OCaml/Shexp, C++, and SQL/DuckDB), stateful code notebooks, automatic language selection, and a peering protocol for agents sharing a project directory. The author reports roughly 70% fewer tokens and 50% faster completion on DABstep-like SQL tasks, plus faster peered-agent completion in their benchmarks; these are self-reported results, not independent verification.
-
-**Why it matters:** Code-mode languages can reduce harness overhead and let agents operate directly on data or compiled code; shared-directory peering may help local multi-agent workflows but warrants file-lock and permission review.
-
-**Local inference:** Runs locally and can use a GPU, but it is agent tooling rather than a model release or hardware-specific inference engine.
-
-Sources:
-- Freehands v0.1.0 “Initial OSS Release,” published 2026-12-22 23:02:48 UTC — https://github.com/zachgrayio/freehands/releases/tag/v0.1.0
-- Freehands repository/README — https://github.com/zachgrayio/freehands
-- HN “Show HN: Freehands,” submitted 2026-12-23 03:00:31 UTC — https://news.ycombinator.com/item?id=51017780
+No new agent-framework or tooling release met the in-window disclosure and ledger checks. In-window HN submissions for zori and Catervas were re-coverage of releases published before 07:00 EST, so they were excluded.
 
 ## AI security and governance
 
-**Update on previously reported S.6088: Trump leaves the AI-chip export bill unsigned**  
-Event: CNBC coverage timestamped 2026-12-22 17:15 EST (syndicated copy; CNBC X post 17:22 EST). Ledger: `update:s6088-house-calendar`.
+**InfraTrust Pulse December 2026 maps AI-agent-assisted attacks to edge devices**  
+Event: report published 2026-12-23; BleepingComputer coverage at 10:00 AM EST.
 
-Trump said “We’ll see” when asked whether he would sign the Export Controls Modernization Act of 2026. Congress.gov shows Senate passage on Dec20, House passage 331–0 on Dec21, and presentation to the President on Dec21; the bill was not yet law. The text would require licenses for covered/restricted integrated-circuit exports to countries of concern, 15-day congressional notification before covered licenses, a 60-day rule for remote/cloud access, and security mechanisms for chips sent abroad.
+InfraTrust's December Pulse says its 2026 review covered 141 advisories and 4,499 vulnerabilities, with 15 of 22 KEV additions tied to AI-agent campaigns. It also describes Artex activity against more than 1,000 edge devices, 320 Artifactory servers and 130 aerospace/defense organizations, using four nodes.
 
-**Why it matters:** The in-window development is the pending signing decision, not the earlier congressional votes. It could affect AI-chip supply chains and remote-access controls, with China and European objections still unresolved.
+**Why it matters:** AI agents are being used to automate reconnaissance and exploitation at scale, making edge devices and self-hosted infrastructure priority targets for defenders.
 
-**Local inference:** No direct local-inference connection; relevant to hardware supply-chain policy.
+Source: InfraTrust Pulse, December 2026 — https://pulse.infra-trust.org/december-2026/  
+Source: BleepingComputer, 2026-12-23 10:00 AM EST — https://www.bleepingcomputer.com/news/security/ai-powered-artex-attacks-target-us-chipmakers-federal-agencies/
 
-Sources:
-- CNBC, “Trump leaves open whether he’ll sign AI chip export control bill,” 2026-12-22 17:15 EST (syndicated timestamp) — https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html
-- StocksTracker syndicated copy with timestamp — https://www.stockstracker.com/mobile/articles/304898
-- The Hill, “Trump caught between Congress and China in high-stakes chip fight,” 2026-12-23 — https://thehill.com/homenews/administration/6298447-trump-chip-export-bill-china/
-- Congress.gov S.6088 actions — https://www.congress.gov/bill/119th-congress/senate-bill/6088/actions
+**Open-source AI backers organize for a Washington fight**  
+Event: Semafor article published 2026-12-23 10:35 AM EST.
 
-**Update on previously reported Ivanti/Storm-3429: Microsoft documents app-secret persistence**  
-Event: Microsoft Security Blog published 2026-12-23 03:35:12 UTC (2026-12-22 22:35:12 EST); THN coverage 2026-12-23 08:06:55 UTC (03:06:55 EST). Ledger: `missed:ivanti-itsm-ai-attack`.
+A loose coalition involving Conner Brown and the Finney Foundation, Hugging Face CEO Clément Delangue, the DeFi Education Fund, the Open Intelligence Foundation and Mozilla is organizing to educate incoming Congress and counter frontier-lab lobbying. The article says the group is concerned about bills such as the TRACE Act and antitrust scrutiny of Hugging Face's sale to Nvidia.
 
-Microsoft says Storm-3429 used valid Ivanti-linked app secrets to obtain app-only tokens, then added client secrets and certificates to other applications/service principals between Dec18–21 and later signed in with them. Verified new secrets expire in December 2028 and certificates in January 2027; where applications had Azure access, the actor retrieved storage-account keys and AKS admin credentials and searched mailboxes for passwords, secrets, VPN, SQL, and API-key material.
+**Why it matters:** Open-weight and open-source AI advocates may become a more organized political counterweight as frontier labs lobby on regulation and model access.
 
-**Why it matters:** Rotating the original Ivanti credentials alone is insufficient; organizations need to audit app registrations/service principals and preserve relevant Graph and Entra audit logs.
+Source: Semafor, 2026-12-23 10:35 AM EST — https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight  
+Source: CryptoBriefing, 2026-12-23 11:15 AM EST — https://cryptobriefing.com/open-source-ai-coalition-lobbies-congress/
 
-**Local inference:** No direct local-inference connection; relevant to AI-agent and cloud-identity security.
+**Update on previously reported METR assessment: Redwood publishes a detailed critique**  
+Event: Redwood post dated 2026-12-23 (Techmeme timestamp 11:40 AM EST); original METR reports were published 2026-12-22 and are already in the ledger.
 
-Sources:
-- Microsoft Security Blog, “Storm-3429 uses AOFs and targets Ivanti integration credentials…,” published 2026-12-23 03:35:12 UTC — https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/
-- The Hacker News, “Hackers Behind Ivanti Breach Signed In to Microsoft Tenants Using App Secrets They Created,” 2026-12-23 08:06:55 UTC — https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html
+Redwood Research's Buck Shlegeris argues that METR's Model 7 assessment shows no-CoT reasoning can solve every December 2026 Putnam problem and produce a working multi-step exploit in 40 out of 40 tries. The post also says Anthropic walked back key claims and disputes parts of METR's interpretation.
+
+**Why it matters:** This is new in-window analysis of a previously reported event, not a new model release; it sharpens the debate over monitoring, control and the reliability of agent evaluations.
+
+Source: Redwood Research, 2026-12-23 — https://blog.redwoodresearch.org/p/my-personal-takes-on-metrs-alignment  
+Source: METR, 2026-12-22 — https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/
 
 ## Coverage notes
-- Verified 7 items: 2 new (XPress, Freehands) and 5 material updates on previously reported events (Ergo, SM120, Adreno 850, S.6088, Ivanti). Counting unit: underlying events, not source URLs.
-- Ledger dedupe count for candidates encountered in this pass: 5 suppressed as already reported (earlier Ivanti incident, S.6088 congressional passage, METR sabotage assessment, OpenAI safety-cases update, Superhuman settlement). The updates above are labeled and not counted as new.
-- Out-of-window exclusions: ServiceNow CVE-2026-138442 (CVE/advisory Dec16–17; KEV added Dec22 12:44 EST), Node.js CVE-2026-143945 (disclosed/fixed Dec17), Anthropic OSS Scanner (primary page Dec22; Unite.ai timestamp 13:24 EST), Epoch AI laptop-open-model analysis (X posts 15:46 EST), Anthropic crypto-notes (repo pushed 14:17 EST), Fireworks Flex/Spot (16:54 EST), and Cloudflare Autonomous WAF (16:12 EST). These were not counted as new.
-- No new closed- or open-weight model release was verified in-window; the model-related items are serving/engine updates. NVIDIA Dory2.0 GGUF was created before the window.
-- Community/index notes: HN Algolia and GitHub PR/release APIs were used. Reddit RSS attempts returned 404/429, and several general news feeds were unavailable.
+
+- Verified count: **7 items** — 6 new events and 1 update on a previously reported event. Counting unit: underlying event or merged PR; no syndicated copy is counted separately.
+- Ledger dedupe: **7 candidates suppressed as already reported** — S.6088 export package; the two original METR assessment entries; Ivanti/Storm-3429; OpenAI safety cases; Superhuman settlement; and Vercel/LeaderboardCoup skills. The new Redwood critique is included only as an update on the METR entries.
+- No new closed-weight or open-weight model release was verified in-window. The local-inference coverage is limited to engine changes.
+- Out-of-window re-coverage was excluded, including the Hunt.io aerospace report dated 2026-12-21, zori v0.8.3 at 03:17 EST, Catervas v0.1.12 on 2026-12-22, and the Snyk/Depthfirst reports dated 2026-12-22.
+- Reddit's anonymous backend was unavailable (403/404); some search and redirect fetches failed. Contributor benchmarks on GitHub were read but not independently reproduced.
