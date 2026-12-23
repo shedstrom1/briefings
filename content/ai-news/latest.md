@@ -1,96 +1,74 @@
-# AI News Briefing — December 23, 2026 (12:00 ET)
+# AI News Briefing — December 23, 2026, 17:00 ET
 
-Window: 2026-12-23 07:00–12:00 EST (previous fire → current fire; ET).
+Window: 2026-12-23 12:00–17:00 EST (previous fire → now; new items only).
 
-## TL;DR
-
-- **Local inference:** llama.cpp's GLU in-place merge cuts CUDA compute-buffer memory by 21–23% in contributor tests, with speed unchanged; vLLM also merges a KV-offload scheduling fix.
-- **Security:** InfraTrust's December Pulse links AI-agent-assisted campaigns to edge devices and self-hosted infrastructure, with 15 of 22 KEV additions tied to AI-agent campaigns.
-- **Governance:** Open-source AI advocates involving Hugging Face, Mozilla and the Finney Foundation are organizing to educate incoming Congress and counter frontier-lab lobbying.
-- **Update:** Redwood Research publishes a detailed critique of the already-reported METR Anthropic assessments, including new no-CoT capability claims.
+- **Hermes Agent v1.1.0** adds a Python plugin SDK beta, multi-step computer use, faster voice/compaction, and stricter skill and permission controls; it also adds Inkling 2 Mini as a local choice for 16 GB GPUs.
+- **Baseten** publishes prefill-only serving engineering for five open decision models (2B–31B), targeting 30–100 ms decisions with horizontal scaling.
+- **DoiT's** 11-model, 1,320-attempt test finds code graphs cut navigation inference cost by 18.6–24.9%, but patch cost per pass rises.
+- **OpenAI** posts detailed federal AI agency principles, including capability limits and inspection; this is an update to the December 15 pitch.
+- **Just missed:** a critical LiteLLM proxy_admin/custom_code chain disclosed December 18 and re-covered today.
 
 ## Models and local inference
 
-**llama.cpp computes GLU in place, reducing CUDA compute-buffer memory**  
-Event: merged 2026-12-23 11:48:38 EST (PR #34944; commit `fea8bb7`).
+**Baseten details prefill-only inference for open decision models** — Event date: 2026-12-23 12:06 EST (published 17:06:31 UTC).
 
-The change lets GLU output reuse its gate input's memory and also fixes the fused CUDA gate/up/GLU path to keep only the matmul inputs alive. In the contributor's RTX 3060 tests, compute-buffer memory fell 21–23% across several 8B and 20B models, while speed was unchanged within noise and outputs remained unchanged.
+Baseten published a production serving guide for its open decision-model family: bison-1 (31B), mammoth-1 (27B), groundhog-1 (26B A4B MoE), elephant-1 (9B), and joey-1 (2B). The key serving change is that decision models use only prefill—there is no decode phase—so the decision is produced directly from prefill. Baseten says block-bidirectional attention prevents normal KV-cache reuse, but processing the state once per request avoids state_tokens × question_count cost; production targets are 30–100 ms with single H100/B200 FP8 and horizontal scaling.
 
-**Why it matters:** This is a memory-footprint optimization, not a speedup.
+**Why it matters:** Decision models used for routing, navigation, and labeling have different inference economics from generative LLMs.
 
-Source: llama.cpp PR #34944, merged 2026-12-23 11:48:38 EST — https://github.com/ggml-org/llama.cpp/pull/34944  
-Source: merge commit `fea8bb7`, 2026-12-23 16:48:38 UTC — https://github.com/ggml-org/llama.cpp/commit/fea8bb72b5dce8f371f9278e7bb503263f060889
+**Local inference:** Weights can be downloaded for self-hosting.
 
-**vLLM merges a KV-offload scheduling fix for blocked requests**  
-Event: merged 2026-12-23 11:58:38 EST (PR #75909; commit `c966421`).
-
-The PR skips the offload commit while a CPU-tier hit cannot fit in free GPU blocks and every hit key is readable in CPU, avoiding repeated pin/unpin work on every scheduler step. In the contributor's H200 setup with Qwen3-8B, blocked-request TTFT fell from 86.9 s to 39.8 s for the CPU tier and from 93.7 s to 40.5 s with CPU+P2P; these are contributor-reported results, not independent benchmarks.
-
-**Why it matters:** It reduces scheduler overhead when prefix-cache hits wait for GPU blocks, which is relevant to deployments using CPU KV offload.
-
-Source: vLLM PR #75909, merged 2026-12-23 11:58:38 EST — https://github.com/vllm-project/vllm/pull/75909  
-Source: merge commit `c966421`, 2026-12-23 16:58:38 UTC — https://github.com/vllm-project/vllm/commit/c966421b26cc6fbb0bbaffdd97eaf24235f0a099
-
-**llama.cpp overlaps MoE shared-expert work with in-graph cache fills**  
-Event: merged 2026-12-23 11:48:10 EST (PR #35512; commit `19941f0`).
-
-The CUDA graph optimizer reorders independent nodes so shared-expert computation can overlap asynchronous cache fills, with a `GGML_CUDA_CACHE_OVERLAP` toggle for A/B testing. Contributor benchmarks on Qwen3.5-35B-A3B showed bit-exact output and gains of about 1.3% at 3300 MiB CPU share and 1.4% at 12000 MiB on an RTX PRO 6000 Blackwell.
-
-**Why it matters:** The change targets MoE inference latency, especially where shared experts are larger or bandwidth is lower, but the author explicitly did not test Windows or larger shared-expert models.
-
-Source: llama.cpp PR #35512, merged 2026-12-23 11:48:10 EST — https://github.com/ggml-org/llama.cpp/pull/35512  
-Source: merge commit `19941f0`, 2026-12-23 16:48:10 UTC — https://github.com/ggml-org/llama.cpp/commit/19941f014d1a8c208eaf4524995edd0a113c6fa7
-
-**SGLang merges UMT5/T5 diffusion text-encoder optimizations**  
-Event: merged 2026-12-23 11:28:03 EST (PR #60906; commit `34a2721`).
-
-The PR fuses T5 LayerNorm and gate/up projections, extends TP-local relative-bias handling, and batches positive/negative CFG text encoding. It reports bitwise BF16 parity and a contributor-measured text-encoding latency reduction from 63.81 ms to 33.10 ms (about 1.9×) on 2× H200 with Wan2.2.
-
-**Why it matters:** This improves diffusion/multimodal serving paths, but the result is hardware-specific and should not be extrapolated to consumer GPUs.
-
-Source: SGLang PR #60906, merged 2026-12-23 11:28:03 EST — https://github.com/sgl-project/sglang/pull/60906  
-Source: merge commit `34a2721`, 2026-12-23 16:28:03 UTC — https://github.com/sgl-project/sglang/commit/34a2721af9f3104a1acdb57d714d85207988ec0d
+Source: Baseten, Philip Kiely, published 2026-12-23T17:06:31Z, https://www.baseten.co/blog/inference-engineering-for-decision-models/
 
 ## Agent tools
 
-No new agent-framework or tooling release met the in-window disclosure and ledger checks. In-window HN submissions for zori and Catervas were re-coverage of releases published before 07:00 EST, so they were excluded.
+**Hermes Agent v1.1.0 — The Marquee Release** — Event date: 2026-12-23 15:36 EST (GitHub release 20:36:48 UTC).
+
+The release adds the `hermes_sdk` Python plugin SDK beta, multi-step computer use (up to 16 clicks/keystrokes), voice chat with first words in 1.2–2.2 seconds, background compaction in about 0.1 seconds, goals up to 250 turns, remote machines, and per-tool allow/ask/deny controls. It also removes skills.sh and ClawHub as skill sources and refuses revoked skills, with several security-relevant default changes.
+
+**Why it matters:** This is a broad agent-platform update, not just a feature bump: plugin extensibility, computer-use autonomy, and permission hardening all change together. The release notes explicitly add Inkling 2 Mini as a new local choice for 16 GB GPUs and say local-model engines download only when needed.
+
+Source: NousResearch/hermes-agent, GitHub release v1.1.0, published 2026-12-23T20:36:48Z, https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.0
+
+**DoiT tests code graphs for AI coding-agent inference costs** — Event date: 2026-12-23 14:12 EST (published 19:12:04.976Z; modified 20:48:03.809Z).
+
+Across 11 models and 1,320 attempts, an optional code graph made finding and tracing code 18.6–24.9% cheaper per correct answer. For patches, file search cost $10.2794 for 110 passing patches versus $9.8626 for 100 with the graph—9.34¢ versus 9.86¢ per pass, a 5.5% increase.
+
+**Why it matters:** Code graphs help navigation more than editing. The result argues for using graphs selectively for dependency tracing rather than assuming they reduce every agent workload's inference bill.
+
+Source: DoiT, Vadim Solovey, published 2026-12-23T19:12:04.976Z, https://www.doit.com/blog/code-graphs-cut-inference-costs
+
+**Hookclamp: zero-dependency deterministic guardrails for coding agents** — Event date: repository created 2026-12-23 16:34 EST (21:34:25Z); HN submission 16:59 EST.
+
+Hookclamp is a pure Node.js ESM project with dual-runtime hooks for Antigravity and Claude Code, read/write/git boundaries, compact verification gates, documentation parity checks, and fail-closed open-core export. It is MIT-licensed and has no runtime dependencies or telemetry.
+
+**Why it matters:** It is a small local option for deterministic agent policy enforcement without adding a dependency stack.
+
+Source: minh27ten/hookclamp, repository created 2026-12-23T21:34:25Z, https://github.com/minh27ten/hookclamp
+Source: Hacker News, submitted 2026-12-23T21:59:38Z, https://news.ycombinator.com/item?id=51029505
 
 ## AI security and governance
 
-**InfraTrust Pulse December 2026 maps AI-agent-assisted attacks to edge devices**  
-Event: report published 2026-12-23; BleepingComputer coverage at 10:00 AM EST.
+**Update on previously reported: OpenAI details federal AI agency principles** — Event date: 2026-12-23 15:56 EST (X post 20:56:00.567Z). Ledger entry: `openai-agency-pitch` (2026-12-15).
 
-InfraTrust's December Pulse says its 2026 review covered 141 advisories and 4,499 vulnerabilities, with 15 of 22 KEV additions tied to AI-agent campaigns. It also describes Artex activity against more than 1,000 edge devices, 320 Artifactory servers and 130 aerospace/defense organizations, using four nodes.
+OpenAI's principles say a federal agency should focus exclusively on the handful of companies developing the most advanced AI systems and only on systems reasonably capable of causing catastrophic harm. It should set common capability limits with safety-case requirements for advancing beyond them, inspect development with safeguards for evaluator objectivity, and eventually limit how smart AI can be relative to people. OpenAI also favors a national framework over state-by-state rules and eventual international standards.
 
-**Why it matters:** AI agents are being used to automate reconnaissance and exploitation at scale, making edge devices and self-hosted infrastructure priority targets for defenders.
+**Why it matters:** This is a material update to the December 15 agency pitch: it adds a dual mandate of safety and access, explicit capability ceilings, and inspection authority.
 
-Source: InfraTrust Pulse, December 2026 — https://pulse.infra-trust.org/december-2026/  
-Source: BleepingComputer, 2026-12-23 10:00 AM EST — https://www.bleepingcomputer.com/news/security/ai-powered-artex-attacks-target-us-chipmakers-federal-agencies/
+Source: Sam Altman (@sama), X post, 2026-12-23 15:56 EST, https://x.com/sama/status/2135841878721589325
+Source: Associated Press via DC News Now, prior pitch, 2026-12-15 12:20 EST, https://www.dcnewsnow.com/news/tech-news/ap-technology/ap-openais-leaders-are-pushing-for-a-new-federal-agency-to-regulate-ai-tech/
 
-**Open-source AI backers organize for a Washington fight**  
-Event: Semafor article published 2026-12-23 10:35 AM EST.
+**Just missed the window: LiteLLM critical proxy_admin/custom_code chain** — Event date: 2026-12-18; re-covered in-window on 2026-12-23 at 12:33 EST.
 
-A loose coalition involving Conner Brown and the Finney Foundation, Hugging Face CEO Clément Delangue, the DeFi Education Fund, the Open Intelligence Foundation and Mozilla is organizing to educate incoming Congress and counter frontier-lab lobbying. The article says the group is concerned about bills such as the TRACE Act and antitrust scrutiny of Hugging Face's sale to Nvidia.
+GHSA-pr9m-xfj5-j534 (critical unauthenticated proxy_admin takeover via failed-authentication spend-log query injection) and GHSA-w3rf-r5cc-8jcg (authenticated spend-log query injection to proxy_admin and custom_code sandbox escape) were published December 18. HN re-covered them today as a combined arbitrary-code-execution path in the wild. Patched versions are 1.108.21/1.111.1 for the unauthenticated path and 1.108.33/1.112.9/1.113.7/1.114.1 for the authenticated chain.
 
-**Why it matters:** Open-weight and open-source AI advocates may become a more organized political counterweight as frontier labs lobby on regulation and model access.
-
-Source: Semafor, 2026-12-23 10:35 AM EST — https://www.semafor.com/article/12/23/2026/open-source-ai-backers-are-organizing-for-a-washington-fight  
-Source: CryptoBriefing, 2026-12-23 11:15 AM EST — https://cryptobriefing.com/open-source-ai-coalition-lobbies-congress/
-
-**Update on previously reported METR assessment: Redwood publishes a detailed critique**  
-Event: Redwood post dated 2026-12-23 (Techmeme timestamp 11:40 AM EST); original METR reports were published 2026-12-22 and are already in the ledger.
-
-Redwood Research's Buck Shlegeris argues that METR's Model 7 assessment shows no-CoT reasoning can solve every December 2026 Putnam problem and produce a working multi-step exploit in 40 out of 40 tries. The post also says Anthropic walked back key claims and disputes parts of METR's interpretation.
-
-**Why it matters:** This is new in-window analysis of a previously reported event, not a new model release; it sharpens the debate over monitoring, control and the reliability of agent evaluations.
-
-Source: Redwood Research, 2026-12-23 — https://blog.redwoodresearch.org/p/my-personal-takes-on-metrs-alignment  
-Source: METR, 2026-12-22 — https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/
+Source: GitHub Advisory GHSA-pr9m-xfj5-j534, published 2026-12-18, https://github.com/BerriAI/litellm/security/advisories/GHSA-pr9m-xfj5-j534
+Source: GitHub Advisory GHSA-w3rf-r5cc-8jcg, published 2026-12-18, https://github.com/BerriAI/litellm/security/advisories/GHSA-w3rf-r5cc-8jcg
+Source: Hacker News re-coverage, 2026-12-23T17:33:10Z, https://news.ycombinator.com/item?id=51026157
 
 ## Coverage notes
 
-- Verified count: **7 items** — 6 new events and 1 update on a previously reported event. Counting unit: underlying event or merged PR; no syndicated copy is counted separately.
-- Ledger dedupe: **7 candidates suppressed as already reported** — S.6088 export package; the two original METR assessment entries; Ivanti/Storm-3429; OpenAI safety cases; Superhuman settlement; and Vercel/LeaderboardCoup skills. The new Redwood critique is included only as an update on the METR entries.
-- No new closed-weight or open-weight model release was verified in-window. The local-inference coverage is limited to engine changes.
-- Out-of-window re-coverage was excluded, including the Hunt.io aerospace report dated 2026-12-21, zori v0.8.3 at 03:17 EST, Catervas v0.1.12 on 2026-12-22, and the Snyk/Depthfirst reports dated 2026-12-22.
-- Reddit's anonymous backend was unavailable (403/404); some search and redirect fetches failed. Contributor benchmarks on GitHub were read but not independently reproduced.
+- Verified entries: 6 total — 5 in-window entries (4 new and 1 update) plus 1 missed footnote. Counting unit: report entries, not source URLs.
+- Ledger dedupe: 12 candidates suppressed as already reported — InfraTrust Pulse, Semafor open-source coalition, Redwood/METR update, four engine PRs (llama.cpp PR-34944 and PR-35512, vLLM PR-75909, SGLang PR-60906), Muse Realtime Voice, Nvidia chip ownership/revenue share, two METR assessments, and the Axios/Zhang encryption re-coverage.
+- In-window re-coverages of pre-window disclosures were excluded and are not included in the verified count.
+- Discovery spanned Techmeme, HN Algolia, GitHub releases/APIs, Hugging Face, CISA, BleepingComputer, and first-party blogs. Reddit's anonymous feed returned HTTP 404; no Reddit items were verified. Several candidate pages were blocked or date-only and were not counted. GitHub bot CI prereleases were excluded; Hermes v1.1.0 was the only human-tagged in-window release found.
