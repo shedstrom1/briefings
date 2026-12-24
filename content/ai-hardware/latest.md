@@ -1,72 +1,82 @@
-# AI Hardware & Local Models Brief — December 24 Midday
+# AI Hardware & Local Models Brief — December 24 Evening
 
-**Window:** 2026-12-24 10:06 EST → 2026-12-24 12:46 EST (previous completed fire → now; new items only)
+**Window:** 2026-12-24 12:46 EST → 2026-12-24 17:46 EST (previous completed fire → helper now; new items only)
 
 **TL;DR**
-- Loyal Puli 1.5 adds a 7.6 GB TQ1_G GGUF with a required llama.cpp patch, plus an Apple Silicon `puli_mlx.py` runner; M5 Max 48 GB results are 40.7 tok/s for TQ1_G and 54 tok/s for the packed runner.
-- SGLang merges Mistral 5 Nano/Flash support and a block-16 FP4 KV-cache path that avoids full-pool dequantization; B300/H200 author benchmarks show large gains.
-- vLLM's GLM-5.4 recipe adds H200 FP8 default and Blackwell NVFP4 variants; llama.cpp improves RTX Spark Vulkan memory placement, while Unsloth adds packed NVFP4 GGUF training and an R9700 MTP speedup.
+- Apple's 24GB iMac M6 runs Qwen4 and Glimmer 1.5 with Splash and SSD expert streaming; 3-bit MoE works on Metal, while 4-bit still hits memory pressure.
+- NOCA 1.2 E2B brings a small computer-use model and day-one GGUF to 4–8GB GPUs, with improved safety/loop metrics but mixed task results.
+- FEVM's FNPH1 reaches retail from $1,599 with Panther Lake, Arc B390 and OCuLink for external-GPU inference.
+- Unsloth lands Radeon INT8 LoRA, native GGUF LoRA and Wan 2.2 5B memory reductions; llama.cpp and vLLM also merge OpenCL and multimodal changes.
 
 ## AI hardware and silicon
-No new hardware/silicon event met both the event-date and ledger gates. The Arm Hackintosh/AMD Metal-driver story is footnoted below because its primary publication was six minutes before the window.
+
+**FEVM FNPH1 reaches retail from $1,599 with Panther Lake and OCuLink** — 2026-12-24 13:48 EST
+FEVM's FNPH1 is now listed by MinixPC from $1,599 for the 32GB model without an SSD, $1,699 with 1TB and $1,799 with 2TB; the 64GB version starts at $2,099 and reaches $2,699 with 4TB. It uses a Core Ultra X7 358H with 12 Xe3 graphics cores, 32/64GB soldered LPDDR5X-8533/9600, a 19.5mm chassis and OCuLink, 10GbE/2.5GbE and Wi-Fi 7. This is a new retail availability/pricing event, not the system's earlier November disclosure.
+**Why it matters:** A thin Panther Lake box with OCuLink gives local-AI buyers an integrated-graphics option and a direct path to an external GPU; the 64GB/2TB configuration is $200 below the comparable Khadas Mind Pro listed by VideoCardz.
+**Local inference:** Integrated Arc B390 graphics, 32/64GB unified memory, or OCuLink for an external GPU; from $1,599.
+Source: VideoCardz, 2026-12-24 18:48 GMT (13:48 EST), https://videocardz.com/newz/fevms-2cm-thick-panther-lake-mini-pc-launches-at-1599-with-32gb-memory
+Source: SFFGeek, 2026-11-15 06:46 (earlier hardware coverage), https://sffgeek.com/2026/11/15/fevm-fnph1-panther-lake-mini-pc/
+
+**Apple iMac M6 24GB runs Qwen4 and Glimmer 1.5 with Splash and SSD expert streaming** — 2026-12-24 13:00:12 EST
+ServeTheHome tested a 12-core CPU/12-core GPU iMac with 24GB unified memory. Qwen4-35B-A3B 3-bit ran on Metal; 4-bit could not run entirely on Metal and used the CPU for experts in the first eight layers, with variable speed. Splash 1.9.0 with DFlash2 streamed routed experts and the n-gram table from SSD and was much faster, especially with 4-bit; Glimmer 1.5 30B also showed shorter 8K prefill waits and strong decode with Splash.
+**Why it matters:** This is a new hardware benchmark, not a new model release. It shows that 24GB Apple Silicon can run newer local models with SSD expert streaming, but MoE memory pressure remains a constraint.
+**Local inference:** 24GB unified M6 iMac; Qwen4-35B-A3B 3/4-bit and Muse Glimmer 1.5 30B with llama.cpp b13007, Splash 1.9.0/DFlash2 and oMLX.
+Source: ServeTheHome, 2026-12-24 18:00:12 UTC (13:00:12 EST), https://www.servethehome.com/running-qwen4-35b-a3b-and-meta-glimmer-1-5-on-the-apple-imac-m6-24gb/
+Source: ServeTheHome WP API timestamp, https://www.servethehome.com/wp-json/wp/v2/posts?search=Qwen4
 
 ## Model releases
-**Update on previously reported: Loyal Puli 1.5 adds TQ1_G GGUF and an Apple Silicon runner** — 2026-12-24 10:23–10:29 EST
-Loyal added `Loyal-Puli-1.5-30B-TQ1_G.gguf` and `llama.cpp-puli-tq1g.patch` at 10:23:12 EST, then added `puli_mlx.py` for Apple silicon at 10:29:08 EST. TQ1_G is 7.6 GB, retains 99.4% of the 16-bit model's top tokens with mean KL 0.0002, and requires the patch; the standard Q4_K_M–Q8_0 files had appeared earlier and are not counted as new. On an M5 Max with 48 GB, TQ1_G generated 40.7 tok/s and prefilled 771 tok/s; the packed Mac runner generated 54 tok/s with 9.6 GB peak memory.
-**Why it matters:** This is a material update to the 10:06 edition's Loyal Puli 1.5 entry: it brings the 27.85B ternary model to a small GGUF and a Mac-native path without unpacking to 16 bits.
-**Local inference:** Patched llama.cpp b13449 with CPU/Apple Metal kernels for TQ1_G; `puli_mlx.py` on Apple silicon. The packed runner also supports one CUDA GPU; vLLM requires unpacking and about 56 GB free disk.
-Source: Loyal AI GGUF card, TQ1_G commit 2026-12-24T15:23:12Z, https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF
-Source: Loyal AI base card, Mac-runner commit 2026-12-24T15:29:08Z, https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B
-Source: HF commit API, https://huggingface.co/api/models/LoyalAI/Loyal-Puli-1.5-30B-GGUF/commits/main and https://huggingface.co/api/models/LoyalAI/Loyal-Puli-1.5-30B/commits/main
+
+**NOCA 1.2 E2B adds a small computer-use model and day-one GGUF** — 2026-12-24 15:45:57–15:46:25 EST
+The full weights and GGUF appeared within 28 seconds of each other. NOCA 1.2 E2B is an about-5B-parameter image-text model built on NOCA 1.0/Gemma 4 E2B, licensed CC BY-NC 4.0. The recommended UD-Q4_K_XL is 3.10GB plus a 986MB vision projector and targets 4–8GB GPUs; it is the first NOCA E2B release to pass the ≤5% false-refusal target on both core desktop (4.17%) and hard tests (3.23%), with loop-tracking failures down 89.7% versus NOCA 1.0. Results are mixed: hard-test completion rose from 23.9% to 34.6%, but core desktop/browser completion fell from 61.0% to 45.1%.
+**Why it matters:** This is a small local GUI-agent option with better safety and loop metrics, but not a uniform task-quality improvement. The optional SoloSpec sidecar measured 0.70–0.89×, so stock n-gram suffix lookup is the safer default.
+**Local inference:** 3.10GB UD-Q4_K_XL plus 0.986GB mmproj on 4–8GB GPUs or laptops; full BF16 weights are also available.
+Source: balllvin/NOCA-1.2-E2B, createdAt 2026-12-24T20:46:25Z, https://huggingface.co/balllvin/NOCA-1.2-E2B
+Source: balllvin/NOCA-1.2-E2B-GGUF, createdAt 2026-12-24T20:45:57Z, https://huggingface.co/balllvin/NOCA-1.2-E2B-GGUF
+Source: HF API, https://huggingface.co/api/models/balllvin/NOCA-1.2-E2B and https://huggingface.co/api/models/balllvin/NOCA-1.2-E2B-GGUF
 
 ## Community spins and quantizations
-**AtomicChat releases a 58.8 MB Hermes Agent LoRA for Muse Glimmer 1.5 30B** — 2026-12-24 10:20:36 EST (HF createdAt 15:20:36Z; last modified 10:35:20 EST)
-AtomicChat trained a rank-32 adapter on 640 scripted English/Russian demonstrations for file and coding tasks. Its six-task pilot was mixed: base and adapter each solved 3/6 but failed different tasks; the 46.2% output-token reduction applies only to three selected reruns, not a general advantage.
-**Why it matters:** The adapter is a small local tool-calling option, but the card does not establish a success-rate improvement.
-**Local inference:** 58.8 MB GGUF adapter with the 7.95 GB Atomic Chat GGUF base in llama.cpp, or PEFT weights with the BF16 base; trained on one NVIDIA GH200.
-Source: AtomicChat HF card/API, createdAt 2026-12-24T15:20:36Z, https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Hermes-Agent-LoRA
+
+**Uni-Merge DomainMix 16in1 gets a Q6_K GGUF for local inference** — 2026-12-24 16:48:19 EST
+The Q6_K GGUF conversion appeared in-window; the original about-5B-parameter checkpoint was created on 2026-12-22 at 20:45:17 EST, so this is a community quant artifact, not a new base release. Uni-Merge combines 16 open specialists through CADS-Flow with zero retraining or inference overhead; its card reports MATH-500 50.4→79.0, MMLU 57.0→83.0, GSM8K 75.4→94.0 and MMMU 40.4→56.3. The license is `other` because upstream terms, including OCRia-1 restrictions, are inherited.
+**Why it matters:** This is a training-free way to combine general and vertical specialists into one local model, but license inheritance and vision packaging need review.
+**Local inference:** Q6_K GGUF is about 3.56GB with 262K context, suitable for small-GPU/CPU class inference; the conversion card does not list a separate vision projector, so multimodal use is unverified.
+Source: inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1, createdAt 2026-12-23T01:45:17Z (2026-12-22 20:45:17 EST), https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1
+Source: rpatel622 Q6_K GGUF, createdAt 2026-12-24T21:48:19Z, https://huggingface.co/rpatel622/Uni-Merge-Qwen3.5-4B-DomainMix-16in1-Q6_K-GGUF
+Source: HF API, https://huggingface.co/api/models/rpatel622/Uni-Merge-Qwen3.5-4B-DomainMix-16in1-Q6_K-GGUF
 
 ## Inference software and benchmarks
-**SGLang fuses block-16 FP4 KV-cache decode and row-selective extend** — merged 2026-12-24 10:45:58 EST (#60612)
-The change stops dequantizing the entire KV pool on every decode/extend step and instead uses fused Triton decode and active-row gather/dequant kernels. On H200 NVL, the author reports up to 277× decode speedup in a synthetic long-context case and 19.9× cached-prefix extend p50 improvement in a Qwen3-0.6B server test; CUDA graph capture memory fell by 10.38 GB. These are author-reported, workload-specific results, not a general model speedup.
-**Why it matters:** FP4-MX KV caches can now scale with active sequence length rather than total pool capacity, reducing memory and latency for long-context serving.
-**Local inference:** NVIDIA H200 NVL and B300 SXM6 AC; non-MLA `fp4_mx_block16` pools. E4M3 compressed-QSA and DCP paths remain on existing code.
-Source: SGLang PR #60612, merged 2026-12-24T15:45:58Z, https://github.com/sgl-project/sglang/pull/60612
 
-**SGLang adds Mistral 5 Nano and Flash support** — merged 2026-12-24 11:42:12 EST (#60501)
-SGLang now supports NemoChonk-Nano-95B-A7B and NemoChonk-Flash-422B-A24B with Nemotron Shortcut reuse, Sparse MQA, MXFP4 routed experts and fused Blackwell kernels, including 1M context and MTP. On B300 SXM6 AC, the author reports Nano TP1 at 402.5 tok/s (614.8 with MTP3) and Flash TP4 at 329.1 tok/s (519.3 with MTP3).
-**Why it matters:** This gives self-hosted Mistral 5 users a native SGLang path with Blackwell-specific attention and MoE kernels rather than a generic fallback.
-**Local inference:** Nano on one Blackwell GPU (B300 TP1); Flash on four Blackwell GPUs (TP4). Not tested on RTX 5060 Ti or DGX Spark in this PR.
-Source: SGLang PR #60501, merged 2026-12-24T16:42:12Z, https://github.com/sgl-project/sglang/pull/60501
+**Unsloth keeps Radeon INT8 image models on LoRA loads** — merged 2026-12-24 14:13:07 EST (#25985)
+Selecting a LoRA no longer forces Auto to drop the ready-made INT8 file on Radeon cards. On an RX 9060 XT 16GB, FLUX.3 Klein later pictures with LoRA dropped from 25.6s to 12.5s; on Ryzen AI Max gfx1151, Qwen-Image-2.1 load with LoRA fell from 88–97s to 9–12s on Windows and from 15s to 4–5s on Linux, with only the LoRA downloaded instead of 14.2GB.
+**Why it matters:** This avoids 16-bit fallback, repeated INT8 builds and large downloads on 16GB RDNA and Strix Halo systems; Z-Image remains an exception.
+**Local inference:** RX 9060 XT/9070/9070 XT 16GB and Ryzen AI Max gfx1151; Linux and Windows with the Auto planner.
+Source: Unsloth PR #25985, merged 2026-12-24T19:13:07Z, https://github.com/unslothai/unsloth/pull/25985
 
-**Update on previously reported: vLLM GLM-5.4 recipe adds H200 FP8 and Blackwell NVFP4** — merged 2026-12-24 11:26:46 EST (#77499)
-The `glm54` image/recipe now defaults Hopper to `zai-org/GLM-5.4-FP8`, adds 8× H200 TP8, and offers `Inferact/GLM-5.4-NVFP4` on SM100/SM103 with a 529 GB VRAM minimum. On 8× H200, FP8 at concurrency 64 produced 1,386 output tok/s versus 1,215 for MXFP8+Humming and 1,105 for MXFP8+Marlin; FP8 KV increased capacity from 335K to 568K tokens but reduced high-concurrency throughput.
-**Why it matters:** This is an update to the previously reported GLM-5.4 deployment recipes, adding a faster Hopper default and a Blackwell quantization option without changing the base model.
-**Local inference:** 8× H200 TP8 for FP8; GB200/GB300 TP4 trays for NVFP4, with DFlash2/MTP validation. Datacenter-class, not a consumer-GPU recipe.
-Source: vLLM PR #77499, merged 2026-12-24T16:26:46Z, https://github.com/vllm-project/vllm/pull/77499
+**Unsloth enables LoRAs on Qwen-Image and Krea 2 GGUFs without a GPU** — merged 2026-12-24 14:15:07 EST (#25988)
+Native sd.cpp now accepts LoRAs for Qwen-Image, Qwen-Image-Edit and Krea 2 GGUFs, including 4-step Lightning adapters that were previously refused. On a 4-core/31GB CPU, Qwen-Image 2512 Q4_K_M with Lightning took 11.8 minutes for a sharp 4-step image; the old path errored, and the default 50-step guidance would take about 3.6 hours. Vulkan Radeon 8060S also worked, with 9.4s versus 7.5s without LoRA.
+**Why it matters:** This brings Lightning LoRA image editing to CPU-only and native-engine setups; Qwen-Image-Layered and MiniMax-H3-Image remain unsupported.
+**Local inference:** CPU-only/native sd.cpp and Vulkan Radeon 8060S; this is not a CUDA-only feature.
+Source: Unsloth PR #25988, merged 2026-12-24T19:15:07Z, https://github.com/unslothai/unsloth/pull/25988
 
-**llama.cpp improves Vulkan memory placement on RTX Spark** — merged 2026-12-24 10:55:29 EST (#35049)
-The Vulkan backend can use GPU-only system memory without host-coherent penalties when device-local memory is exhausted on RTX Spark Windows. With Qwen3.8-27B UD-Q4_K_M, the author reports +11.72% pp512 and +29.71% tg64 on a card with 4 GB dedicated GPU memory. The final edit removed DGX Spark changes after regression measurements, so this is not a DGX Spark fix.
-**Why it matters:** Better UMA memory-type selection can improve local inference on RTX Spark/N1X without changing the model.
-**Local inference:** RTX Spark Windows/N1X with Vulkan; DGX Spark changes were removed from the final PR.
-Source: llama.cpp PR #35049, merged 2026-12-24T15:55:29Z, https://github.com/ggml-org/llama.cpp/pull/35049
+**Unsloth cuts Wan 2.2 5B video memory by 1.4–2.8 GiB** — merged 2026-12-24 17:45:06 EST (#26085)
+The change stores one timestep row per frame instead of per token piece. On Radeon 8060S at 1280x704 for 5 seconds, guidance-off peak step memory fell from 3,055 to 1,564 MiB and guidance-on from 5,829 to 3,000 MiB, with identical output and essentially unchanged time. An RTX 2070 8GB was calculated to have about 1GB free versus 140MiB, but NVIDIA was not tested and the initial 7GiB precheck remains.
+**Why it matters:** This makes Wan 2.2 5B more plausible on 8GB-class cards, especially Radeon/Strix Halo, but NVIDIA validation is still pending.
+**Local inference:** Radeon 8060S/Ryzen AI Max 16-bit; RTX 2070 8GB calculated only.
+Source: Unsloth PR #26085, merged 2026-12-24T22:45:06Z, https://github.com/unslothai/unsloth/pull/26085
 
-**Unsloth enables packed NVFP4 GGUF loading and training for dense models** — merged 2026-12-24 12:35:50 EST (#25997)
-The loader now preserves NVFP4 weights instead of converting them to 16-bit, including ModelOpt `.input_scale` handling, merging, saving and GGUF export. On an RTX 3090 with Muse Glimmer 1.5 30B LoRA r=16 at 4,096 tokens/step, NVFP4 took 11.18 s/step with 22.4 GiB peak allocated memory, close to UD-Q4_K_XL's 11.00 s and 21.5 GiB.
-**Why it matters:** Dense NVFP4 GGUFs can remain packed during local fine-tuning instead of losing their memory advantage.
-**Local inference:** RTX 3090 and CPU; AMD cards, offload_layers and GRPO were not proven in the PR.
-Source: Unsloth PR #25997, merged 2026-12-24T17:35:50Z, https://github.com/unslothai/unsloth/pull/25997
+### Also noted
 
-**Unsloth adds an R9700 MTP speedup for Qwen3.8-27B** — merged 2026-12-24 11:54:08 EST (#25993)
-Studio enables `GGML_HIP_MMVQ_WIDE` and `GGML_HIP_MMVQ_MULTI` for Qwen3.8-27B and matching MTP files on Linux with a gfx1201 card and the whole model resident. Qwen3.8-27B UD-Q4_K_XL on one Radeon AI PRO R9700 improved from 49.9 to 56.1 tok/s on short prompts and 58.2 to 64.6 tok/s in chat, about 11% faster overall.
-**Why it matters:** This is a model-specific ROCm kernel path for MTP drafting on a 32 GB Radeon AI card.
-**Local inference:** Radeon AI PRO R9700 (gfx1201), Linux, whole model on card; requires llama.cpp after `b13656-mix-852f67f`. Windows, RX 9070 and other quants were not measured.
-Source: Unsloth PR #25993, merged 2026-12-24T16:54:08Z, https://github.com/unslothai/unsloth/pull/25993
+- **Unsloth Radeon 4-bit generation uses rocBLAS** — merged 2026-12-24 13:22:21 EST (#26001). On Radeon 8060S, Qwen3-0.6B 4-bit SFT improved from 406 to 376ms, packed SFT from 498 to 455ms and DPO from 482 to 447ms; 16-bit, NVIDIA and Windows are unchanged. **Local inference:** Radeon 8060S ROCm 7.13, 4/8-bit models. Source: https://github.com/unslothai/unsloth/pull/26001 (merged 2026-12-24T18:22:21Z)
+- **llama.cpp adds OpenCL F32 POOL_2D** — merged 2026-12-24 15:38:04 EST (#35763). This keeps Gemma 4 vision pooling on OpenCL instead of CPU fallback; final Adreno 850/840/619 tests were 129/75/1255us versus CPU 1.9/2.1/4.0ms, although some max-pool cases remain slower. **Local inference:** Intel Raptor Lake and Qualcomm Adreno 840/850/619 OpenCL. Source: https://github.com/ggml-org/llama.cpp/pull/35763 (merged 2026-12-24T20:38:04Z)
+- **llama.cpp adds OpenCL Q8_0 GET_ROWS** — merged 2026-12-24 17:07:34 EST (#32204). This enables stable-diffusion.cpp Q8_0 embeddings to run completely on OpenCL; X2-90 GET_ROWS went from 46 to 55 OK with MUL_MAT 3195/3195 unchanged. **Local inference:** Qualcomm X2-90 OpenCL, stable-diffusion.cpp Q8_0. Source: https://github.com/ggml-org/llama.cpp/pull/32204 (merged 2026-12-24T22:07:34Z)
+- **vLLM removes ERNIE-4.5-VL MoE routing sync** — merged 2026-12-24 14:07:50 EST (#75577). This removes the remaining GPU↔CPU sync for image prefill, but the author measured 0.5–1.3% slower end-to-end, so it is a synchronization/correctness change, not a speedup. **Local inference:** ERNIE-4.5-VL-28B-A3B with images, PP=1/2; no consumer-GPU benchmark. Source: https://github.com/vllm-project/vllm/pull/75577 (merged 2026-12-24T19:07:50Z)
 
 ## Just missed the window
-- **Arm Hackintosh with AMD RDNA3 Metal driver and LLM benchmarks** — published 2026-12-24 09:00 -0600 = 10:00 EST, six minutes before the window; HN re-surfaced it at 10:42 EST, which does not make the event in-window. Jeff Geerling's Thelio Astra/Ampere Altra Max setup uses the custom Windfall Metal driver for AMD RDNA3; an RX 580 on a Pi 5 beat the base M4 Mac mini on smaller LLMs such as Llama 3.2 3B, and an RX 6700 XT in the Astra beat an M4 Pro in Metal compute. **Local inference:** custom Arm macOS + AMD Metal driver; llama-bench also covered Qwen4 35B A3B. Source: Jeff Geerling article, https://www.jeffgeerling.com/blog/2026/thelio-astra-hackintosh-with-amd-gpu/; RSS timestamp, https://www.jeffgeerling.com/rss.xml; HN re-coverage, https://news.ycombinator.com/item?id=51039008
+
+- **MINIX EU738-AI Ultra** — X post 2026-12-24 10:04:41 EST (article 09:59 EST), before this window. The $2,499 Panther Lake mini PC has a Core Ultra X7 358H, Arc B390 with 12 Xe3 cores, 64GB LPDDR5X, OCuLink and a 3.8-inch status display. **Local inference:** integrated Arc B390/NPU with OCuLink for an external GPU. Source: VideoCardz, 2026-12-24 14:59 GMT, https://videocardz.com/newz/minix-launches-2499-panther-lake-mini-pc-with-64gb-ram-and-a-3-8-inch-display; X status, https://x.com/VideoCardz/status/2136115853032648940
 
 ## Coverage notes
-- **Verified:** 8 in-window report units (6 new + 2 updates), each with an in-window commit, merge or HF upload timestamp. One additional pre-window footnote is not counted.
-- **Ledger dedupe:** 8 candidates suppressed as already reported/repeat-missed; 2 were reported as updates (Loyal Puli 1.5 and GLM-5.4), and 6 were re-coverage/repeat-missed exclusions (Muse Glimmer base, Qwen4 base, NemoChonk base, Hy4.1 base, Ollama v0.40.26-rc1, SGLang v1.0.1).
-- **Dead ends/limits:** Reddit anonymous feed returned HTTP 404 on doctor and search. HF global API sweeps were partial because of the 40 KB cache cap; targeted official-org and community-author sweeps were used. HN GPU/local-LLM results were walked; no additional in-scope item passed the gate. TechPowerUp's JUPITER outage and chip-tool import stories, Tom's Hardware/Register/ServeTheHome items, and vendor newsrooms had no new in-scope event in this window. Web search had intermittent DDGS timeouts with paid fallback.
+
+- **Verified:** 11 in-window events (7 full report units + 4 also-noted); 1 just-missed footnote is not counted. 34 candidates were reviewed across VideoCardz, ServeTheHome, Hugging Face, GitHub, Tom's Hardware, TechPowerUp, Techmeme, HN and Reddit.
+- **Ledger dedupe:** 1 candidate was suppressed as already reported (Tom's 7-year memory LTA, matching `samsung-skhynix-lta-seven-years-2033`); 0 repeat missed footnotes. Previously reported Qwen4/Glimmer model launches were not re-listed; the iMac item is a new hardware benchmark.
+- **Boundary/dead ends:** The MINIX footnote was used once. LOGOS i1 and Hy4.1 Defused SAGE were excluded because their lastModified timestamps fell after 17:46 EST despite in-window creation. Reddit search.rss returned HTTP 404 (doctor and search). The HF global API sweep was partial because of the 40KB cache cap; targeted model cards and APIs were used. No stable inference-stack release landed in-window; llama.cpp tags were prerelease. STH numeric charts could not be OCR'd, so that item uses qualitative findings and hardware specs. Web search had intermittent DDGS timeouts with paid fallback.
