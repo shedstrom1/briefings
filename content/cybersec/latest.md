@@ -1,56 +1,53 @@
-# Cybersecurity News Briefing — Catch-up Retry (2026-12-24 09:36 EST)
+# Cybersecurity News Briefing — 2026-12-24 12:21 EST
 
-**Window:** 2026-12-23 17:20 EST → 2026-12-24 09:36 EST (previous fire → now; new-items-only). This is a catch-up retry for the missed 2026-12-24 07:20 edition.
+**Window:** 2026-12-24 09:36 EST → 2026-12-24 12:21 EST (previous completed fire, the 09:36 catch-up retry → now; new items only).
 
 **TL;DR**
-- **PaperCut NG/MF:** PaperCut says AI-assisted, multi-step attacks are targeting internet-facing servers; fixes 26.0.8/25.0.15 are scheduled for December 28 at 23:00 UTC, so interim isolation is essential.
-- **Movable Type:** Six Apart added a December 24 exploitation warning for CVE-2026-139968 (CVSS v4.0 9.3 Critical; CVSS v3.0 9.8 Critical), a remote unauthenticated Perl code-injection flaw.
-- **PartyLine/QuickFetch:** The previously reported WebRTC card-skimming operation has expanded to 300+ payment pages in eight countries, including government and social-service portals.
-- **Also noted:** A CEO's business phone number was moved to an attacker's SIM through carrier social engineering; insurers remain divided on whether AI-driven vulnerability discovery will produce more breaches.
-
-## Vulnerabilities and patches
-
-**PaperCut NG/MF servers targeted in AI-assisted zero-day attacks**  
-**Event date:** December 24, 2026 (vendor advisory; BleepingComputer 08:02 EST). **Severity:** Not specified by source — PaperCut disclosed no CVE or CVSS.
-PaperCut says "complex AI generated multi-step attacks" are being developed and used, and that it is aware of targeted exploitation of internet-facing NG and MF servers. Recently released 26.0.7 and 25.0.14 are affected; fixes 26.0.8 and 25.0.15 are scheduled for December 28 at 23:00 UTC. Versions 24 and earlier cannot be backported; PaperCut Hive, Pocket, Mobility Print and Print Deploy are not impacted.
-**Why it matters:** PaperCut says automated bots can reverse-engineer and weaponize fixes within 24–48 hours, so waiting for the scheduled release leaves exposed print servers vulnerable.
-**Action:** Block all internet access to PaperCut NG/MF servers, check for rogue admins, unexpected configuration/plugin changes, missing logs and suspicious outbound connections, and prepare to apply updates immediately. If compromise is suspected, activate incident response and wipe/rebuild from clean backups.
-**Source:** BleepingComputer, “PaperCut NG, MF servers targeted in AI-assisted zero-day attacks,” December 24, 2026 08:02 EST — https://www.bleepingcomputer.com/news/security/papercut-ng-mf-servers-targeted-in-ai-assisted-zero-day-attacks/
-
-**Update on previously reported Movable Type KEV batch: new exploitation of CVE-2026-139968**  
-**Event date:** December 24, 2026 15:00 JST (01:00 EST) vendor addendum; JVN last updated December 24. **Severity:** CVSS v4.0 9.3 Critical; CVSS v3.0 9.8 Critical (CVE record).
-Six Apart says attacks have now been observed for CVE-2026-139968, a code-injection flaw that lets a remote unauthenticated attacker execute arbitrary Perl code. JVN's update history confirms that exploitation information for this CVE was added on December 24. Fixes are in Movable Type 9.3.3, 9.0.13 and 8.8.9, and Movable Type Premium 9.3.3, 9.0.13 and 2.21; this is an update on the previously reported Movable Type KEV batch, not a new unrelated event. The CVE record itself was published December 23, but the December 24 exploitation addendum is the new development.
-**Why it matters:** The flaw is remotely exploitable without authentication when the Admin Panel or Data API is internet-accessible, and EOL Movable Type 5.1+ versions are also affected.
-**Action:** Upgrade immediately, or disable the Data API and restrict `mt.cgi` and `mt-data-api.cgi` to trusted IP addresses; review access logs for suspicious requests.
-**Sources:** Six Apart, Movable Type security update addendum, December 24, 2026 15:00 JST — https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html ; JVN#87281170, last updated December 24, 2026 — https://jvn.jp/en/jp/JVN87281170/ ; SecurityWeek, “Three Movable Type Vulnerabilities Exploited in Attacks,” December 24, 2026 07:25 ET — https://www.securityweek.com/three-movable-type-vulnerabilities-exploited-in-attacks/ ; CVE record — https://cveawg.mitre.org/api/cve/CVE-2026-139968
+- **Redwire ransomware claims target four major US organizations:** Ransomware.live recorded new claims against Navient, Intermountain Health, Premier Inc and Regence at 11:30–11:32 EST, with claimed healthcare, provider and borrower-loan datasets. Publication is pending; the claims are unverified.
+- **Booba Project posted five new victim claims:** Access Health Louisiana, Los Angeles Homeless Services Authority, Eye Associates, Lelie zorggroep and Liewen Dobaussen were listed at 09:50–09:52 EST, with claimed data volumes up to 326 GB. These are also unverified operator claims.
+- **Three additional leak-site postings** from incransom, interlock and SilentRansomGroup appeared in-window, including one redacted entry. No independent victim confirmation was found for any of the 12 postings.
 
 ## Attacks and campaigns
 
-**Update on previously reported QuickFetch/WebRTC skimming: PartyLine expands to 300+ payment pages**  
-**Event date:** December 24, 2026 09:09 EST (The Hacker News); Guardio Labs lists the PartyLine report on December 24. **Severity:** Not specified by source.
-Guardio and The Hacker News describe PartyLine as a loader on more than 300 payment pages in eight countries, including parking-fine, utility-bill, county-property-tax, social-security, prison-phone-credit, ticketing and furniture-store portals. The loader uses WebRTC over UDP port 40000 to deliver a skimmer that can capture card number, expiry, CVV and personal details; Guardio recorded 1.69 million loader requests from November 10 to December 18. This is a material expansion of the previously reported QuickFetch/WebRTC skimming activity, not a new unrelated event.
-**Why it matters:** Government and payment portals are high-value targets, and WebRTC delivery can evade HTTP-only monitoring and broad CSP rules.
-**Action:** Search for the injector, review hosted libraries and scripts, monitor WebRTC connections, pin and verify dependencies, avoid broad CSP permissions and restrict dynamic code execution.
-**Sources:** The Hacker News, “Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals,” December 24, 2026 09:09:37 EST — https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html ; Sansec, “QuickFetch supply chain attacks hit DigiCert and Barnes & Noble,” December 22, 2026 (background on the previously reported campaign) — https://sansec.io/research/quickfetch-supply-chain-attacks
+**Redwire claims data theft from Navient, Intermountain Health, Premier Inc and Regence**  
+**Event date:** December 24, 2026, 16:30–16:32 UTC (11:30–11:32 EST). **Severity:** Not specified by source.  
+Ransomware.live recorded four new leak-site claims by the Redwire ransomware group. Redwire says it holds approximately 1.1 million borrower-loan financial records for Navient, approximately 77,000 named patient records plus 109,000 internal items for Intermountain Health, approximately 345,000 healthcare professional profiles for Premier Inc, and approximately 7 million provider records for Regence. Publication is pending with a December 26 at 15:49 UTC deadline; Ransomware.live labels Redwire an emerging group and flags the Premier entry as a possible duplicate. These are operator claims, not victim-confirmed breaches.
+**Why it matters:** If substantiated, the claims would involve large-scale healthcare, provider and financial data, including patient, professional-license and borrower-credit information. No independent victim confirmation or second-outlet coverage was found in this pass.
+**Action:** Affected organizations can request review or takedown through Ransomware.live. Redwire says it contacted the companies privately and gave them a 48-hour window to prevent publication.
+**Sources:** Ransomware.live, “Victim: Navient – Redwire,” discovered 2026-12-24 16:30 UTC — https://www.ransomware.live/id/TmF2aWVudEBSZWR3aXJl  
+Ransomware.live, “Victim: Intermountain Health – Redwire,” discovered 2026-12-24 16:31 UTC — https://www.ransomware.live/id/SW50ZXJtb3VudGFpbiBIZWFsdGhAUmVkd2lyZQ  
+Ransomware.live, “Victim: Premier Inc – Redwire,” discovered 2026-12-24 16:32 UTC — https://www.ransomware.live/id/UHJlbWllciBJbmNAUmVkd2lyZQ  
+Ransomware.live, “Victim: Regence – Redwire,” discovered 2026-12-24 16:32 UTC — https://www.ransomware.live/id/UmVnZW5jZUBSZWR3aXJl
 
-**CEO business phone number stolen through carrier social engineering**  
-**Event date:** December 24, 2026 08:30 EST. **Severity:** Not specified by source.
-InfoLobby CEO Andreas Huttenrauch says a man and woman posing as account holders convinced a carrier agent to move his business number to their SIM and add another line, despite the account PIN. They tried to use the phone as a second factor for his email, but a strong password prevented access; recovering the number took four calls over two days. This is a single-source victim account; the carrier did not explain why the PIN was not enforced.
-**Why it matters:** A SIM swap can defeat SMS-based MFA and give attackers a path to email, financial and client accounts.
-**Action:** Use strong passwords and MFA that does not rely on SMS; carriers should enforce PIN verification for number transfers.
-**Source:** The Register, “Hacker couple stole CEO's business phone number by sweet-talking the carrier's customer service agent,” December 24, 2026 08:30 EST — https://www.theregister.com/security/2026/12/24/hacker-couple-stole-ceos-business-phone-number-by-sweet-talking-the-carriers-customer-service-agent/5318323
+**Booba Project claims five new victims, including government and healthcare organizations**  
+**Event date:** December 24, 2026, 14:50–14:52 UTC (09:50–09:52 EST). **Severity:** Not specified by source.  
+Ransomware.live recorded five new Booba Project leak-site claims: Liewen Dobaussen (33 GB claimed), Los Angeles Homeless Services Authority (326 GB claimed), Eye Associates (8 GB claimed), Lelie zorggroep (162 GB claimed), and Access Health Louisiana (95 GB claimed). The listings cover recreation, government-administration and healthcare organizations. Ransomware.live expressly says these listings reflect criminal-group claims and have not been verified; inclusion does not establish that an organization was breached.
+**Why it matters:** The claimed volumes and the government/healthcare targets would be significant if confirmed, but no victim confirmation or independent second source was found.
+**Action:** Affected organizations can request review or takedown through Ransomware.live; no victim-confirmed remediation action was published.
+**Sources:** Ransomware.live, “Victim: Liewen Dobaussen – Booba Project,” discovered 2026-12-24 14:50 UTC — https://www.ransomware.live/id/TGlld2VuIERvYmF1c3NlbkBCb29iYSBQcm9qZWN0  
+Ransomware.live, “Victim: Los Angeles Homeless Services Authority – Booba Project,” discovered 2026-12-24 14:51 UTC — https://www.ransomware.live/id/TG9zIEFuZ2VsZXMgSG9tZWxlc3MgU2VydmljZXMgQXV0aG9yaXR5QEJvb2JhIFByb2plY3Q  
+Ransomware.live, “Victim: Eye Associates – Booba Project,” discovered 2026-12-24 14:51 UTC — https://www.ransomware.live/id/RXllIEFzc29jaWF0ZXNAQm9vYmEgUHJvamVjdA  
+Ransomware.live, “Victim: Lelie zorggroep – Booba Project,” discovered 2026-12-24 14:51 UTC — https://www.ransomware.live/id/TGVsaWUgem9yZ2dyb2VwQEJvb2JhIFByb2plY3Q  
+Ransomware.live, “Victim: Access Health Louisiana – Booba Project,” discovered 2026-12-24 14:52 UTC — https://www.ransomware.live/id/QWNjZXNzIEhlYWx0aCBMb3Vpc2lhbmFAQm9vYmEgUHJvamVjdA
+
+### Also noted
+
+- **Event USA / incransom** — December 24, 2026, 15:09 UTC (10:09 EST). Incransom says customer data is in its possession and may be published; the stated deadline is December 29 at 19:00 UTC. The claim is unverified. **Severity:** Not specified by source. Source: https://www.ransomware.live/id/RXZlbnQgVVNBQGluY3JhbnNvbQ
+- **GKSS Limited / interlock** — December 24, 2026, 15:10 UTC (10:10 EST). Interlock claims that customer, employee and supplier personal data was stolen; no data volume is specified. The claim is unverified. **Severity:** Not specified by source. Source: https://www.ransomware.live/id/R0tTUyBMaW1pdGVkQGludGVybG9jaw
+- **R... / SilentRansomGroup** — December 24, 2026, 16:48 UTC (11:48 EST). This is a redacted entry with the full company name pending disclosure and a full-data timer active. The claim is unverified. **Severity:** Not specified by source. Source: https://www.ransomware.live/id/Ui4uLkBTaWxlbnRSYW5zb21Hcm91cA
+
+## Vulnerabilities and patches
+
+No new verified in-window vulnerability, urgent patch or KEV addition was found. CISA's KEV JSON remained at **catalogVersion 2026.12.23**, released 2026-12-23 17:48:01 UTC, with 1,867 entries.
 
 ## Defensive tools and advisories
 
-**AI vulnerability discovery is not translating into breaches at the same rate, insurers split**  
-**Event date:** December 24, 2026 09:00 EST. **Severity:** Not specified by source.
-Root Evidence CEO Jeremiah Grossman says his analysis found no evidence that AI is driving a spike in newly exploited vulnerabilities or shortening time to exploit. Marsh says US claim counts through Q3 are up 57% year over year, but not as fast as vulnerability growth; Zurich's Kara Higginbotham instead sees a Q3 spike that could become the new normal.
-**Why it matters:** Teams should prioritize exposures using exploitability, access and monetization constraints rather than CVE counts alone, while insurers reassess underwriting and pricing.
-**Action:** Continuously prioritize internet-facing exposures, measure remediation, test patches and maintain incident-preparation and basic security hygiene.
-**Source:** Dark Reading, “As AI Finds More Flaws, Insurers Debate the Breach Risk,” December 24, 2026 09:00:33 EST — https://www.darkreading.com/cyber-risk/ai-finds-flaws-insurers-debate-breach-risk
+No new verified in-window defensive-tool release or vendor advisory was found. In-window policy re-covers were excluded because the underlying documents predate the window: the Pentagon cyber strategy is dated November 20, and the AI task-force memo was announced publicly on December 22.
 
 ## Coverage notes
-- **Verified:** 5 items (3 new events and 2 material updates on previously reported events).
-- **Ledger dedupe:** 9 re-cover candidates suppressed as already reported, including repeat “Just missed” footnotes: Quantum CatDV KEV batch; original Movable Type KEV batch; ScyllaDB Cloud breach; ServiceNow AI Platform zero-day; Apple MobileBackup zero-day; Ivanti ITSM incident; Australian agency holiday shutdowns; ShinyHunters indictment; and the original QuickFetch DigiCert/Barnes & Noble skimming event. The PartyLine and Movable Type expansions were retained only as labeled updates.
-- **Pre-window/re-cover exclusions:** KFC Japan's notice is dated 2026/12/23 JST; MongoDB CVE-2026-155101 was published December 22; Microsoft SMB CVE-2026-126983 was published December 11/12; JFrog's Hugging Face research is dated December 23 00:00 GMT; Trellix HX exploitation was confirmed December 5 and EU KEV additions December 16; OSS Scanner's update was December 22. These were not counted as new items.
-- **Retrieval limitations:** Reddit anonymous feeds returned HTTP 404; HN/Reddit provided no additional verified in-window item. Guardio's PartyLine article URL could not be resolved, so The Hacker News article and Sansec's background report are cited. PaperCut's own advisory URL was not independently fetched; the BleepingComputer article was fully read. CISA's index showed no new in-window alert beyond the already-ledgered December 23 KEV batch. No “Just missed the window” footnotes are included this run.
+
+- **Verified as leak-site postings:** 3 event groups comprising 12 postings (4 Redwire, 5 Booba Project and 3 other). The underlying breaches remain unverified; no independent victim confirmation or second-outlet coverage was found in this pass.
+- **Ledger dedupe:** 14 re-cover candidates suppressed as already reported, including repeat “Just missed” footnotes: PaperCut; original Movable Type KEV batch; Movable Type exploitation update; original QuickFetch skimming; PartyLine expansion; CEO SIM swap; AI-insurer analysis; Quantum CatDV; ScyllaDB; ServiceNow; Apple MobileBackup; Ivanti ITSM; Australian agency shutdowns; and the ShinyHunters indictment.
+- **Pre-window/re-cover exclusions:** KFC Japan (December 23 JST notice), Microsoft SMB (December 23 warning), MongoDB (December 22 disclosure), Trellix HX (December 5 exploitation and December 16 KEV additions), OSS Scanner (December 22 update), France Interior Ministry (previous-week incident), Pentagon strategy (November 20), FedScoop AI memo (December 22), and the LRT Lithuanian/Microsoft article (December 23).
+- **Window boundaries:** Conduent Incorporated at 17:22:03 UTC was after the 17:21 UTC close; boad.org at 14:08 UTC was before the 14:36 UTC opening.
+- **Discovery and limitations:** More than 25 candidates across at least 10 outlets were triaged, including BleepingComputer, The Hacker News, SecurityWeek, Help Net Security, The Record, CyberScoop/FedScoop, Security Affairs, Dark Reading, The Register, Ransomnews, Ransomware.live, CISA, Techmeme and HN. Reddit anonymous feeds returned HTTP 404; HN yielded no additional verified in-window item. No “Just missed the window” footnotes are included.
