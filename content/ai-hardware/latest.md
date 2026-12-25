@@ -1,82 +1,101 @@
-# AI Hardware & Local Models Brief — December 24 Evening
+# AI Hardware & Local Models Brief — December 25, 2026, 07:46 EST
 
-**Window:** 2026-12-24 12:46 EST → 2026-12-24 17:46 EST (previous completed fire → helper now; new items only)
+Window: **2026-12-24 17:46 EST → 2026-12-25 07:46 EST** (end exclusive; UTC 2026-12-24T22:46Z → 2026-12-25T12:46Z). New items only; the underlying event date governs, not a later article or repost.
 
-**TL;DR**
-- Apple's 24GB iMac M6 runs Qwen4 and Glimmer 1.5 with Splash and SSD expert streaming; 3-bit MoE works on Metal, while 4-bit still hits memory pressure.
-- NOCA 1.2 E2B brings a small computer-use model and day-one GGUF to 4–8GB GPUs, with improved safety/loop metrics but mixed task results.
-- FEVM's FNPH1 reaches retail from $1,599 with Panther Lake, Arc B390 and OCuLink for external-GPU inference.
-- Unsloth lands Radeon INT8 LoRA, native GGUF LoRA and Wan 2.2 5B memory reductions; llama.cpp and vLLM also merge OpenCL and multimodal changes.
+## TL;DR
 
-## AI hardware and silicon
-
-**FEVM FNPH1 reaches retail from $1,599 with Panther Lake and OCuLink** — 2026-12-24 13:48 EST
-FEVM's FNPH1 is now listed by MinixPC from $1,599 for the 32GB model without an SSD, $1,699 with 1TB and $1,799 with 2TB; the 64GB version starts at $2,099 and reaches $2,699 with 4TB. It uses a Core Ultra X7 358H with 12 Xe3 graphics cores, 32/64GB soldered LPDDR5X-8533/9600, a 19.5mm chassis and OCuLink, 10GbE/2.5GbE and Wi-Fi 7. This is a new retail availability/pricing event, not the system's earlier November disclosure.
-**Why it matters:** A thin Panther Lake box with OCuLink gives local-AI buyers an integrated-graphics option and a direct path to an external GPU; the 64GB/2TB configuration is $200 below the comparable Khadas Mind Pro listed by VideoCardz.
-**Local inference:** Integrated Arc B390 graphics, 32/64GB unified memory, or OCuLink for an external GPU; from $1,599.
-Source: VideoCardz, 2026-12-24 18:48 GMT (13:48 EST), https://videocardz.com/newz/fevms-2cm-thick-panther-lake-mini-pc-launches-at-1599-with-32gb-memory
-Source: SFFGeek, 2026-11-15 06:46 (earlier hardware coverage), https://sffgeek.com/2026/11/15/fevm-fnph1-panther-lake-mini-pc/
-
-**Apple iMac M6 24GB runs Qwen4 and Glimmer 1.5 with Splash and SSD expert streaming** — 2026-12-24 13:00:12 EST
-ServeTheHome tested a 12-core CPU/12-core GPU iMac with 24GB unified memory. Qwen4-35B-A3B 3-bit ran on Metal; 4-bit could not run entirely on Metal and used the CPU for experts in the first eight layers, with variable speed. Splash 1.9.0 with DFlash2 streamed routed experts and the n-gram table from SSD and was much faster, especially with 4-bit; Glimmer 1.5 30B also showed shorter 8K prefill waits and strong decode with Splash.
-**Why it matters:** This is a new hardware benchmark, not a new model release. It shows that 24GB Apple Silicon can run newer local models with SSD expert streaming, but MoE memory pressure remains a constraint.
-**Local inference:** 24GB unified M6 iMac; Qwen4-35B-A3B 3/4-bit and Muse Glimmer 1.5 30B with llama.cpp b13007, Splash 1.9.0/DFlash2 and oMLX.
-Source: ServeTheHome, 2026-12-24 18:00:12 UTC (13:00:12 EST), https://www.servethehome.com/running-qwen4-35b-a3b-and-meta-glimmer-1-5-on-the-apple-imac-m6-24gb/
-Source: ServeTheHome WP API timestamp, https://www.servethehome.com/wp-json/wp/v2/posts?search=Qwen4
-
-## Model releases
-
-**NOCA 1.2 E2B adds a small computer-use model and day-one GGUF** — 2026-12-24 15:45:57–15:46:25 EST
-The full weights and GGUF appeared within 28 seconds of each other. NOCA 1.2 E2B is an about-5B-parameter image-text model built on NOCA 1.0/Gemma 4 E2B, licensed CC BY-NC 4.0. The recommended UD-Q4_K_XL is 3.10GB plus a 986MB vision projector and targets 4–8GB GPUs; it is the first NOCA E2B release to pass the ≤5% false-refusal target on both core desktop (4.17%) and hard tests (3.23%), with loop-tracking failures down 89.7% versus NOCA 1.0. Results are mixed: hard-test completion rose from 23.9% to 34.6%, but core desktop/browser completion fell from 61.0% to 45.1%.
-**Why it matters:** This is a small local GUI-agent option with better safety and loop metrics, but not a uniform task-quality improvement. The optional SoloSpec sidecar measured 0.70–0.89×, so stock n-gram suffix lookup is the safer default.
-**Local inference:** 3.10GB UD-Q4_K_XL plus 0.986GB mmproj on 4–8GB GPUs or laptops; full BF16 weights are also available.
-Source: balllvin/NOCA-1.2-E2B, createdAt 2026-12-24T20:46:25Z, https://huggingface.co/balllvin/NOCA-1.2-E2B
-Source: balllvin/NOCA-1.2-E2B-GGUF, createdAt 2026-12-24T20:45:57Z, https://huggingface.co/balllvin/NOCA-1.2-E2B-GGUF
-Source: HF API, https://huggingface.co/api/models/balllvin/NOCA-1.2-E2B and https://huggingface.co/api/models/balllvin/NOCA-1.2-E2B-GGUF
-
-## Community spins and quantizations
-
-**Uni-Merge DomainMix 16in1 gets a Q6_K GGUF for local inference** — 2026-12-24 16:48:19 EST
-The Q6_K GGUF conversion appeared in-window; the original about-5B-parameter checkpoint was created on 2026-12-22 at 20:45:17 EST, so this is a community quant artifact, not a new base release. Uni-Merge combines 16 open specialists through CADS-Flow with zero retraining or inference overhead; its card reports MATH-500 50.4→79.0, MMLU 57.0→83.0, GSM8K 75.4→94.0 and MMMU 40.4→56.3. The license is `other` because upstream terms, including OCRia-1 restrictions, are inherited.
-**Why it matters:** This is a training-free way to combine general and vertical specialists into one local model, but license inheritance and vision packaging need review.
-**Local inference:** Q6_K GGUF is about 3.56GB with 262K context, suitable for small-GPU/CPU class inference; the conversion card does not list a separate vision projector, so multimodal use is unverified.
-Source: inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1, createdAt 2026-12-23T01:45:17Z (2026-12-22 20:45:17 EST), https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1
-Source: rpatel622 Q6_K GGUF, createdAt 2026-12-24T21:48:19Z, https://huggingface.co/rpatel622/Uni-Merge-Qwen3.5-4B-DomainMix-16in1-Q6_K-GGUF
-Source: HF API, https://huggingface.co/api/models/rpatel622/Uni-Merge-Qwen3.5-4B-DomainMix-16in1-Q6_K-GGUF
+- **vLLM v0.36.0** published with Qwen4 MoE support across NVIDIA, ROCm and Intel XPU, DGX Spark recipes, FP8/NVFP4 KV-cache paths, and large Hopper/ROCm decode gains.
+- **Unsloth #26470** reports 3–8× faster DeepSeek-V4.1 generation on an RTX 4090, but the measurement uses a reduced 8-layer/16-expert LoRA configuration, not the full 384-expert model.
+- **local-inference-lab Flare BVT33 PAIR8K 2.60bpw** is a new full-384-expert DeepSeek-V4.1-Flash quant for 2× RTX PRO 6000 96GB systems, requiring the Flare runtime.
+- **SGLang #61143** adds FP8 vision-encoder quantization across VLM families, with measured memory and throughput gains on RTX PRO 6000 96GB.
+- **13 verified events** are included (4 lead + 9 also-noted). No new AI hardware/silicon item was verified inside the window.
 
 ## Inference software and benchmarks
 
-**Unsloth keeps Radeon INT8 image models on LoRA loads** — merged 2026-12-24 14:13:07 EST (#25985)
-Selecting a LoRA no longer forces Auto to drop the ready-made INT8 file on Radeon cards. On an RX 9060 XT 16GB, FLUX.3 Klein later pictures with LoRA dropped from 25.6s to 12.5s; on Ryzen AI Max gfx1151, Qwen-Image-2.1 load with LoRA fell from 88–97s to 9–12s on Windows and from 15s to 4–5s on Linux, with only the LoRA downloaded instead of 14.2GB.
-**Why it matters:** This avoids 16-bit fallback, repeated INT8 builds and large downloads on 16GB RDNA and Strix Halo systems; Z-Image remains an exception.
-**Local inference:** RX 9060 XT/9070/9070 XT 16GB and Ryzen AI Max gfx1151; Linux and Windows with the Auto planner.
-Source: Unsloth PR #25985, merged 2026-12-24T19:13:07Z, https://github.com/unslothai/unsloth/pull/25985
+**vLLM v0.36.0 — broad hardware support and decode performance** — published 2026-12-25 05:21:27 EST. The stable release contains 1,055 commits from 427 contributors (107 new). It adds Qwen4 MoE support across NVIDIA, AMD ROCm and Intel XPU with NVFP4 and DGX Spark recipes; native FP8-KV attention on Hopper SM90; NVFP4 KV cache; and the CAKE attention backend. Release notes report +11.8–12.0% end-to-end throughput for GLM-5.3-Flash specialized decode on Hopper, 1.1–3.4× end-to-end throughput for Humming WNA16 linear, and ~3× faster exact Triton top-k/top-p sampling. ROCm 10.1 moves to PyTorch 2.14 and AITER 0.1.31.post1, with Qwen4 persistent FlyDSL monokernel decode/MTP and RDNA INT8 `lm_head` quantization. Legacy `gptq_gemm`/`ExllamaLinearKernel` are replaced by Humming, the gRPC Render service is removed, and combining EPLB with LoRA now fails fast at startup.
+**Why it matters:** This is a broad local-inference platform update, not just a model bump: it changes which GPUs, CPUs and quantization paths are available and includes DGX Spark/GB10-oriented recipes.
+**Local inference:** CUDA 13.2, ROCm 10.1, Intel XPU and CPU builds are provided. Relevant targets include DGX Spark/GB10, RTX/Blackwell and Hopper H100 systems, AMD MI350/MI355 and RDNA cards, Intel Arc Pro B70, and CPU-only deployments; model VRAM fit depends on the selected model and quantization.
+Source: [vLLM v0.36.0 release notes](https://github.com/vllm-project/vllm/releases/tag/v0.36.0) — published 2026-12-25T10:21:27Z (05:21:27 EST).
+Source: [GitHub release API](https://api.github.com/repos/vllm-project/vllm/releases/tags/v0.36.0) — `published_at` 2026-12-25T10:21:27Z; `prerelease: false`.
 
-**Unsloth enables LoRAs on Qwen-Image and Krea 2 GGUFs without a GPU** — merged 2026-12-24 14:15:07 EST (#25988)
-Native sd.cpp now accepts LoRAs for Qwen-Image, Qwen-Image-Edit and Krea 2 GGUFs, including 4-step Lightning adapters that were previously refused. On a 4-core/31GB CPU, Qwen-Image 2512 Q4_K_M with Lightning took 11.8 minutes for a sharp 4-step image; the old path errored, and the default 50-step guidance would take about 3.6 hours. Vulkan Radeon 8060S also worked, with 9.4s versus 7.5s without LoRA.
-**Why it matters:** This brings Lightning LoRA image editing to CPU-only and native-engine setups; Qwen-Image-Layered and MiniMax-H3-Image remain unsupported.
-**Local inference:** CPU-only/native sd.cpp and Vulkan Radeon 8060S; this is not a CUDA-only feature.
-Source: Unsloth PR #25988, merged 2026-12-24T19:15:07Z, https://github.com/unslothai/unsloth/pull/25988
+**Unsloth #26470 — DeepSeek-V4.1 generation 3–8× faster in the tested configuration** — merged 2026-12-25 07:28:36 EST. On an RTX 4090, Unsloth reports 3× faster generation at 128 new tokens and 8× at 512 new tokens: a four-answer test moved from 8.9s to 2.85s at 128 tokens and from 80.4s to 10.35s at 512 tokens; GRPO with four 256-token answers moved from 23.6s to 5.2s. The measurement uses DeepSeek-V4.1-Flash cut to 8 real layers and 16 of 384 experts with LoRA, after compilation; the full 384-expert model and other GPUs were not tested.
+**Why it matters:** The gain comes from CUDA-graph and KV-cache work that reduces Python launch overhead, so it is relevant to local generation and RL, but it should not be read as a full-model benchmark.
+**Local inference:** Tested on Linux with an RTX 4090 24GB and a reduced DeepSeek-V4.1-Flash LoRA configuration; full-model and non-NVIDIA results remain unverified.
+Source: [Unsloth PR #26470](https://github.com/unslothai/unsloth/pull/26470) — merged 2026-12-25T12:28:36Z (07:28:36 EST).
 
-**Unsloth cuts Wan 2.2 5B video memory by 1.4–2.8 GiB** — merged 2026-12-24 17:45:06 EST (#26085)
-The change stores one timestep row per frame instead of per token piece. On Radeon 8060S at 1280x704 for 5 seconds, guidance-off peak step memory fell from 3,055 to 1,564 MiB and guidance-on from 5,829 to 3,000 MiB, with identical output and essentially unchanged time. An RTX 2070 8GB was calculated to have about 1GB free versus 140MiB, but NVIDIA was not tested and the initial 7GiB precheck remains.
-**Why it matters:** This makes Wan 2.2 5B more plausible on 8GB-class cards, especially Radeon/Strix Halo, but NVIDIA validation is still pending.
-**Local inference:** Radeon 8060S/Ryzen AI Max 16-bit; RTX 2070 8GB calculated only.
-Source: Unsloth PR #26085, merged 2026-12-24T22:45:06Z, https://github.com/unslothai/unsloth/pull/26085
+**SGLang #61143 — FP8 vision-encoder quantization across VLM families** — merged 2026-12-24 18:45:00 EST. On a single RTX PRO 6000 96GiB running Qwen3.6-35B-A3B with FP8 KV cache and a 65K context, the change reduces static weights by 410MiB per rank and increases KV capacity by 42,188 tokens. Isolated ViT latency falls from 57.90ms to 50.67ms per image at batch size 1 (−12.5%), while end-to-end request throughput rises 2.1–7.3% depending on the model; accuracy is 111/120 versus 112/120 for BF16. An escape hatch retains BF16 vision weights.
+**Why it matters:** It reduces vision-encoder memory pressure and improves VLM throughput on Blackwell without requiring a new model checkpoint.
+**Local inference:** Measured on one RTX PRO 6000 96GB with Qwen3.6-35B-A3B; the PR supports FP8 vision quantization across VLM families, with BF16 fallback.
+Source: [SGLang PR #61143](https://github.com/sgl-project/sglang/pull/61143) — merged 2026-12-24T23:45:00Z (18:45:00 EST).
 
-### Also noted
+**Also noted — llama.cpp #32486: Xe2 deep-context decode arms** — merged 2026-12-24 19:07:05 EST. The SYCL change adds F16-KV and re-tiled Q8_0 decode arms for `fattn-dpas` on Xe2. On an Arc Pro B70 at 131K context, Q8_0 decode rises from 18.24 to 20.08 tok/s (+10.1%) and F16 from 14.63 to 15.96 tok/s (+9.1%); the Thomson MoE case improves 20.2% for Q8_0 and 61.9% for F16, while prefill is unchanged. The path is environment-gated and the default is unchanged.
+**Why it matters:** It improves long-context decode on Intel Arc Pro B70/B60-class hardware without changing the default backend.
+**Local inference:** Arc Pro B70/B60, Qwen3.8-27B UD-Q4_K_XL and Thomson-1.0-Small at 131K context; SYCL environment required.
+Source: [llama.cpp PR #32486](https://github.com/ggml-org/llama.cpp/pull/32486) — merged 2026-12-25T00:07:05Z (2026-12-24 19:07:05 EST).
 
-- **Unsloth Radeon 4-bit generation uses rocBLAS** — merged 2026-12-24 13:22:21 EST (#26001). On Radeon 8060S, Qwen3-0.6B 4-bit SFT improved from 406 to 376ms, packed SFT from 498 to 455ms and DPO from 482 to 447ms; 16-bit, NVIDIA and Windows are unchanged. **Local inference:** Radeon 8060S ROCm 7.13, 4/8-bit models. Source: https://github.com/unslothai/unsloth/pull/26001 (merged 2026-12-24T18:22:21Z)
-- **llama.cpp adds OpenCL F32 POOL_2D** — merged 2026-12-24 15:38:04 EST (#35763). This keeps Gemma 4 vision pooling on OpenCL instead of CPU fallback; final Adreno 850/840/619 tests were 129/75/1255us versus CPU 1.9/2.1/4.0ms, although some max-pool cases remain slower. **Local inference:** Intel Raptor Lake and Qualcomm Adreno 840/850/619 OpenCL. Source: https://github.com/ggml-org/llama.cpp/pull/35763 (merged 2026-12-24T20:38:04Z)
-- **llama.cpp adds OpenCL Q8_0 GET_ROWS** — merged 2026-12-24 17:07:34 EST (#32204). This enables stable-diffusion.cpp Q8_0 embeddings to run completely on OpenCL; X2-90 GET_ROWS went from 46 to 55 OK with MUL_MAT 3195/3195 unchanged. **Local inference:** Qualcomm X2-90 OpenCL, stable-diffusion.cpp Q8_0. Source: https://github.com/ggml-org/llama.cpp/pull/32204 (merged 2026-12-24T22:07:34Z)
-- **vLLM removes ERNIE-4.5-VL MoE routing sync** — merged 2026-12-24 14:07:50 EST (#75577). This removes the remaining GPU↔CPU sync for image prefill, but the author measured 0.5–1.3% slower end-to-end, so it is a synchronization/correctness change, not a speedup. **Local inference:** ERNIE-4.5-VL-28B-A3B with images, PP=1/2; no consumer-GPU benchmark. Source: https://github.com/vllm-project/vllm/pull/75577 (merged 2026-12-24T19:07:50Z)
+**Also noted — llama.cpp #35708: SYCL SOFT_MAX correctness fix** — merged 2026-12-24 22:55:44 EST. The fix corrects the local-memory size calculation in SYCL SOFT_MAX, which could produce wrong results for row widths including 496 and 1000 on Arc Pro B70/B580. The PR adds extra tests; 251/251 pass with the fix, while the master branch fails the new cases.
+**Why it matters:** This is a correctness fix for Intel Arc local inference, not a performance feature; it prevents silent numerical errors in affected SYCL workloads.
+**Local inference:** Arc Pro B70/B580 with the SYCL backend; affected row widths include 496 and 1000.
+Source: [llama.cpp PR #35708](https://github.com/ggml-org/llama.cpp/pull/35708) — merged 2026-12-25T03:55:44Z (2026-12-24 22:55:44 EST).
 
-## Just missed the window
+**Also noted — Unsloth #26398: unpacked GGUF models load faster** — merged 2026-12-25 06:11:15 EST. Unsloth decodes weights in large pieces on the CPU or GPU where available. Llama 3.2 1B Q4_K_M CPU load times fall from 12.5/10.9s to 7.1/6.1s on Linux and from 23.9/22.0s to 11.8/12.8s on Windows; RTX 4090 load falls from 8.2s to 4.3s when decoded on the card, or to 5.7s on CPU. Qwen3 1.7B falls from 9.8s to 4.2s on the card, with identical hashes across 23 GGUF types.
+**Why it matters:** Faster loading reduces startup time for local GGUF workflows without changing model weights or peak GPU memory.
+**Local inference:** CPU and RTX 4090, especially small GGUF models such as Llama 3.2 1B and Qwen3 1.7B.
+Source: [Unsloth PR #26398](https://github.com/unslothai/unsloth/pull/26398) — merged 2026-12-25T11:11:15Z (06:11:15 EST).
 
-- **MINIX EU738-AI Ultra** — X post 2026-12-24 10:04:41 EST (article 09:59 EST), before this window. The $2,499 Panther Lake mini PC has a Core Ultra X7 358H, Arc B390 with 12 Xe3 cores, 64GB LPDDR5X, OCuLink and a 3.8-inch status display. **Local inference:** integrated Arc B390/NPU with OCuLink for an external GPU. Source: VideoCardz, 2026-12-24 14:59 GMT, https://videocardz.com/newz/minix-launches-2499-panther-lake-mini-pc-with-64gb-ram-and-a-3-8-inch-display; X status, https://x.com/VideoCardz/status/2136115853032648940
+**Also noted — Unsloth #26399: Radeon GGUF training 12–13% faster per step** — merged 2026-12-25 06:13:05 EST. Packing a model loaded from GGUF reduces training time per step by 12–13% on Radeon: Radeon 8060S improves from 396ms to 344ms and R9700 from 484ms to 427ms in the reported Qwen3-0.6B Q4_K_M SFT test. NVIDIA T4 also improves, but the headline gain is for Radeon.
+**Why it matters:** It makes local fine-tuning from GGUF checkpoints more practical on Radeon hardware.
+**Local inference/training:** Radeon 8060S gfx1151 and AI PRO R9700, Qwen3-0.6B Q4_K_M SFT.
+Source: [Unsloth PR #26399](https://github.com/unslothai/unsloth/pull/26399) — merged 2026-12-25T11:13:05Z (06:13:05 EST).
+
+**Also noted — Unsloth #26341: Qwen4 on 8GB NVIDIA cards writes 8–29% faster** — merged 2026-12-25 02:49:48 EST. On Linux with 8GB NVIDIA cards and 64GB RAM, Qwen4-35B-A3B UD-IQ3_XXS writing improves 1.08× on PCIe 3 x16 and 1.29× on PCIe 4 x16; prompt reading improves 1.13–1.28×. First token after a short prompt is 50–110ms later, and the expert cache falls from 4.1GB to 2.9GB.
+**Why it matters:** It improves small-GPU local inference and reduces expert-cache memory, although the first-token latency tradeoff should be considered for interactive use.
+**Local inference:** Linux, 8GB NVIDIA cards, 64GB RAM, Qwen4-35B-A3B UD-IQ3_XXS; Windows, Radeon and other quant types were not tested.
+Source: [Unsloth PR #26341](https://github.com/unslothai/unsloth/pull/26341) — merged 2026-12-25T07:49:48Z (02:49:48 EST).
+
+## Community spins and quantizations
+
+**local-inference-lab Flare BVT33 PAIR8K 2.60bpw — update on previously reported DeepSeek-V4.1-Flash-1214** — HF created 2026-12-25 02:06:41 EST. This is a 2.600bpw BVT v3.3 PAIR8K package with all 384 routed experts and vision, totaling 372.64GiB. On 2× RTX PRO 6000 96GB (gb202-tp2-dcp2), it reports 4.31M KV tokens, 31.8K–32K prefill, and 403.9–408.1 tok/s coding average; OOD15 KL is 0.02582 with top-1 93.12%, and the 82/82 soak passed. Non-DCP results are 421.5–426.2 tok/s. It requires the Flare runtime and is not a Transformers, vLLM, SGLang or llama.cpp package.
+**Why it matters:** This is a new extreme-compression tier for the previously reported DeepSeek-V4.1-Flash-1214, aimed at multi-GPU Blackwell local inference rather than a 16GB single-GPU setup.
+**Local inference:** 2× RTX PRO 6000 96GB SM120 with Flare ≥0.7.7/0.7.8 and DCP=2; 372.64GiB package, so not a 5060 Ti 16GB target.
+Source: [Hugging Face model card](https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1214-FLARE-BVT33-PAIR8K-2.60bpw) — createdAt 2026-12-25T07:06:41Z (02:06:41 EST).
+Source: [Hugging Face API](https://huggingface.co/api/models/local-inference-lab/DeepSeek-V4.1-Flash-1214-FLARE-BVT33-PAIR8K-2.60bpw) — createdAt 2026-12-25T07:06:41Z.
+
+**Also noted — Neutrino-2 Pascal CUDA port** — repository created 2026-12-25 00:43:16 EST; HN submission 01:08:54 EST. The unofficial `sameer-manek/neutrino2-pascal-cuda` repo adds CUDA kernels for Neutrino-2 on a GTX 1080 Ti 11GB at 150W. It reports 46 tok/s without drafting, about 50 tok/s for prose and 60–70 tok/s for code with drafting, 128K context, and 9.0GB GPU memory; a 122K-token prompt generated at 20.9 tok/s with 252 tok/s prefill. Q8_0 KV cache uses 1,470MiB at 64K versus 2,768MiB for F16, with KL 0.0035 versus 0.0031. The base Neutrino-2 model was created on December 23, so this is a new port, not a new base-model release.
+**Why it matters:** It shows a path to run the compressed Neutrino-2 model on older Pascal cards, but it is experimental and requires Linux, CUDA 12 and custom kernels.
+**Local inference:** GTX 1080 Ti 11GB at 150W, 16GB RAM, Ubuntu 26.04; unofficial and not production-ready.
+Source: [GitHub repository](https://github.com/sameer-manek/neutrino2-pascal-cuda) — createdAt 2026-12-25T05:43:16Z (00:43:16 EST).
+Source: [Hacker News item 51046629](https://news.ycombinator.com/item?id=51046629) — submitted 2026-12-25T06:08:54Z (01:08:54 EST).
+
+**Also noted — Hynt Qwen3-ASR-Enhanced-0.6B** — HF created 2026-12-25 05:10:43 EST. This 782.4M-parameter BF16 fine-tune (1.56GB file) is trained on 30 languages. It reduces non-speech hallucination from 43.09% to 1.45%, improves Vietnamese WER from 11.88 to 9.07 and CER from 7.18 to 5.73, and changes the average WER across the other 29 languages from 23.84 to 23.38. Training was one epoch on a single RTX 3090 24GB for about a week.
+**Why it matters:** The large hallucination reduction is useful for local ASR on silence and noise, while the multilingual average changes only modestly.
+**Local inference:** Small ASR model suitable for CPU/edge deployment or a 24GB GPU; base architecture is Qwen3-ASR-0.6B.
+Source: [Hugging Face model card](https://huggingface.co/hynt/Qwen3-ASR-Enhanced-0.6B) — createdAt 2026-12-25T10:10:43Z (05:10:43 EST).
+Source: [Hugging Face API](https://huggingface.co/api/models/hynt/Qwen3-ASR-Enhanced-0.6B) — createdAt 2026-12-25T10:10:43Z.
+
+**Also noted — mradermacher Infinite-Horizon-26B-A4B-i1-GGUF** — HF created 2026-12-25 06:21:58 EST. This is a new imatrix GGUF ladder for the pre-window Sorihon/Infinite-Horizon-26B-A4B base (created 2026-12-23 18:38:40 EST), not a new base-model release. The 26B Gemma4 merge has IQ1_M through Q6_K tiers, a 262K context, and a separate vision `mmproj` in the static repository. Reported file sizes include IQ3_XXS 11.7GB, Q4_K_M 17.3GB and Q6_K 23.3GB.
+**Why it matters:** It gives local users a new quantization ladder for a 26B merge, with small tiers that can fit 16GB-class systems and larger tiers for 24GB+ cards.
+**Local inference:** IQ3_XXS 11.7GB fits a 16GB-class GPU; Q4_K_M 17.3GB needs 24GB or offload; Q6_K 23.3GB needs 24GB+.
+Source: [Hugging Face quant repository](https://huggingface.co/mradermacher/Infinite-Horizon-26B-A4B-i1-GGUF) — createdAt 2026-12-25T11:21:58Z (06:21:58 EST).
+Source: [Base model API](https://huggingface.co/api/models/Sorihon/Infinite-Horizon-26B-A4B) — createdAt 2026-12-23T23:38:40Z (pre-window).
+
+## Model releases
+
+**Also noted — Heronetic 1 Nano Preview** — HF created 2026-12-24 21:50:43 EST; release article dated December 24. Heronetic 1 Nano Preview is a 218.1M-parameter base model with 37.0M weights multiplied per token, 16 layers, 2,048-token context and a 440MB weights file. It uses DeepEmbed and n-gram tables, was pretrained on 20B positions (approximately 50B tokens), and reports HellaSwag 35.48, ARC-Easy 45.45, PIQA 63.66 and Intelligence Index v1 18.45. It is Apache-2.0, but requires `trust_remote_code=True`; it is a base preview with no post-training and quantized versions coming soon.
+**Why it matters:** Most parameters sit in embedding tables, which may enable low-latency or edge inference, but this is a small preview rather than a chat-tuned model.
+**Local inference:** 440MB BF16 file, suitable for CPU or a small GPU with 2K context; no GGUF quantization is available yet.
+Source: [Hugging Face model card](https://huggingface.co/Heronetic/heronetic-1-nano-preview) — createdAt 2026-12-25T02:50:43Z (2026-12-24 21:50:43 EST).
+Source: [Heronetic release article](https://heronetic.com/articles/heronetic-1-nano-preview/) — December 24, 2026.
+
+## AI hardware and silicon
+
+No new AI hardware/silicon item was verified inside the window. The GMKtec CES tease was timestamped exactly at the 07:46 EST end boundary and was not counted under the end-exclusive window.
 
 ## Coverage notes
 
-- **Verified:** 11 in-window events (7 full report units + 4 also-noted); 1 just-missed footnote is not counted. 34 candidates were reviewed across VideoCardz, ServeTheHome, Hugging Face, GitHub, Tom's Hardware, TechPowerUp, Techmeme, HN and Reddit.
-- **Ledger dedupe:** 1 candidate was suppressed as already reported (Tom's 7-year memory LTA, matching `samsung-skhynix-lta-seven-years-2033`); 0 repeat missed footnotes. Previously reported Qwen4/Glimmer model launches were not re-listed; the iMac item is a new hardware benchmark.
-- **Boundary/dead ends:** The MINIX footnote was used once. LOGOS i1 and Hy4.1 Defused SAGE were excluded because their lastModified timestamps fell after 17:46 EST despite in-window creation. Reddit search.rss returned HTTP 404 (doctor and search). The HF global API sweep was partial because of the 40KB cache cap; targeted model cards and APIs were used. No stable inference-stack release landed in-window; llama.cpp tags were prerelease. STH numeric charts could not be OCR'd, so that item uses qualitative findings and hardware specs. Web search had intermittent DDGS timeouts with paid fallback.
+- **Verified count:** 13 report units (4 lead + 9 also-noted); no “Just missed the window” footnotes.
+- **Ledger dedupe:** 4 discovery candidates were suppressed as already reported: STH iMac M6 24GB, FEVM FNPH1 retail, Tom’s memory-LTA re-coverage, and the MINIX EU738 repeat missed footnote. No additional repeat missed footnotes were used.
+- The Cerebras lawsuit was not counted because the complaint is dated December 22, before the window; the in-window Tom’s Hardware article does not pull the underlying event into the window.
+- `EmberSprix/SecOps-Agent-35B-A3B-GGUF` was excluded because its model card embeds remote download-and-execute chat-template content. BeaverAI/Amuse-Glummer-30B-v1g-GGUF, moegago/oogway-46b-a7b and verycoololiver/8GB had no model card and were not verified.
+- Reddit r/LocalLLaMA returned HTTP 404 on both RSS and JSON fallback. AMD’s newsroom was cookie-walled; NVIDIA, Intel, Qualcomm and Apple newsrooms showed no in-window announcements. ServeTheHome’s WP API returned no posts in the window, and llm-stats returned 404 content.
+- The Hugging Face `createdAt` sweep was partial because of the 40KB cache cap: 1,487 unique records were parsed, including 1,430 created in-window; targeted model cards and APIs were used to verify leads.
