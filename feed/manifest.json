@@ -1,19 +1,13 @@
 {
   "site": "The Perimeter",
-  "updated": "2026-12-25T17:15:27",
+  "updated": "2026-12-25T17:33:34",
   "feeds": [
     {
       "tag": "cybersec",
       "title": "The Cybersecurity Brief",
       "latest": "latest.md",
-      "updated": "2026-12-25T12:45:03",
+      "updated": "2026-12-25T17:33:34",
       "archive": [
-        {
-          "date": "2026-10-26",
-          "file": "2026-10-26-1741.md",
-          "image": "media/2026-10-26-1741.jpg",
-          "audio": "media/2026-10-26-1741.mp3"
-        },
         {
           "date": "2026-10-26",
           "file": "2026-10-26.md",
@@ -724,12 +718,18 @@
         },
         {
           "date": "2026-12-25",
+          "file": "2026-12-25-1733.md",
+          "image": "media/2026-12-25-1733.jpg",
+          "audio": null
+        },
+        {
+          "date": "2026-12-25",
           "file": "2026-12-25.md",
           "image": null,
           "audio": null
         }
       ],
-      "image": "media/2026-12-25-1245.jpg",
+      "image": "media/2026-12-25-1733.jpg",
       "audio": "media/2026-12-09-1852.mp3"
     },
     {
