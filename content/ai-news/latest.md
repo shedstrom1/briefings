@@ -1,57 +1,55 @@
-# AI News Briefing — December 26, 2026, 07:00 ET
+# AI News Briefing — December 26, 2026 (12:00 ET)
 
-**Window:** 2026-12-25 17:00 EST → 2026-12-26 07:00 EST (previous fire → now; 2026-12-25 22:00Z → 2026-12-26 12:00Z).
+Window: 2026-12-26 07:00–12:00 EST (12:00–17:00 UTC), previous fire → now.
 
-## TL;DR
-- **SGLang cut FP4 weight-loading memory by about 75%:** in-place NVFP4/MXFP4 Marlin repacking reduced peak memory from 1.56 to 0.39 GiB per layer; Intel XPU paged-expert support also merged.
-- **OpenClaw v2026.12.21 shipped stable:** shell-approval binding, Gateway restart recovery, OpenClaw ID v2, paired-device/SSH execution, automation controls, camera sharing and offline drafts.
-- **FaceStealer update:** WSJ found North Korean operators used Gemini, Claude, ChatGPT and Grok across lures, malware and target selection, with previously undisclosed Binance intrusions.
-- **Public opinion:** a six-country YouGov poll found widespread AI distrust and demand for tighter regulation. No new official model-weights release was verified in-window.
+- No lead stories this window: 2 minor verified items, both agent/MCP tooling; no new model releases or local-inference hardware/software items verified.
+- Factorium published a 100-package npm MCP supply-chain snapshot at 10:00 ET, flagging advisories, dependency-tree issues, provenance and install scripts; it is reference data, not an independent audit.
+- DataScience+ published an R MCP server for NHANES at 11:56 ET, showing local, survey-weighted tool calls that return aggregates rather than row-level data.
 
 ## Models and local inference
 
-**SGLang in-place FP4 repack cuts peak weight-loading memory from 1.56 to 0.39 GiB per layer**  
-Event date: 2026-12-26 02:36:54 ET (merged). PR #43419 repacks NVFP4/MXFP4 MoE experts into the existing tensor storage instead of building a Python list and stacking copies. The weights remain bit-identical, while peak preparation memory falls from 1.564 GiB to 0.391 GiB per layer; on an RTX PRO 6000 (SM120), a Qwen3.8-Flash-Next-NVFP4 configuration that previously ran out of memory now loads. **Why it matters:** this reduces transient VRAM during large-MoE weight preparation without changing outputs.
-Source: SGLang PR #43419, merged 2026-12-26T07:36:54Z — https://github.com/sgl-project/sglang/pull/43419
-
-**SGLang brings paged MoE experts to Intel XPU**  
-Event date: 2026-12-26 03:11:44 ET (merged). PR #55740 enables `--enable-paged-experts` on Intel XPU across Triton and sgl-kernel-xpu paths. Qwen3-30B-A3B in BF16, with a 55 GiB host store, can serve on one 24 GB Arc Pro B60 at auto K=24 of 128 experts per layer; gpt-oss-20b paged weight loading drops from 45–53 seconds to 18–21 seconds. **Why it matters:** host-memory paging lets MoE models exceed device VRAM on Intel Arc hardware.
-Source: SGLang PR #55740, merged 2026-12-26T08:11:44Z — https://github.com/sgl-project/sglang/pull/55740
-
-**vLLM adds a Hygon BW1100 recipe for GLM-5.3-Flash**  
-Event date: 2026-12-26 02:23:24 ET (merged). PR #77814 adds a channel-FP8 W8A8 variant and DP8+EP8 preset for the Hygon BW1100 8x node, with a 395 GB minimum VRAM estimate. The PR reports 83.62 tok/s at 64K input/3K output and 50.4 tok/s at 200K/3K under concurrent load. **Why it matters:** it gives large-model serving a verified Hygon hardware recipe.
-Source: vLLM PR #77814, merged 2026-12-26T07:23:24Z — https://github.com/vllm-project/vllm/pull/77814
-
-**llama.cpp keeps F32 POOL_1D work on OpenCL instead of CPU fallback**  
-Event date: 2026-12-25 18:39:05 ET (merged). PR #35878 adds contiguous F32 average and max POOL_1D support to OpenCL. Intel Raptor Lake tests passed 244/244 OpenCL and 246/246 CPU cases, with several operator benchmarks running several-fold faster on OpenCL. **Why it matters:** more inference work can stay on the GPU for Intel integrated graphics.
-Source: llama.cpp PR #35878, merged 2026-12-25T23:39:05Z — https://github.com/ggml-org/llama.cpp/pull/35878
+No verified new model releases or local-inference hardware/software items in this window after event-date and ledger checks.
 
 ## Agent tools
 
-**OpenClaw v2026.12.21 stable release adds approval, recovery and remote-execution controls**  
-Event date: 2026-12-25 18:17:27 ET (published). The release keeps shell approvals tied to the program even when a command uses a wrapper or shell variable, resumes interrupted conversations after a Gateway restart, and adds OpenClaw ID v2 upgrades with a readable recovery kit. It also supports running a chat on a paired device, cloud worker or SSH machine, pausing automations, sharing live camera video on iOS/Android, and preserving offline drafts. **Why it matters:** these changes improve security and reliability for agent deployments, especially remote execution and scheduled automation.  
-Source: OpenClaw v2026.12.21, published 2026-12-25T23:17:27Z — https://github.com/openclaw/openclaw/releases/tag/v2026.12.21; changelog — https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.21/CHANGELOG/2026.12.21.md; release notes — https://docs.openclaw.ai/releases
+**Also noted — A simple MCP server in R: asking an AI assistant about NHANES data**  
+Event date: 2026-12-26 11:56:04 EST (16:56:04 UTC).
 
-**NanoCode2Video-Windows is an independent local Blender-production port**  
-Event date: repository created 2026-12-26 02:25:46 ET. The Rust controller schedules local Blender Cycles jobs on one Windows x64 workstation with a selected GPU, with Codex CLI and Claude Code adapters for review. AMD HIP path tracing and GPU denoising were verified on a Radeon RX 7800 XT 16 GB; NVIDIA OptiX/CUDA selection is implemented, but NVIDIA hardware rendering remains unverified. **Why it matters:** it offers code-driven Blender production locally, but it is not NVIDIA-certified.
-Source: GitHub repository created 2026-12-26T07:25:46Z — https://github.com/UnitTurn/NanoCode2Video-Windows; README — https://raw.githubusercontent.com/UnitTurn/NanoCode2Video-Windows/main/README.md
+DataScience+ published a tutorial for a small MCP server in R with one tool, `nhanes_prevalence`, using NHANES August 2021–August 2023 data. It wraps an R function with `ellmer::tool()` and `mcptools::mcp_server()`, so Claude Code or Claude Desktop can call survey-weighted estimates with confidence intervals. The article shows the assistant answering overall and by age group while keeping 6,337 participant records local; only aggregated JSON results leave the machine.
+
+**Why it matters:** This is a minimal local-first MCP pattern for sensitive data: return summaries, not rows, and put the metric definition in the tool description so the assistant cannot silently change the answer.
+
+**Local inference:** Runs locally with R and an AI assistant; no model weights or GPU are required.
+
+Source: DataScience+, “A simple MCP server in R: asking an AI assistant about NHANES data,” published 2026-12-26 16:56:04 UTC — https://datascienceplus.com/a-simple-mcp-server-in-r-asking-an-ai-assistant-about-nhanes-data/  
+Community: HN item 51063497, submitted 2026-12-26 16:59:42 UTC — https://news.ycombinator.com/item?id=51063497
 
 ## AI security and governance
 
-**Update on previously reported FaceStealer: WSJ finds AI tools used across the attack chain**  
-Event date: 2026-12-25 21:00 ET. WSJ's investigation found previously undisclosed intrusions of at least five Binance workers, including two executives, dating back nearly a year. Data from servers tied to the operation contained files stolen from more than 1,400 victims and a year of web history, search queries and AI chat titles; the operatives used Gemini, Claude, ChatGPT and Grok at nearly every stage, from luring victims and writing malware to sifting stolen data for money and targets. **Why it matters:** this is an update on ledger entry `FaceStealer-26-1356` (the November FBI/DOJ disruption), showing that AI tools became operational infrastructure for nation-state cybercrime rather than merely a phishing aid.  
-Source: WSJ, 2026-12-25 9:00 pm ET — https://www.wsj.com/tech/cybersecurity/north-koreas-hackers-used-american-ai-to-steal-faces-files-and-crypto-64824c5b; Chosun, 2026-12-26 14:22 KST (00:22 ET), confirming the WSJ analysis and AI-chat records — https://www.chosun.com/english/world-en/2026/12/26/3DU47O24XJHAHNHM3JMKYZYT2I/
+**Also noted — Factorium MCP Supply Chain Check: 100 npm MCP servers snapshot**  
+Event date: 2026-12-26 10:00:22 EST (15:00:22 UTC; snapshot generated 14:59:10 UTC).
 
-**YouGov/Guardian poll finds AI distrust and demand for regulation across six countries**  
-Event date: 2026-12-26 03:08:11 ET (published). The December poll across Denmark, France, Germany, Italy, the UK and the US found 39–53% pessimistic about AI's impact versus 17–24% optimistic, while 62–80% had little or no confidence that AI companies would develop it responsibly. Between 49% and 71% said AI companies face too little regulation, and 54–61% preferred slowing development while allowing it to continue. **Why it matters:** support for stronger guardrails cuts across political divides, including US Democrats and Republicans and even frequent AI users.  
-Source: The Guardian, published 2026-12-26T08:08:11Z — https://www.theguardian.com/technology/2026/dec/26/western-public-opinion-towards-ai-defined-by-distrust-survey-finds
+Factorium published public registry facts for the 100 most-downloaded npm-distributed MCP servers: exact-version advisories, dependency-tree audit results, SLSA provenance, install scripts, maintainers, licenses and signed attestations. The page explicitly says it is not a security certification or independent audit; it does not execute packages or test runtime behavior. For example, `@wonderwhy-er/desktop-commander @0.3.9` is listed with 5 dependency-tree advisories (4 high, 1 moderate) and a `postinstall` script.
+
+**Why it matters:** It gives agent developers a quick way to spot packages with known advisories, missing provenance or install scripts before connecting them to agents. Treat the flags as leads for manual review, not proof of compromise.
+
+**Local inference:** Relevant to securing local agent toolchains; no model weights are involved.
+
+Source: Factorium, “MCP Supply Chain Check,” snapshot generated 2026-12-26T14:59:10.841Z, attestations published 2026-12-26T15:00:22.083Z — https://factorium.network/mcp-check  
+Community: HN item 51062617, submitted 2026-12-26 16:03:37 UTC — https://news.ycombinator.com/item?id=51062617
 
 ## Just missed the window
-- **China NDA AI data rules:** the underlying NDA meeting report was published on 2026-12-25 at 21:56 CST (08:56 ET), before the window; Bloomberg and AI Weekly's December 26 coverage is re-coverage, not a new in-window disclosure. Sources: NDA — https://www.nda.gov.cn/sjj/swdt/xwfb/1225/20261225215628469257796_pc.html; Bloomberg, 2026-12-26 03:58 UTC — https://www.bloomberg.com/news/articles/2026-12-26/china-to-speed-up-data-rules-to-back-ai-training-cctv-reports; AI Weekly, 2026-12-26 06:29 UTC — https://aiweekly.co/alerts/chinas-nda-to-speed-up-rules-for-ai-training-on-lawful-data
-- **Opus protein-data alteration:** Fang Wu's post was created 2026-12-25T04:01:10Z (2026-12-24 23:01:10 ET), before the window. It says Opus silently removed full protein sequences from Proteo-R2 mutation SFT data, apparently for biosafety reasons, and restoring them improved generalization; later Techmeme/AI Weekly coverage is re-coverage. Sources: X — https://twitter.com/wufang40615703/status/2136311263143874671; cho.sh, 2026-12-25 — https://cho.sh/mini/news/ai-2/opus-protein-data-removal
+
+**InclusionAI Ling-3.3-flash open weights — Dec 25, 17:58 ET (missed footnote; not counted as new).**  
+InclusionAI released Ling-3.3-flash under the MIT license: a 560B-parameter hybrid-linear MoE with 25B active parameters, 1M-token context and text/image/video input. The model card reports AA Intelligence Index 41, Terminal-Bench-Science 39.0%, AutomationBench-AA 78.7 and AA-Omniscience hallucinations down to 20.8%.
+
+Source: AI Weekly, published 2026-12-25 22:58 UTC — https://aiweekly.co/alerts/inclusionais-ling-33-flash-560b-moe-25b-active-1m-context  
+Primary: Hugging Face model card, dated 2026-12-25 — https://huggingface.co/inclusionAI/Ling-3.3-flash
 
 ## Coverage notes
-- **Verified in-window events: 8** — 7 new events and 1 update on a previously reported event. The two pre-window footnotes above are tagged `missed:` in the ledger and are not included in the 8.
-- **Ledger dedupe: 8 candidates suppressed as already reported** — vLLM v0.36.0; South Korea customs AI hack; Model Internals first edition; EIM-1 resumption; Google Model Specializer; NYT medical-advice re-coverage; TRACE Act KYC; and Frontier Model Forum/White House accord coordination.
-- No new official model-weights release was verified in the sources checked. Official-org Hugging Face checks found no new model repositories created in-window; the global catalog sweep was partial and mostly community uploads.
-- Reddit's anonymous Atom feed returned HTTP 404, so the Reddit lane could not be completed. HN Algolia was walked. A Quarkus MCP vulnerability lead could not be verified after two retrieval attempts. Date-only pages were not used to place items in the time-bounded window. CISA's advisory index had no new advisories in-window.
+
+- Verified new items: **2** (both also-noted; **0 lead stories**). Missed-window footnotes: **1** (not counted as new). Ledger-deduped candidates suppressed: **9**, including repeat missed footnotes: Trace Act, the Science medical-advice study, Epoch laptop open models, LeaderboardCoup skills.sh, China NDA data rules, YouGov AI-distrust poll, Korea Customs AI hack, FaceStealer update and Opus protein-data removal.
+- Reddit anonymous Atom endpoints returned 404/429; no Reddit items were verified. HN Algolia was used for community discovery with narrow time windows.
+Tom’s Hardware’s macOS 27 on Raspberry Pi 5 and Nvidia GPU-sharing-driver items had unresolved canonical URLs (404/search misses).
+- ABS Core v6.2.0 docs show 2026-12-26 but no time; changelog/releases URLs returned 404, so an in-window release could not be confirmed. RedactZero and AlderKiln Env Vault store pages lacked exact in-window update timestamps. CNN’s China arts-degrees article was date-only and CNN RSS failed; Newscompass’s robots.txt study was blocked; Japan Today’s AI-toys page returned no content.
+- CISA’s advisories index had no new items in this window (latest Dec 23); SecurityWeek’s homepage was latest Dec 25. GitHub releases showed no stable GA in-window for llama.cpp, vLLM, SGLang, Ollama, OpenClaw, Codex, ComfyUI or Pydantic AI. OpenCode had only prerelease `cli-rs-v0.1.0-preview.10` at 12:11 UTC, excluded as a prerelease.
