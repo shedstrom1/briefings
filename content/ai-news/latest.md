@@ -1,117 +1,77 @@
-# AI News Briefing — December 26, 2026 (17:00 ET)
+# AI News Briefing — December 27, 2026, 07:00 ET
 
-Window: 2026-12-26 12:00–17:00 EST (17:00–22:00 UTC), previous fire → now.
+Window: 2026-12-26 17:00 EST → 2026-12-27 07:00 EST (previous fire → fire; new items only).
 
-- **TL;DR**
-  - ARGUS Guard 4B v1.0.0 shipped as an open local prompt-injection/jailbreak guard; its 4.3GB Ollama model is useful, but false alarms and untested server GPUs require caution.
-  - vLLM fixed a weight-reload correctness bug affecting Mistral 5 NemoChonk Nano and Nemotron Shortcut NVFP4; llama.cpp merged a Vulkan KDA prefill optimization with RTX 5090/4070 op-level gains.
-  - ShipPanda 0.7.0 and Kite 0.6.2 shipped agent tooling updates. CrewAI 1.15.55 missed the window by about two minutes.
+## TL;DR
+
+- InclusionAI published an Apache-2.0 Uni-Merge Qwen4 checkpoint with BF16 and official GGUF weights, created inside the window.
+- SK hynix began early mass production of 8-High 32GB HBM4E, with >16Gbps per pin and >20% better power efficiency than HBM4.
+- Miser merged DLP and spend-control hardening in-window; this is a development update, not a tagged release.
+- No additional new stable agent-framework release or AI governance item met the bar; CrewAI 1.15.55 was already footnoted, and several other leads were pre-window re-coverage.
 
 ## Models and local inference
 
-**Kintsugi2-35B-A3B open weights and GGUF**  
-Event date: 2026-12-26 14:36:29 EST (HF API `createdAt` 19:36:29 UTC); GGUF created 16:46:30 EST (21:46:30 UTC). The model card displays 2026-12-25; the API timestamp is used for release timing.
+**InclusionAI publishes an Apache-2.0 Uni-Merge Qwen4 checkpoint with BF16 and GGUF weights**
 
-Kintsugi2 is an Apache-2.0 BF16 full fine-tune of Qwen/Qwen4-35B-A3B with image-text-to-text support and a 1M-token context in the GGUF metadata. The Q4_K_M GGUF is 30.7 GiB plus an 861 MiB vision projector and requires a llama.cpp build with qwen4exp and Qwen4 pre-tokenizer support. The card describes a de-censoring/Japanese-script-purity fine-tune and self-reported benchmarks, including destructive-action caution.
+Event date: 2026-12-26 20:32 EST (Hugging Face `createdAt` 2026-12-27T01:32:28Z; GGUF repository 04:32:20Z).
 
-Source: Hugging Face API, Kintsugi2-35B-A3B, createdAt 2026-12-26T19:36:29Z — https://huggingface.co/api/models/schneewolflabs/Kintsugi2-35B-A3B  
-Source: Hugging Face model card — https://huggingface.co/schneewolflabs/Kintsugi2-35B-A3B  
-Source: Hugging Face API, Kintsugi2-35B-A3B-GGUF, createdAt 2026-12-26T21:46:30Z — https://huggingface.co/api/models/schneewolflabs/Kintsugi2-35B-A3B-GGUF  
-Source: Hugging Face GGUF card — https://huggingface.co/schneewolflabs/Kintsugi2-35B-A3B-GGUF
+InclusionAI published `Uni-Merge-Qwen4-35B-A3B-General-10in1`, a 56.8B-parameter BF16 checkpoint (the card rounds this to 57B) that fuses 10 Apache-2.0 specialists from Qwen4-35B-A3B using CalibFlow, with zero retraining or inference overhead. The repository includes official Q8_0 (55.33 GiB) and Q4_K_M (41.10 GiB) GGUF weights plus an 857.6 MiB vision projector. Publisher-reported gains include SecEval 60.6→78.0, C-Eval 59.8→76.1 and MATH-500 79.6→83.0; these figures were not independently reproduced.
 
-**vLLM weight-reload correctness fix (#77285)**  
-Event date: merged 2026-12-26 12:15:58 EST (17:15:58 UTC).
+**Why it matters:** A training-free merge packages multiple specialist capabilities into one openly licensed checkpoint, and the official GGUF files make local deployment more practical.
 
-The PR keeps CuTe-DSL clamped ReLU2 MoE constants and Nemotron Shortcut `clamp_limit` in `kept_constants` across weight reloads, preventing captured CUDA graphs from reading freed tensors. In the Mistral 5 NemoChonk Nano test, main went 60/64 cold then 0/64 after reloads, while the PR went 60/64, 58/64, 60/64.
+Sources:
+- Hugging Face model card, 2026-12-27; API `createdAt` 2026-12-27T01:32:28Z — https://huggingface.co/inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1
+- Hugging Face API metadata and file list — https://huggingface.co/api/models/inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1
+- InclusionAI Uni-merge collection/project — https://huggingface.co/collections/inclusionAI/uni-merge and https://www.inclusion-ai.org/Uni-merge/
+- CalibFlow paper, submitted 2026-12-23 (method background) — https://arxiv.org/abs/2612.38977
 
-**Why it matters:** Wrong answers after reloads are a serving/RL correctness issue, not just a performance issue.
+**SK hynix begins early mass production of 8-High 32GB HBM4E**
 
-Source: vLLM PR #77285, merged 2026-12-26T17:15:58Z — https://github.com/vllm-project/vllm/pull/77285
+Event date: 2026-12-26 18:55 EST (Financial News timestamp 2026-12-27 08:55:26 KST; SK hynix newsroom dated Dec27).
 
-**llama.cpp Vulkan KDA prefill optimization (#35618 / b13723)**  
-Event date: PR merged 2026-12-26 13:28:21 EST; automated prerelease b13723 published 13:47:06 EST.
+SK hynix completed HBM4E and started mass production of the 8-High 32GB stack for qualification with global customers. The product exceeds 16Gbps per pin and improves power efficiency by more than 20% over HBM4, using 1c 10nm-class DRAM, a 12nm base die and Advanced MR-MUF. SK hynix moved production ahead of schedule as demand shifted toward 32GB 8-High products.
 
-The change uses one subgroup reduction per token in Vulkan GATED_DELTA_NET and avoids an NVIDIA compiler performance issue. Reported op-level prefill times improve from 150→90 µs (RTX 5090, 16 heads, 256 tokens) and 591→348 µs (4 heads, 1024 tokens); RTX 4070 improves 183→167 µs and 581→450 µs. Kimi-Linear-48B-A3B IQ1_M pp512 rises 9607→9994 t/s on RTX 5090, while tg128 is within noise.
+**Why it matters:** Early volume HBM4E supply affects AI accelerator performance, power and memory availability.
 
-**Why it matters:** This is an op-level Vulkan optimization, not an end-to-end throughput guarantee.
-
-Source: llama.cpp PR #35618, merged 2026-12-26T18:28:21Z — https://github.com/ggml-org/llama.cpp/pull/35618  
-Source: llama.cpp automated prerelease b13723, published 2026-12-26T18:47:06Z — https://github.com/ggml-org/llama.cpp/releases/tag/b13723
-
-**Also noted — vLLM #76867 (ROCm zero-expert MoE fix)**  
-Event date: merged 2026-12-26 12:15:43 EST (17:15:43 UTC). The AITER routing fix prevents LongCat-Flash from losing expert 0's output when a token also selects a zero expert; the reported wrong-output count fell from 71/32,256 to 0. This is an AMD-specific correctness fix; NVIDIA router output is unchanged.
-
-Source: vLLM PR #76867 — https://github.com/vllm-project/vllm/pull/76867
-
-**Also noted — vLLM #72843 (Mamba ReplaySSM checkpoint fix)**  
-Event date: merged 2026-12-26 15:22:00 EST (20:22:00 UTC). The PR zeroes ReplaySSM trackers on detached prefill checkpoints and clamps negative positions, preventing stale tracker state from corrupting later outputs. Regression tests were run on NVIDIA H200.
-
-Source: vLLM PR #72843 — https://github.com/vllm-project/vllm/pull/72843
-
-**Also noted — SGLang #51752 (DSpark simulated-acceptance fix)**  
-Event date: merged 2026-12-26 12:18:11 EST (17:18:11 UTC). The stop-token sampling correction applies only when simulated acceptance length is enabled; normal serving is unaffected, and the DeepSeek-V4.1 megakernel path does not benefit.
-
-Source: SGLang PR #51752 — https://github.com/sgl-project/sglang/pull/51752
-
-**Also noted — SGLang SWA cache stack (#60652/#60653/#60828)**  
-Event date: merged 2026-12-26 16:14–16:16 EST (21:14:57–21:16:04 UTC). The opt-in flags keep sliding-window-attention resume points device-only under L1-only interior points and reduce L3 backup volume. Default behavior is unchanged.
-
-Sources: SGLang PR #60652 — https://github.com/sgl-project/sglang/pull/60652  
-SGLang PR #60653 — https://github.com/sgl-project/sglang/pull/60653  
-SGLang PR #60828 — https://github.com/sgl-project/sglang/pull/60828
+Sources:
+- SK hynix Newsroom, December 27, 2026 — https://news.skhynix.com/en/mass-production-hbm4e/
+- Financial News, input 2026-12-27 08:55:26 (KST) — https://en.fnnews.com/news/202612270847156633
 
 ## Agent tools
 
-**ShipPanda 0.7.0**  
-Event date: 2026-12-26 15:02:25 EST (20:02:25 UTC).
+**Also noted: Miser hardens DLP and spend controls (development, not a release)**
 
-`shippanda run` now drives Claude Code in headless mode from a task capsule, with a required hard dollar budget, fresh sessions, and independent re-runs of tests, typecheck, lint and build. It also recovers after crashes or usage limits and requires approval for reviewer commands from repo config.
+Event date: 2026-12-27 01:20–02:13 EST (GitHub commits 06:20:04Z and 07:13:33Z).
 
-**Why it matters:** It verifies agent claims and limits token spend while keeping permissions intact. It is a local CLI using your own Claude Code account, not a model download.
+Miser merged changes to reserve conservatively for capped chat requests, settle against reported usage, meter the Jev classifier and expose judge status. It also added an opt-in bounded queue for large DLP input scans and waits for a verdict before forwarding in enforce mode. No tagged release was published; the earlier PDF attachment/OCR merges were pre-window and are excluded.
 
-Source: ShipPanda v0.7.0 release — https://github.com/nitin33singh/shippanda/releases/tag/v0.7.0  
-Community: HN item 51066367, submitted 2026-12-26T20:39:13Z — https://news.ycombinator.com/item?id=51066367
+**Why it matters:** These are gateway-level controls for self-hosted AI agents, relevant to secret leakage, cost governance and safe local inference.
 
-**Kite 0.6.2**  
-Event date: 2026-12-26 12:29:09 EST (17:29:09 UTC).
-
-Kite adds Kafka 4.0 client parity: KIP-890 transactions, incremental fetch sessions, SASL OAUTHBEARER/mTLS, SCRAM minimum 4096 iterations, Zstd decoding and producer compression. The single-binary Zig CLI is aimed at scripts, CI and AI agents.
-
-**Why it matters:** It improves event-pipeline tooling and transport security without a JVM or daemon; no model weights are involved.
-
-Source: Kite v0.6.2 release — https://github.com/addisonhuddy/kite/releases/tag/v0.6.2  
-Community: HN item 51067065, submitted 2026-12-26T21:42:43Z — https://news.ycombinator.com/item?id=51067065
+Sources:
+- GitHub commit `f565532`, 2026-12-27T06:20:04Z — https://github.com/rShetty/miser/commit/f565532722342d404f5042e7202c34650c2f3909
+- GitHub commit `da56fa0`, 2026-12-27T07:13:33Z — https://github.com/rShetty/miser/commit/da56fa07642150b4d31f1c968b6629118402b12f
+- Community discovery: HN Algolia item 51071605, 2026-12-27T08:05:41Z — https://hn.algolia.com/api/v1/items/51071605
 
 ## AI security and governance
 
-**ARGUS Guard 4B v1.0.0**  
-Event date: GitHub release 2026-12-26 13:12:34 EST (18:12:34 UTC). The HF model card was created earlier that morning (09:30:42 EST), so this is the v1.0.0 tooling release, not a new weights drop.
+No new in-window policy, incident or governance item met the verification bar.
 
-ARGUS Guard is an Apache-2.0, Qwen3-based 4B guard for prompts, agents, MCP tools and APIs. It returns allow/sanitize/block decisions for harmful requests, jailbreaks, prompt injection and attacks hidden in tool output. In the final 900-prompt test, F1 was 79.9 versus 67.3 for Llama Guard 3; attacks caught were 305/400 versus 223/400, but false alarms were 58/500 (11.6%) versus 40/500 (8.0%).
+**Just missed the window — Caixin report on AI-assisted payment-account intrusions**
 
-**Why it matters:** It offers an open local guardrail layer, but the project itself says it misses attacks, blocks some safe text, is mostly English-tested, and has not been tested on server GPUs; permissions and human approval remain necessary.
+Event date: original report 2026-12-26 23:11 Beijing (10:11 EST), before the window; the latest attacks occurred on the night of Dec24.
 
-**Local inference:** Ollama lists a 4.3GB, 256K-context model.
+Caixin reported that 50+ third-party payment institutions had settlement accounts on bank-enterprise direct-connect ports intruded using AI tools, with one company losing several million yuan. Attackers exploited ERP/OA vulnerabilities, modified code and sent transfer instructions; most victims used Kingdee or Yonyou systems. In-window Reuters/MLQ coverage does not make the underlying event new.
 
-Source: ARGUS Guard v1.0.0 release — https://github.com/Jalendar10/argus-guard/releases/tag/v1.0.0  
-Source: Hugging Face model card — https://huggingface.co/jalendarreddy/argus-guard-4b  
-Source: Hugging Face API, createdAt 2026-12-26T14:30:42Z — https://huggingface.co/api/models/jalendarreddy/argus-guard-4b  
-Source: Ollama model page — https://ollama.com/jalendarreddy/argus-guard-4b  
-Community: HN item 51065798, submitted 2026-12-26T19:53:25Z — https://news.ycombinator.com/item?id=51065798
+**Why it matters:** The report describes AI-assisted intrusion into financial payment rails, but it is excluded from the new-item count because the original report and attacks predate the window.
 
-## Just missed the window
-
-**CrewAI 1.15.55 — Dec 26, 17:01:52 EST (22:01:52 UTC), after the window.**  
-The release adds SSRF guards, credential redaction, NL2SQL read-only fixes and other agent security improvements. It is not counted as a new item in this window.
-
-Source: CrewAI 1.15.55 release — https://github.com/crewAIInc/crewAI/releases/tag/1.15.55
+Sources:
+- NetEase syndication, 2026-12-26 23:11:04 Beijing — https://www.163.com/dy/article/LF42RUK105568W0A.html
+- MLQ.ai, Dec27 8:14 AM — https://mlq.ai/news/hackers-reportedly-used-ai-to-break-into-50-plus-chinese-payment-firms/
+- Reuters, Dec27 dateline — https://www.reuters.com/legal/government/ai-powered-hack-hits-over-50-chinese-payment-firms-caixin-reports-2026-12-27/
 
 ## Coverage notes
 
-- Verified new items: **10** (4 lead, 6 also-noted; Kintsugi2 base+GGUF counted as one model-release event and the SGLang SWA stack as one stacked feature). Missed-window footnotes: **1** (CrewAI 1.15.55), not counted as new.
-- Ledger-deduped candidates suppressed: **5** — Science medical-advice study; South Korea customs AI hack; China NDA data rules; Opus protein-data removal; FaceStealer update. Repeat missed footnotes are included in that count. The Model 7 article was not counted because its canonical URL and relationship to the Dec 10 risk-report entry could not be verified.
-- Reddit anonymous Atom endpoints returned 404/429; no Reddit items were verified. HN Algolia was used with narrow in-window filters.
-TechPowerUp's Moore Threads item had an unresolved timezone; Medium's agent-memory article had no exact publication time.
-- CISA had no new advisories in the window; SecurityWeek's latest was Dec 25 and The Register's latest was 08:32 UTC. Ars Technica and AI Weekly feeds were latest Dec 23; Hugging Face blog was latest Dec 21.
-- GitHub stable-release checks found no in-window GA for vLLM, SGLang, Ollama, OpenClaw, OpenCode, Pydantic AI, ComfyUI, Microsoft Agent Framework or LangGraph. CrewAI 1.15.55 was after the window. llama.cpp b13722/b13723 were bot prereleases; only PR #35618 was promoted.
-- HF catalog sweep found many community forks/quants. Kintsugi2 was promoted using API `createdAt`; OpenFrontier was not promoted because it is an abliterated, non-commercial research release with self-reported math regression. bloodemon and DictionLabs are forks of older models; nanguoyu is a repack of the Dec 5 ISTA-DASLab release.
+- Verified in-window events: 3 (one open-weight model release, one hardware announcement, one tooling development update). One pre-window footnote is not counted.
+- Discovery: 40 leads/index entries reviewed across 20+ outlets/indexes, including Techmeme, Hugging Face, GitHub, HN Algolia, BleepingComputer, The Hacker News, SecurityWeek, Help Net Security, CISA, The Register, TechPowerUp, VideoCardz, ServeTheHome, Tom's Hardware, FT, Reuters, MLQ, NetEase and FNNews. Reddit anonymous feeds returned 404; HN and other community lanes were walked.
+- Ledger dedupe: 9 candidates suppressed as already reported, including repeat `missed:` footnotes.
+- Dead ends: The Register's in-window HPC article could not be resolved (short ID 404; exact-headline search found no canonical URL). Several other leads were rejected because the underlying disclosure predated the window or because they were CI prereleases/tag-only tags. No independent outlet coverage was found for the Uni-Merge checkpoint; its benchmark figures are publisher-reported.
