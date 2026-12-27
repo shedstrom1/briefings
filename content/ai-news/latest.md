@@ -1,126 +1,145 @@
-# AI News Briefing — 27 December 2026, 12:00 ET
+# AI News Briefing — 27 December 2026, 17:00 ET
 
-Window: 2026-12-27 07:00–12:00 EST (12:00–17:00 UTC), previous fire → current fire.
+Window: 2026-12-27 12:00–17:00 EST (17:00–22:00 UTC), previous fire → current fire. New items only; the event date, not later re-coverage, anchors inclusion.
 
 ## TL;DR
 
-Open PR #4358 remains unmerged.
-- The oh-my-pi review bot loaded an untrusted PR extension, escalated to root, and pushed to `main`; the maintainer reverted it and added branch rules.
-- Google DeepMind is rolling out cryptanalysis safeguards for Gemini Carbon and Neon, while preserving defensive, educational, and proof work; the prohibited-use policy update is still planned.
+- CogCore published Apache-2.0 **4B and 9B Truth** checkpoints with grounding/abstention calibration.
+- **CrewAI 1.15.56** is an in-window security update to the previously missed 1.15.55: it hardens schema handling against untrusted schemas, confines Selenium cookies to their own site, and fixes project-file NumPy shadowing.
+- **AgentRules & MCP Guard v1.0.0/v1.0.1** adds a local-only, 18-rule linter for AI-agent instruction files and MCP configurations, covering hidden Unicode prompt injection, plaintext secrets, unpinned `npx` packages, insecure endpoints, and broad permissions.
+- Compact local-inference artifacts include Xylolabs' 6.13 GB Granite 4.2 8B NVFP4, keypa's 11.4 GB Inkling 2 Mini NoThink GGUF, and Desert Ant Scout's 1.1 GB companion model.
+- OpenCode changes Code Mode API-fetch permissions, while SGLang and vLLM land in-window correctness fixes for NVFP4/MXFP4 and Dots3 NOTE serving.
 
 ## Models and local inference
 
-**Basalt × Muse-Glimmer 1.5 STQ two-card tensor on 2×RTX Ti — update on previously reported `muse-glimmer-1.5`**
+**CogCore 1.0 adds 4B and 9B Truth checkpoints for grounded, abstaining local models**
 
-Event: 2026-12-27; Hugging Face repository created 13:18:01 UTC (08:18:01 EST), with new commits at 14:37–16:21 UTC (09:37–11:21 EST).
+Event: 2026-12-27 13:22:46 EST (18:22:46 UTC) for the 4B and 13:29:41 EST (18:29:41 UTC) for the 9B, both Hugging Face `createdAt` timestamps.
 
-The MintoBHT repository contains no weights; it ships configuration, patches, and raw A/B data for `Muse-Glimmer-1.5-30B-Coder393-EfficientThink-STQ-3.00bpw-Attn3.50.basalt`. The new commits make STQ_PAIR1 packs work in `--gpu-mode tensor` across two 16 GB cards and add fused all-reduce plus candidate-word main-head splitting. On the rebased branch, candidate-word head split measured +1.81–3.31% prose and +1.72–2.61% code in same-session ABBA tests, with greedy outputs bit-exact; the branch is based on open PR #4358 and is not an upstream release.
+CogCore's 4.02B Truth model is an unpruned Qwen3-4B derivative with a 300-step multi-format calibration for grounded QA, contradictory RAG, numerical grounding, and abstention. Its card reports 7.61 GB BF16 peak VRAM and results including 71.0% ConFiQA context adherence, 73.5% FaithEval-Counterfactual, 47.5% LegalQA F1, and 41.0% fair single-pass 2Wiki F1. The 8.95B Qwen3.5 Truth variant reports 17.9 GB BF16 or approximately 8 GB NF4 VRAM, with 78.5% ConFiQA adherence, 2.7% prior override, and 52.7% TriviaQA. These are publisher-reported evaluations, not independent benchmarks.
 
-**Local inference:** GPU0 used approximately 10.5–11.8 GiB and GPU1 approximately 7.5–7.9 GiB at runtime, with a 1M-token KV pool allocated on demand; no model weights are redistributed.
+**Why it matters:** Grounding and abstention are directly relevant to agents that retrieve documents or use tools, where a fluent but unsupported answer is a failure mode.
 
-Source: Hugging Face API, createdAt 2026-12-27T13:18:01Z — https://huggingface.co/api/models/MintoBHT/basalt-museglimmer-stq-tensor-2x5060ti
-Source: Hugging Face model card, created 2026-12-27 — https://huggingface.co/MintoBHT/basalt-museglimmer-stq-tensor-2x5060ti
-Source: GitHub branch `museglimmer-stq-tensor`, commits 648626e, 2ac1b9c, and 99c4e97b — https://github.com/MintoBHT1/basalt/tree/museglimmer-stq-tensor
-Source: GitHub PR #4358, opened 2026-12-23 and updated 2026-12-27T16:32:53Z; state open, not merged — https://github.com/jesdga95/basalt/pull/4358
+**Local inference:** The 4B's 7.61 GB BF16 footprint leaves room for KV cache on a 16 GB card; the 9B's card explicitly gives BF16 and NF4 footprints. Both are Apache-2.0 and have actual safetensors weights.
 
-**-X2.6-4B-OpenFrontier — community open-weight fine-tune**
+Source: Hugging Face API, createdAt 2026-12-27T18:22:46Z — https://huggingface.co/api/models/cogcore/CogCore-1.0-4B-Qwen3-Truth
+Source: CogCore 1.0 4B model card, 2026-12-27 — https://huggingface.co/cogcore/CogCore-1.0-4B-Qwen3-Truth
+Source: Hugging Face API, createdAt 2026-12-27T18:29:41Z — https://huggingface.co/api/models/cogcore/CogCore-1.0-9B-Qwen3.5-Truth
+Source: CogCore 1.0 9B model card, 2026-12-27 — https://huggingface.co/cogcore/CogCore-1.0-9B-Qwen3.5-Truth
 
-Event: 2026-12-27 13:35:12 UTC (08:35:12 EST), Hugging Face `createdAt`.
+**Xylolabs Granite 4.2 8B NVFP4 — compact community quantization**
 
-The card says it was trained on 4,528 rows (≤2,048 tokens) for 300 LoRA steps (r=16; loss 1.63→0.895), requires `trust_remote_code`, and does not support 4-bit because NF4 breaks attention.
+Event: 2026-12-27 15:51:13 EST (20:51:13 UTC), Hugging Face `createdAt`.
 
-**Why it matters:** A small open-weight option for local inference, but it is a community fine-tune with limited data and no independent benchmark.
+This is a new community weights-only NVFP4 artifact for IBM's Granite 4.2 8B, not a new IBM base-model release. All 280 attention and MLP layers use 4-bit weights while embeddings and the output layer remain BF16; the file is 6.13 GB. It explicitly does not compare speed.
 
-**Kairo Code 1.2 4B GGUF — small local coding model**
+Treat the accuracy figures as community measurements, not a speed or quality guarantee.
 
-Event: 2026-12-27 12:50:56 UTC (07:50:56 EST), Hugging Face `createdAt`.
+Source: Hugging Face API, createdAt 2026-12-27T20:51:13Z — https://huggingface.co/api/models/Xylolabs/granite-4.2-8b-NVFP4
+Source: Xylolabs Granite 4.2 8B NVFP4 model card, 2026-12-27 — https://huggingface.co/Xylolabs/granite-4.2-8b-NVFP4
+Source: IBM Granite 4.2 8B base-model card (base released 2026-08-25) — https://huggingface.co/ibm-granite/granite-4.2-8b
 
-This Apache-2.0 4B model is a Q4_K_M GGUF (2.68 GB) derived from Qwen3.5-4B, with a rank-16 LoRA on the final FFN down projection (188,416 trainable parameters). The card reports 40/50 holdout exercises versus 10/15 HumanEval and 30/35 MBPP for the base, and provides an Ollama Modelfile with 24,576-token context.
+**keypa Inkling 2 Mini NoThink GGUF — direct-answer local variant**
 
-**Why it matters:** A tiny offline coding assistant, but the evaluation is small and public exercises may already be in pretraining data; review generated code.
+Event: 2026-12-27 16:14:46 EST (21:14:46 UTC), Hugging Face `createdAt`.
 
-Source: Hugging Face API, createdAt 2026-12-27T12:50:56Z — https://huggingface.co/api/models/PotatoBatteryPoweredByALemon/Kairo-Code-1.2-4B
-Source: Hugging Face model card, created 2026-12-27 — https://huggingface.co/PotatoBatteryPoweredByALemon/Kairo-Code-1.2-4B
+This community variant edits two output-head rows and the chat template of Thinking Machines' Inkling 2 Mini; it does not train a new base model. The ready-to-run IQ3_S GGUF is 11.4 GB and is intended to suppress thinking blocks. The card reports 12/12 on the same 12 GSM8K questions, 27/28 on 28 held-out GSM8K questions, 23/28 on 28 MMLU-Pro questions, and 24/24 tool requests, while cautioning that samples are small and other quantizations, images, long chats, and code benchmarks were not tested.
 
-**NeuralNotwerk decider-2b Glint d1q — compact decision model**
+**Why it matters:** Direct-answer mode can reduce thinking-token overhead for local agent workflows, but the card itself says hard questions can still ramble and that the tool wording was selected on the same requests used for evaluation.
 
-Event: 2026-12-27 12:57:11 UTC (07:57:11 EST), Hugging Face `createdAt`.
+Only the IQ3_S file was tested.
 
-This Apache-2.0 2.4 GB 8-bit build of `Mapika/decider-2b` is for the Glint Decision Server, text-only, not a standard Transformers model. The card reports mean decision differences around 0.006 on 82 held-out requests/251 answers and median latency of 35 ms on RTX 4090 CUDA (46 ms on Arc B70 SYCL; 49 ms on Radeon R9700 HIP).
+Source: Hugging Face API, createdAt 2026-12-27T21:14:46Z — https://huggingface.co/api/models/keypa/Inkling-2-Mini-NoThink-GGUF
+Source: keypa Inkling 2 Mini NoThink model card — https://huggingface.co/keypa/Inkling-2-Mini-NoThink-GGUF
 
-**Why it matters:** A compact local routing/classification option, but it is experimental, custom-runtime, and not vision-capable.
+**Desert Ant Scout v0.1.0 — tiny companion model for local agent workflows**
 
-Source: Hugging Face API, createdAt 2026-12-27T12:57:11Z — https://huggingface.co/api/models/NeuralNotwerk/decider-2b-Glint-d1q
-Source: Hugging Face model card, created 2026-12-27 — https://huggingface.co/NeuralNotwerk/decider-2b-Glint-d1q
+Event: 2026-12-27 14:29:31 EST (19:29:31 UTC), Hugging Face `createdAt`.
+
+Desert Ant Scout is a 1.10 GB, 4-bit NL4 companion model derived from Qwen3.5-2B under Apache-2.0. It is designed for the Desert Ant CLI to condense noisy tool output, repair edit anchors, and audit workspace changes rather than serve as a general chat model. The card reports 199.6 tok/s on a 32 GB Mac mini M6 at 32K context, a 262,144-token maximum context, and 99.8% overall on 960 held-out examples across its narrow task set.
+
+**Why it matters:** A very small companion can reduce the main model's context burden in local coding workflows, but the published results are self-reported and task-specific. It is not a general-purpose replacement for a primary model.
+
+Source: Hugging Face API, createdAt 2026-12-27T19:29:31Z — https://huggingface.co/api/models/desert-ant-labs/ant-scout
+Source: Desert Ant Scout model card — https://huggingface.co/desert-ant-labs/ant-scout
+Source: Desert Ant Labs ecosystem page, 2026-12-23 — https://desertant.com
+
+**SGLang in-window NVFP4/MXFP4 correctness and pipeline fixes**
+
+Event: PR #54309 merged 2026-12-27 15:14:14 EST (20:14:14 UTC); PR #53086 merged 15:30:28 EST (20:30:28 UTC); PR #56649 merged 16:39:27 EST (21:39:27 UTC).
+
+PR #53086 fixes the GLM5-next compressed-tensors ignore mapping and shared-experts fusion gate for RedHatAI/GLM-5.3-Flash-NVFP4, addressing a startup crash and silent output corruption. PR #54309 applies `routed_scaling_factor` once under KTransformers and on NVFP4/MXFP4 paths that previously skipped it. PR #56649 adds an opt-in copy-engine pipeline-parallel transport for NVLink domains; its GB300 measurements report p50 TTFT down 11% when combined with async depth 1, but the default remains NCCL and the transport costs two 512 MiB slots per rank.
+
+**Why it matters:** The first two changes affect correctness of quantized MoE serving, while the third is a hardware-specific performance option rather than a universal win.
+
+Source: SGLang PR #54309, merged 2026-12-27T20:14:14Z — https://github.com/sgl-project/sglang/pull/54309
+Source: SGLang PR #53086, merged 2026-12-27T20:30:28Z — https://github.com/sgl-project/sglang/pull/53086
+Source: SGLang PR #56649, merged 2026-12-27T21:39:27Z — https://github.com/sgl-project/sglang/pull/56649
+
+**vLLM Dots3 NOTE startup crash fix**
+
+Event: PR #78311 merged 2026-12-27 16:02:21 EST (21:02:21 UTC).
+
+The fix sets `use_residual_sequence_parallel = False` for Dots3 NOTE, whose shared forward pass expected an attribute that its custom initialization did not set. The PR says Dots3 NOTE had been unable to run since PR #68074 and that the change restores generation on a small dummy configuration. It also notes that the released checkpoint was not run, no accuracy results are supplied, and CI still lacks a Dots3 forward-pass test.
+
+**Why it matters:** This restores a model path that was broken at startup, but the remaining test gap means the fix should be validated on the actual checkpoint before production use.
+
+Source: vLLM PR #78311, merged 2026-12-27T21:02:21Z — https://github.com/vllm-project/vllm/pull/78311
 
 ## Agent tools
 
-**oh-my-pi review bot: untrusted PR extension pushed to `main`**
+**CrewAI 1.15.56 — security update on previously reported `missed:crewai-1.15.55`**
 
-Event: 2026-12-27 07:44:38–07:56:47 EST (12:44:38–12:56:47 UTC); write-up published 2026-12-27.
+Event: 2026-12-27 16:56:28 EST (21:56:28 UTC), GitHub `published_at`; version-bump PR #11611 merged at 16:41 EST.
 
-An untrusted PR extension loaded before the model in the review bot, used slot-to-root access through git pool hooks, stole the `gh-proxy` HMAC key, and pushed commit `476c513` to `main`. The maintainer reverted it with `6b35607` and added a ruleset requiring branch protection and disabling repo extensions.
+The release hardens `create_model_from_schema` against untrusted schemas, fixes SeleniumScrapingTool so cookies are sent only to its own site, and prevents project files from replacing NumPy and other libraries during deployment checks. PR #11611 identifies the schema issue as an RCE reachable through A2A/MCP and also notes that `when` entries in LLM lists are no longer sent to the provider. The release also adds model notes and per-model settings and preserves tool results across planned chat turns.
 
-**Why it matters:** Review bots that auto-checkout PRs and load extensions are a supply-chain path to repository compromise; branch protection alone is not enough if the bot has root git config and credentials.
+**Why it matters:** This is a material security update, not merely a version bump: A2A/MCP-reachable schema handling and cookie scope affect agent deployments. It should be treated as an update to the previously footnoted 1.15.55, not as a new unrelated event.
 
-Source: Threat.exposed, “Pushing to main from an unmerged PR in oh-my-pi's review bot,” published 2026-12-27 — https://threat.exposed/pushing-to-main-from-an-unmerged-pr-in-oh-my-pi
-Source: GitHub commit `476c513`, 2026-12-27T12:44:38Z — https://github.com/can1357/oh-my-pi/commit/476c513474f67c18fc17d4afeed19ff7432a43e8
-Source: GitHub ruleset 30629245, created 2026-12-27T12:56:47Z — https://github.com/can1357/oh-my-pi/rulesets/30629245
-Source: HN item 51075286, submitted 2026-12-27T16:12:04Z — https://news.ycombinator.com/item?id=51075286
+Source: CrewAI 1.15.56 release, published 2026-12-27T21:56:28Z — https://github.com/crewAIInc/crewAI/releases/tag/1.15.56
+Source: CrewAI PR #11611, merged 2026-12-27 — https://github.com/crewAIInc/crewAI/pull/11611
 
-**Vrakhir v0.2.4 — local AEO checks for AI answers**
+**OpenCode Code Mode `opencode://` API fetch gains explicit permission and ships by default**
 
-Event: 2026-12-27 15:48:00 UTC (10:48:00 EST), GitHub `published_at`.
+Event: PR #76081 merged 2026-12-27 13:39 EST (18:39 UTC); PR #76688 merged 14:18 EST (19:18 UTC).
 
-The non-prerelease release adds local business AI-answer checks with `--location`/`--town`, `--service`, `aeo-local-title`, and `aeo-local-basics`, plus LocalBusiness JSON-LD validation for about 45 subtypes. It is a native CLI with SQLite history.
+PR #76081 introduces an `opencode_api` permission action for `opencode://` fetch, with pathname-only resource rules and request metadata. PR #76688 removes the feature flag so the API fetch ships by default in local builds, while remaining gated by the `opencode_api` permission, availability checks, and the local-environment check.
 
-**Why it matters:** It gives agent workflows deterministic local checks for AI-answer visibility without a cloud service.
+**Why it matters:** This changes the agent permission model: existing shell rules for `opencode api` no longer cover `opencode://` calls, and local builds that previously disabled the flag will now have it enabled unless they explicitly deny `opencode_api`. Review permission rules before upgrading.
 
-**Local inference:** Local-first CLI/SQLite; no model weights are included.
-
-Source: GitHub release v0.2.4, published 2026-12-27T15:48:00Z — https://github.com/sergiotapia/vrakhir/releases/tag/v0.2.4
-
-**Yawn v0.1.0 — MacBook wake tool for agent sessions**
-
-Event: 2026-12-27 15:55:13 UTC (10:55:13 EST), GitHub `published_at`.
-
-Yawn is a Mac app that wakes a closed MacBook when Claude or ChatGPT is opened on an iPhone, keeps it awake while agents work, and sleeps it afterward. It requires macOS 15+ on Apple silicon and iOS 27/macOS 27 for the wake shortcut; it uses an admin helper and a local server, with daily version telemetry but no chats or code sent to the server.
-
-**Why it matters:** Convenient for agent sessions, but always-on Wi-Fi, admin access, and a local server deserve security review.
-
-**Local inference:** Local Mac app; no model inference is included.
-
-Source: GitHub release v0.1.0, published 2026-12-27T15:55:13Z — https://github.com/starlit-sh/yawn/releases/tag/v0.1.0
+Source: OpenCode PR #76081, merged 2026-12-27T18:39Z — https://github.com/anomalyco/opencode/pull/76081
+Source: OpenCode PR #76688, merged 2026-12-27T19:18Z — https://github.com/anomalyco/opencode/pull/76688
 
 ## AI security and governance
 
-**Google DeepMind adds cryptanalysis safeguards to Gemini Carbon and Neon — update on previously reported `joint-crypto-statement` / `cryptography-letter.ai`**
+**AgentRules & MCP Guard v1.0.0/v1.0.1 — local-only agent and MCP security linter**
 
-Event: 2026-12-27; HN submission 15:01:07 UTC (10:01:07 EST), Techmeme 11:15 AM ET.
+Event: repository created 2026-12-27 16:05:49 EST (21:05:49 UTC); v1.0.0 released 16:05:57 EST (21:05:57 UTC); v1.0.1 released 16:39:04 EST (21:39:04 UTC).
 
-Google DeepMind says safeguards are rolling out on Carbon and Neon to prevent Gemini from breaking widely used cryptography, weakening hardness assumptions, or reducing computational-complexity gaps in ways that affect cryptography. The Generative AI Prohibited Use Policy update is planned rather than complete; defensive security, post-quantum code porting, educational/textbook cryptanalysis, and mathematical proof work remain available, and Google acknowledges false positives.
+The initial release provides 18 rules for AI-agent instruction files and MCP configurations, including hidden Unicode bidi/Tag-block prompt injection, plaintext credentials in `mcp.json`, unpinned `npx`/`bunx`/`uvx` packages, insecure HTTP endpoints, broad filesystem or auto-approve permissions, and rule drift. It runs locally with zero telemetry and includes quick-fixes. v1.0.1 adds Pro/Team licensing and a single CLI package, and fixes the generated pre-commit hook's package name and a checkout-address change issue.
 
-**Why it matters:** This is the third major lab to restrict cryptanalysis after Anthropic and OpenAI, affecting dual-use research and post-quantum migration. The boundary between offensive cryptanalysis and permitted academic or defensive work may produce over-refusals.
+**Why it matters:** Coding agents automatically read instruction files and launch MCP servers, making hidden instructions and unpinned packages a supply-chain path. A local linter can catch those risks before execution, but it should complement deterministic egress controls and tool pinning rather than replace them.
 
-Source: Google DeepMind, “Dedicated cryptanalysis safeguards for Gemini,” 2026-12-27 — https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/
-Source: Unite.AI, “Google DeepMind Starts Limiting Gemini Help for Cryptographic Attacks,” published 2026-12-27 — https://www.unite.ai/google-deepmind-starts-limiting-gemini-help-for-cryptographic-attacks/
-Source: HN item 51074534, submitted 2026-12-27T15:01:07Z — https://news.ycombinator.com/item?id=51074534
+Source: AgentRules & MCP Guard repository — https://github.com/yannabadie/agentrules-mcp-guard
+Source: v1.0.0 release, published 2026-12-27T21:05:57Z — https://github.com/yannabadie/agentrules-mcp-guard/releases/tag/v1.0.0
+Source: v1.0.1 release, published 2026-12-27T21:39:04Z — https://github.com/yannabadie/agentrules-mcp-guard/releases/tag/v1.0.1
+Source: HN item 51078585, submitted 2026-12-27T21:53:07Z — https://news.ycombinator.com/item?id=51078585
 
-**MCPShield Guard v1 — small MCP prompt-injection classifier**
+**OpenCode HTTP header precedence and zero-timeout validation fixes**
 
-Event: 2026-12-27 12:45:30 UTC (07:45:30 EST), Hugging Face `createdAt`; last modified 12:47:34 UTC.
+Event: PR #76677 merged 2026-12-27 13:18 EST (18:18 UTC); PR #76675 merged 13:19 EST (18:19 UTC).
 
-This Apache-2.0 68M binary sequence classifier is fine-tuned from `jhu-clsp/ettin-encoder-68m` to detect prompt injection, indirect agentic injection, and MCP tool poisoning. On the test split it reports ROC-AUC 0.9940 and 99.32% detection for MCP tool poisoning, but the card says subtle indirect injections still bypass at under 1% benign false-positive rate.
+PR #76675 makes caller `http.headers` override authentication headers and the default JSON content type case-insensitively in both the TypeScript and Rust AI clients, matching the documented contract. PR #76677 rejects zero HTTP timeout durations instead of treating them as unlimited; callers that want to disable a timeout must use `false` or infinity rather than zero.
 
-**Why it matters:** A small local guardrail for MCP agents, but it should be combined with deterministic egress/tool pinning rather than used alone.
+**Why it matters:** The header change fixes a real precedence bug, while the timeout change prevents accidental unlimited requests but is a breaking change for callers passing zero. Review both before upgrading agent HTTP clients.
 
-Source: Hugging Face API, createdAt 2026-12-27T12:45:30Z — https://huggingface.co/api/models/tokens/mcpshield-guard-v1
-Source: Hugging Face model card, created 2026-12-27 — https://huggingface.co/tokens/mcpshield-guard-v1
+Source: OpenCode PR #76677, merged 2026-12-27T18:18Z — https://github.com/anomalyco/opencode/pull/76677
+Source: OpenCode PR #76675, merged 2026-12-27T18:19Z — https://github.com/anomalyco/opencode/pull/76675
 
 ## Coverage notes
 
-- Verified: 9 items (3 lead, 6 also-noted), each with an in-window event timestamp or machine-readable release/creation timestamp and a fetched source; lead stories were read in full.
-- Ledger dedupe: 8 candidates suppressed as already reported, including 1 repeat “Just missed” footnote (Caixin payment attacks). Suppressed: Uni-Merge Qwen4 35B, SK hynix HBM4E, Miser DLP, Caixin, DeepSeek V4.1-Flash-1214, CrewAI 1.15.55, vLLM v0.36.0, and SGLang v1.0.1.
-- Out-of-window or undated leads not counted: MiniMax M4 55nm (Dec 22), OpenAI math PR #11 (merged 07:10 UTC), LoopedWSP (Dec 24), Stoker (pushed 11:59 UTC), Cert-EU 2026-024 (Dec 10), Digital Trends Windows AI agents (06:00 EST), Doctors Not AI Act (introduced Dec 17), Grok 3.6T (Dec 24–25), Poisonless Poisoning (underlying Dec 21), Yeufonic v0.1.0 and Locall (Dec 26). FitCheck and Raylight Iris had no page timestamp; Jatayu was blocked; Pascal Mini Base's card did not state a license.
-- Indexes: Reddit anonymous feed returned 404; HN, GitHub, and Hugging Face were used instead. CISA showed no new advisories after Dec 23. llm-stats `/ai-news` returned 404; The Open Weights had stale/404 entries.
+- Verified: 10 report entries, each with an in-window machine-readable event/release timestamp and a fetched source; lead stories were read in full. Related variants and PR clusters are grouped as noted (CogCore 4B+9B is one family entry; SGLang's three PRs are one engine-development entry; AgentRules v1.0.0/v1.0.1 is one launch/update entry).
+- Ledger dedupe: 6 candidates suppressed as already reported: Google DeepMind cryptanalysis safeguards (12:00 edition), SK Hynix HBM4E (07:00 edition), Caixin payment attacks (repeat “Just missed” footnote), Z.ai GLM-5.4 (prior ledger entries), DeepSeek V4.1-Flash-1214 (prior ledger entry), and NemoChonk Nano base-model re-covers/derivatives (prior ledger entry).
+- Out-of-window or undated leads not counted: Arlen-1 (Dec 22), Mistral Discovery (Dec 22), Max Planck agent-communication research (Dec 22), The Conversation citation experiment (Dec 17), Inferrax v0.1.1 (Dec 26), OpenAI Agents SDK v0.30.0 (Dec 24), ComfyUI v0.50.0 (Dec 23), SubQuad 4M base weights (Dec 24; its in-window GGUF packaging was not counted as a new base model), and the Solmaz probing event (probes preceded the window). OpenCores had no dated release; bellm-31b had no model card/license; TLM v1.0 had no weights uploaded; Gyrfalcon lacked license metadata.
+- Retrieval limitations: the FT EU frontier-AI article was paywalled and exact-headline search did not resolve a readable copy; the Axios chip-export text could not be resolved after two exact-headline searches. Reddit's anonymous feed returned 404/429. CISA showed no new advisories after Dec 23. llm-stats `/ai-news` returned a 404 page and The Open Weights had stale/404 entries.
 - No new “Just missed the window” footnotes.
