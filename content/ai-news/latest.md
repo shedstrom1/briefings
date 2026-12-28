@@ -1,124 +1,107 @@
-# AI News Briefing — December 28, 2026, 12:00 EST
+# AI News Briefing — 2026-12-28 17:00 EST
 
-**Window:** 2026-12-28 07:00–12:00 EST (12:00–17:00 UTC), previous fire → now. New items only; the underlying event date governs, not a later article or social re-post.
+**Window:** 2026-12-28 12:00–17:00 EST (17:00–22:00 UTC), anchored to the 17:00 ET fire. New items only; updates on previously reported events are labeled.
 
-**TL;DR**
-- Intel AI published a 234 GB NVFP4 AutoRound checkpoint of Qwen3.5-397B-A17B, with single-run accuracy results and a native vLLM/NVFP4 serving path for an eight-GPU SM120 test host.
-- vLLM merged a temporary MiniCPM-V canvas-newline fix, restoring perplexity parity after the previously reported MiniCPM-o 5.5 support change.
-- Pydantic AI and Hermes Agent landed main-branch fixes for telemetry redaction, tenant scoping, secret handling and approval boundaries; these are not stable releases.
-- BKAI released a small Vietnamese ASR checkpoint with ONNX INT8, Candle/CUDA and Qualcomm NPU formats under a research/non-commercial license.
+## TL;DR
+
+- **NVIDIA's Dory2.0-4B is now available as an official NVFP4 GGUF package** (~4.64 GB, up to 256K context), a small-footprint local-inference option; engine support is still via PR/branch until upstream merges.
+- **AWS launched Bedrock Managed Agents for OpenAI (preview)** in four regions, and **WEX disclosed a production MCP gateway** handling about 14.2 million requests and 994,000 tool calls across nearly 6,500 staff and agents.
+- **Reflection reports Beam 1.0 FP8/NVFP4 serving the full 1M-token context on four B300 GPUs instead of eight in BF16**; this is an update on the previously reported Beam/NVFP4 engine work, with new benchmark numbers.
+- **RedClaw v0.1.0** and the **Aligned Institute's OWASP LLM/NIST procurement kit** add practical agent red-teaming and AI-governance tooling.
 
 ## Models and local inference
 
-**Intel AI publishes an NVFP4 AutoRound checkpoint for Qwen3.5-397B-A17B**  
-**Event date:** 2026-12-28 11:24:44 EST (Hugging Face `createdAt` 16:24:44Z).
+**NVIDIA Dory2.0-4B NVFP4 GGUF — new official deployment artifact**  
+Event date: 2026-12-28 (HF API `createdAt` 18:57:24 UTC). NVIDIA published the 4B looped hybrid GDP/attention model with Elastic Latent Recurrence and per-request loop counts from 1–4; the new GGUF package is the NVFP4 version for llama.cpp. The model card lists up to 256K context, last-loop KV caching, self-speculative decoding, and an OpenMDW-1.1 license. The base NVFP4 weights date to December 22, so this is a new packaging release, not a newly trained base model.
+Source: Hugging Face model card, release date 2026-12-28 — https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4-GGUF  
+Source: Hugging Face API, `createdAt` 2026-12-28T18:57:24Z — https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4-GGUF  
+Source: NVIDIA blog, base-model background dated 2026-12-22 — https://research.nvidia.com/labs/nemotron/dory2.0/
 
-Intel's `intel-ai` repository is a standard NVFP4 W4A4 quantization of the 397B-total/17B-active-parameter MoE model. Only routed-expert projections are quantized; the vision tower, MTP, attention and other components remain BF16. The card reports 234 GB of weights versus 792 GB for BF16, and single-run EvalScope results averaging 92.03% versus 92.77% for the NVIDIA ModelOpt reference. Testing used eight RTX 6000D GPUs, vLLM's native FlashInfer NVFP4 MoE path and static FP8 KV cache; the small AIME/MRCR/RULER samples and kernel dependence are explicit caveats.
+**Update on previously reported Beam 1.0/NVFP4 engine work (Dec. 5 ledger): Reflection publishes inference-efficiency results**  
+Event date: 2026-12-28. Reflection says its open FP8 and NVFP4 Beam 1.0 checkpoints serve the full 1 million-token context on four NVIDIA B300 GPUs, versus eight for BF16; weights fall from 934 GiB to 469 GiB (FP8) and about 274 GiB (NVFP4), with median benchmark retention of 99.93% and 98.98% across 22 benchmarks. Reflection also reports a DFlash2 speculative drafter giving 1.96–3.03x faster single-request decoding and engine-specific gains in SGLang, vLLM, and TokenSpeed. These are Reflection's own measurements, not independent reproductions. **Local inference:** the result is about serving efficiency on large NVIDIA systems, not a consumer-GPU model release.  
+Source: Reflection AI, “Serving Beam 1.0 inference efficiency,” 2026-12-28 — https://reflection.ai/blog/beam-inference-efficiency  
+Source: MLQ.ai, 2026-12-28 21:21 UTC — https://mlq.ai/news/reflection-says-beam-10-now-serves-its-1m-context-on-half-the-gpus/
 
-**Why it matters:** this is an Intel/AutoRound alternative to NVIDIA's existing NVFP4 checkpoint for multi-GPU serving, not a new foundation model. Treat accuracy as backend- and configuration-dependent.
+**Update on previously reported Kintsugi2 (Dec. 26 ledger): new community GGUF quantizations**  
+Event date: 2026-12-28 (HF API `createdAt` 21:19:38 UTC). mradermacher published Q2_K (25.7 GB), Q4_K_S (35.3 GB), and Q8_0 (60.4 GB) GGUF packages for the Kintsugi2-35B-A3B multimodal MoE, plus multimodal projectors. This is a new deployment option on the already-reported base model, not a new base-model release.
+Source: Hugging Face model page, 2026-12-28 — https://huggingface.co/mradermacher/Kintsugi2-35B-A3B-GGUF  
+Source: Hugging Face API, `createdAt` 2026-12-28T21:19:38Z — https://huggingface.co/api/models/mradermacher/Kintsugi2-35B-A3B-GGUF
 
-Sources:
-- Intel AI, *Qwen3.5-397B-A17B-NVFP4-AutoRound*, Hugging Face `createdAt` 2026-12-28T16:24:44Z (11:24:44 EST) — https://huggingface.co/intel-ai/Qwen3.5-397B-A17B-NVFP4-AutoRound
-- Intel AI model card, read in full (quantization scope, serving setup and evaluation caveats) — https://huggingface.co/intel-ai/Qwen3.5-397B-A17B-NVFP4-AutoRound/raw/main/README.md
-- Hugging Face API timestamp — https://huggingface.co/api/models/intel-ai/Qwen3.5-397B-A17B-NVFP4-AutoRound
-- NVIDIA reference model card, comparison only; `createdAt` 2026-02-16T19:27:14Z, not a new item — https://huggingface.co/nvidia/Qwen3.5-397B-A17B-NVFP4
-
-**BKAI releases Gipformer RS, a compact Vietnamese ASR model and runtime**  
-**Event date:** 2026-12-28 11:54:06 EST (Hugging Face `createdAt` 16:54:06Z); companion GitHub repository created 10:57:41 EST.
-
-The 68.6M-parameter Zipformer2 transducer accepts 16 kHz mono audio and produces lower-case Vietnamese text. The package includes safetensors (266 MB), ONNX FP32 (272 MB), ONNX INT8 (79 MB) and Qualcomm QCS6490 NPU formats (about 325 MB), with WER, latency and memory tables. It is licensed CC BY-NC 4.0 for research and non-commercial use, and builds on an existing August base model rather than introducing a new foundation model.
-
-**Why it matters:** a small open-weight ASR option for edge and self-hosted workflows, with an explicit non-commercial license restriction.
-
-Sources:
-- BKAI, *Gipformer RS*, Hugging Face `createdAt` 2026-12-28T16:54:06Z (11:54:06 EST) — https://huggingface.co/bkai-foundation-models/bkai-gipformer-rs
-- BKAI model card, read in full (formats, WER, latency, memory and license) — https://huggingface.co/bkai-foundation-models/bkai-gipformer-rs/raw/main/README.md
-- Companion GitHub repository, `createdAt` 2026-12-28T15:57:41Z (10:57:41 EST) — https://github.com/bkai-research/bkai-gipformer-rs
-- Hugging Face API timestamp — https://huggingface.co/api/models/bkai-foundation-models/bkai-gipformer-rs
-
-**Update on previously reported: vLLM merges a temporary MiniCPM-V canvas-newline fix**  
-**Event date:** merged 2026-12-28 08:49:39 EST (13:49:39Z). This is an update to ledger entry `PR-78475`, following the already reported `PR-76852` MiniCPM-o 5.5 support change.
-
-PR #78475 restores the canvas M-RoPE boundary behavior because every Transformers release currently allowed by vLLM still has the old newline handling. The PR reports the MiniCPM-V 4.7 perplexity difference improving from −1.66% to +0.59% on one MI355X and the canvas unit tests passing again; MiniCPM-o 5.5 support itself remains merged. The fix is explicitly temporary until Transformers #52100 ships and the dependency pin moves.
-
-**Why it matters:** the change prevents visual-canvas position drift and a multimodal perplexity regression for self-hosted MiniCPM-V users. It is a correctness update, not a new model release.
-
-Sources:
-- vLLM PR #78475, merged 2026-12-28T13:49:39Z (08:49:39 EST) — https://github.com/vllm-project/vllm/pull/78475
-- GitHub merged-PR search for the window — https://api.github.com/search/issues?q=repo:vllm-project/vllm+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
-
-**Also noted — inference-engine merges with measured PR claims**  
-**Event dates:** vLLM #78488 merged 09:52:52 EST; SGLang #57844 merged 11:08:13 EST; llama.cpp #33248 merged 09:36:37 EST.
-
-- vLLM #78488 reuses Nemotron Shortcut prompt states after long replies and tail edits. The PR reports +28.6% output tokens/s/GPU and −53.1% p90 TTFT on its AIPerf configuration, plus 16/16 prompt-reuse hits versus 0/16 on main for edited prompts under eviction.
-- SGLang #57844 optimizes Amazon Ergo 1.1T MXFP4 inference on one eight-H200 SM90 host. The PR reports whole-server output rising from 449.08 to 703.43 tok/s (+56.6%, 1.57×), a 1.78× p50 TTFT reduction and 478 MiB less peak GPU memory.
-- llama.cpp #33248 adds a disk-backed host tier for MoE experts. On its RTX PRO 6000 test system, the PR reports Qwen3.5-35B-A3B Q8_0 decode rising from 5.37 to 11.27 t/s with an 8 GiB host tier and 20.06 t/s with 16 GiB; Windows and non-CUDA/Metal backends were not tested.
-
-**Why it matters:** these are concrete serving and memory-hierarchy improvements for local inference, but the numbers are PR-author-reported and configuration-specific, not independent benchmarks. Validate them on the target model, quantization and hardware.
-
-Sources:
-- vLLM PR #78488, merged 2026-12-28T14:52:52Z (09:52:52 EST) — https://github.com/vllm-project/vllm/pull/78488
-- SGLang PR #57844, merged 2026-12-28T16:08:13Z (11:08:13 EST) — https://github.com/sgl-project/sglang/pull/57844
-- llama.cpp PR #33248, merged 2026-12-28T14:36:37Z (09:36:37 EST) — https://github.com/ggml-org/llama.cpp/pull/33248
-- GitHub merged-PR searches: [vLLM](https://api.github.com/search/issues?q=repo:vllm-project/vllm+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z), [SGLang](https://api.github.com/search/issues?q=repo:sgl-project/sglang+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z), [llama.cpp](https://api.github.com/search/issues?q=repo:ggml-org/llama.cpp+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z) (28, 27 and 11 merged PRs respectively).
+**Also noted — in-window inference-engine merges**  
+Event dates: 2026-12-28. vLLM #77578 merged NIXL pull-based partial DCP at 17:18:59 UTC; SGLang #62575 added a single-GPU BF16 MAGI-2 recipe at 19:42:18 UTC and #62327 added W4A16_NVFP4 dispatch at 18:57:39 UTC; llama.cpp #35945 added a Vulkan FP8 KV “lightning indexer” at 21:47:48 UTC. These are separate from the earlier MiniCPM-o and engine merges already in the ledger.  
+Source: vLLM PR #77578 — https://github.com/vllm-project/vllm/pull/77578  
+Source: SGLang PR #62575 — https://github.com/sgl-project/sglang/pull/62575  
+Source: SGLang PR #62327 — https://github.com/sgl-project/sglang/pull/62327  
+Source: llama.cpp PR #35945 — https://github.com/ggml-org/llama.cpp/pull/35945
 
 ## Agent tools
 
-**Pydantic AI lands four main-branch fixes for telemetry, tenant scoping, compaction and CI**  
-**Event dates:** #20612 merged 07:43:15 EST; #20560 merged 09:24:35 EST; #20620 merged 10:14:06 EST; #20640 merged 11:28:26 EST.
+**AWS launches Bedrock Managed Agents for OpenAI (preview)**  
+Event date: 2026-12-28 (AWS feed 17:08:11 UTC). BMA runs OpenAI's Codex agent loop as a managed Bedrock capability in us-east-1, us-east-2, us-west-2, and ap-south-1, with durable session state, context compaction, optional parallel subagents, reusable skills, and mid-turn steering/cancellation. It uses IAM/SigV4 rather than OpenAI API keys, supports remote MCP or customer-controlled execution, and has no additional BMA fee during preview; inference and attached AWS services are billed normally. **Why it matters:** it reduces the orchestration and identity plumbing needed to run long-running agents in AWS.  
+Source: AWS Machine Learning Blog feed, 2026-12-28 17:08:11 UTC — https://aws.amazon.com/blogs/machine-learning/feed/  
+Source: MLQ.ai, 2026-12-28 17:21 UTC — https://mlq.ai/news/aws-launches-bedrock-managed-agents-for-openai-in-4-regions/
 
-- #20612 adds multi-tenancy and per-run scoping rules to the harness `AGENTS.md`, including authenticated tenant identity and fail-closed handling of invalid resolvers; this is documentation and review-checklist guidance, not a runtime behavior change.
-- #20560 redacts the `X-Agent37-Key` header from Pax Logfire exports, including the underscore spelling used by OpenTelemetry header capture.
-- #20620 adds a low-speed abort and retry to shallow CI Git checkouts so stalled fetches do not consume whole job time limits.
-- #20640 preserves `workspace_ref` on responses left by native compaction so later runs retain the conversation workspace.
+**WEX and AWS disclose a production identity-aware MCP gateway on Bedrock AgentCore**  
+Event date: 2026-12-28 (AWS feed 18:05:17 UTC). Nearly 6,500 WEX employees and internal agents route enterprise tool calls through 20+ domain gateways; in the 90 days ending December 1, production handled about 14.2 million MCP requests and 994,000 tool calls, including 691,000 tool calls in the final 30 days. WEX reports zero AgentCore gateway system errors, about 2.6% client-side errors, Okta/OIDC and on-behalf-of token exchange, Lambda identity-header stripping, Cedar policy evaluation, and per-user downstream credentials. **Why it matters:** it is a concrete production pattern for attributable agent actions in regulated environments.  
+Source: AWS Machine Learning Blog feed, 2026-12-28 18:05:17 UTC — https://aws.amazon.com/blogs/machine-learning/feed/  
+Source: MLQ.ai, 2026-12-28 20:41 UTC — https://mlq.ai/news/wex-logs-142m-mcp-requests-on-aws-bedrock-agentcore-across-6500-staff/
 
-**Why it matters:** the telemetry redaction reduces credential exposure, while the scoping and compaction changes address tenant-isolation and workspace-continuity risks in agent harnesses. These are main-branch merges, not a stable release; Pydantic AI v2.85.0 was published after this window and is excluded.
+**OpenAI Codex Cloud adds live iPhone/iPad app previews**  
+Event date: 2026-12-28 (9to5Mac 10:52 am PT / 18:52 UTC). Plus, Pro, and Business users with Codex Cloud access can describe an iOS app on desktop or mobile and interact with a browser-based preview alongside chat, without Xcode setup. The preview supports a subset of SwiftUI; compiling, signing, and installing a native app still requires a Mac with Xcode.  
+Source: 9to5Mac, 2026-12-28 10:52 am PT — https://9to5mac.com/2026/12/28/codex-cloud-iphone-ipad-app-previews/  
+Source: The Next Web, 2026-12-28 — https://thenextweb.com/news/openai-codex-cloud-iphone-apps-without-xcode  
+Source: OpenAI community announcement — https://community.openai.com/t/build-and-preview-iphone-apps-from-your-iphone/1450446
 
-Sources:
-- Pydantic AI PR #20612, merged 2026-12-28T12:43:15Z (07:43:15 EST) — https://github.com/pydantic/pydantic-ai/pull/20612
-- Pydantic AI PR #20560, merged 2026-12-28T14:24:35Z (09:24:35 EST) — https://github.com/pydantic/pydantic-ai/pull/20560
-- Pydantic AI PR #20620, merged 2026-12-28T15:14:06Z (10:14:06 EST) — https://github.com/pydantic/pydantic-ai/pull/20620
-- Pydantic AI PR #20640, merged 2026-12-28T16:28:26Z (11:28:26 EST) — https://github.com/pydantic/pydantic-ai/pull/20640
-- GitHub merged-PR search for the window — https://api.github.com/search/issues?q=repo:pydantic/pydantic-ai+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
+**Update on previously reported Pydantic AI development (Dec. 28 07:00/12:00 PR entries): v2.85.0 stable release**  
+Event date: 2026-12-28 17:07:56 UTC. The release includes deferred capabilities/MCP skills, run-scoped state across compaction, subagent task control, Bedrock GPT-6.3 Astra support, Codex global instructions, and security fixes for sticky shared directories, tool limits, and git-push approval. It is a stable-release update on the already-ledgered Pydantic AI hardening work.  
+Source: GitHub release v2.85.0, 2026-12-28 17:07:56 UTC — https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0
 
-**OpenCode adds a lazy `file()` DSL for full Code Mode**  
-**Event date:** merged 2026-12-28 11:18:43 EST (16:18:43Z).
+**Update on previously reported OpenClaw (v2026.12.20, Dec. 24 ledger): extended-stable v2026.11.35**  
+Event date: 2026-12-28 20:28:40 UTC. This gateway-only extended-stable/LTS line carries critical security, reliability, and performance fixes plus new model support, including Claude Opus/Sonnet 5.6, Kimi Code K3.2 Flash, local Ollama fallback, and SQLite WAL avoidance on affected Docker Desktop/Mac bind mounts. It is not the latest 2026.12.x line.  
+Source: GitHub release v2026.11.35, 2026-12-28 20:28:40 UTC — https://github.com/openclaw/openclaw/releases/tag/v2026.11.35
 
-PR #76548 replaces model-facing `Bun.file`, `Bun.write` and `Bun.Glob` usage with a lazy `file(path)` API behind the existing `full_codemode` flag. The PR reports real `Bun.*` calls falling from 1,544 to zero, strict pass rate rising from 113/200 to 126/200 (+6.5 percentage points), and steps falling 7.5% in its eight-model test suite. A follow-up remains for streaming `fetch()` response bodies.
+**AI-OFFICE v5.3.0 — “Make it prove it”**  
+Event date: 2026-12-28 19:28:10 UTC. The release adds `/ai-office:run` with `--maxagents`, `--maxtotal`, and `--gate`, enforced by hooks for Claude Code, plus a plugin-marketplace install path. It fixes hook relative paths and the unowned `npx ai-office` package, and removes old hook commands and vendored skills.  
+Source: GitHub release v5.3.0, 2026-12-28 19:28:10 UTC — https://github.com/SOCRAMbt/AI-OFFICE/releases/tag/v5.3.0
 
-**Why it matters:** a smaller, more reliable model-facing file API can reduce hallucinated Bun APIs and improve agent coding workflows; the results are from the PR's own suite and should be reproduced before adoption.
+**Kalino v0.2.3 — Windows fix release**  
+Event date: 2026-12-28 18:38:54 UTC. The open-source Skydive alternative fixes Windows listening stopping with OS error 997 and `kalino stop` failing; macOS/Linux behavior is unchanged from 0.2.2.  
+Source: GitHub release v0.2.3, 2026-12-28 18:38:54 UTC — https://github.com/anycua/kalino/releases/tag/v0.2.3
 
-Source:
-- OpenCode PR #76548, merged 2026-12-28T16:18:43Z (11:18:43 EST) — https://github.com/anomalyco/opencode/pull/76548
-- GitHub merged-PR search for the window (11 merged PRs) — https://api.github.com/search/issues?q=repo:anomalyco/opencode+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
+**FastAPI 0.170.0 and 0.170.1**  
+Event dates: 2026-12-28 17:03:34 UTC and 18:22:16 UTC. 0.170.0 adds automatic HEAD support for GET routes and PyPI release attestations; 0.170.1 fixes Content-Length for 205 Reset Content responses. Both releases also point to FastAPI's official coding-agent skill.  
+Source: GitHub release 0.170.0 — https://github.com/fastapi/fastapi/releases/tag/0.170.0  
+Source: GitHub release 0.170.1 — https://github.com/fastapi/fastapi/releases/tag/0.170.1
 
 ## AI security and governance
 
-**Hermes Agent records 219 merged PRs, including security hardening for secrets and approvals**  
-**Event date:** merges throughout 07:00–12:00 EST; selected fixes merged at 11:16:09, 11:16:42, 11:22:32 and 11:48:58 EST.
+**RedClaw v0.1.0 — the red team for AI agents**  
+Event date: 2026-12-28 19:24:06 UTC. The first public release is an AGPL-3.0 AI-native pentesting engine for agent systems, covering direct/indirect prompt injection, data exfiltration, tool misuse, memory poisoning, agent-to-agent attacks, and transaction abuse. It uses signed deny-by-default scopes, a kill switch, hash-chained evidence, and SAST/DAST/API/identity checks; the release notes describe proof-of-exploit canaries and an Ed25519-signed scope.  
+Source: GitHub release v0.1.0, 2026-12-28 19:24:06 UTC — https://github.com/1clawAI/redclaw/releases/tag/v0.1.0  
+Source: HN launch discussion, 2026-12-28 20:32:51 UTC — https://news.ycombinator.com/item?id=51093775
 
-GitHub's merged-PR search returns 219 PRs for Hermes Agent in the window. Selected security-relevant changes are: #176183 keeping plugin-declared secrets out of `execute_code` scripts and other served profiles; #176227 masking array-style query credentials in strict redaction; #176229 preventing a bot's bare “yes” from answering a person's pending command approval; and #176190 withholding managed-config credential names from child environments. These are main-branch changes, not a new stable release; Hermes v1.1.2 was published before the window.
+**Aligned Institute publishes an OWASP LLM v2.0 / NIST AI 600-1 vendor-procurement kit and CLI**  
+Event date: 2026-12-28 (repo `createdAt` 17:55:25 UTC). The MIT-licensed, zero-dependency Python kit maps 30 controls across OWASP LLM Top 10 v2.0, MITRE ATLAS, NIST AI RMF 1.0/AI 600-1, and cyber-insurance/E&O requirements. It distinguishes VERIFIED_EMPIRICAL, SELF_ATTESTED, UNKNOWN, and FAIL statuses and scores self-attestation risk rather than treating checkbox compliance as proof. **Why it matters:** it gives CISOs, procurement teams, and underwriters a repeatable way to test vendor claims.  
+Source: GitHub repository, created 2026-12-28T17:55:25Z — https://github.com/Aligned-Institute/owasp-llm-procurement-checklist
 
-**Why it matters:** the changes tighten the agent runtime's secret boundary and make approval spoofing by another bot harder. The large merge count is development activity, not 219 separate news events; the four examples above are the reportable security unit.
+## Just missed the window (pre-window disclosures; not counted as new items)
 
-Sources:
-- Hermes Agent merged-PR search for the window (`total_count` 219) — https://api.github.com/search/issues?q=repo:NousResearch/hermes-agent+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
-- Hermes Agent PR #176183, merged 2026-12-28T16:16:09Z (11:16:09 EST) — https://github.com/NousResearch/hermes-agent/pull/176183
-- Hermes Agent PR #176227, merged 2026-12-28T16:16:42Z (11:16:42 EST) — https://github.com/NousResearch/hermes-agent/pull/176227
-- Hermes Agent PR #176229, merged 2026-12-28T16:22:32Z (11:22:32 EST) — https://github.com/NousResearch/hermes-agent/pull/176229
-- Hermes Agent PR #176190, merged 2026-12-28T16:48:58Z (11:48:58 EST) — https://github.com/NousResearch/hermes-agent/pull/176190
-
-**Just missed the window:** Geoffrey Hinton said he would ban open weights on powerful models and test AI like new drugs. The underlying ABC *This Week* interview was Sunday, December 27; Fortune published at 2:41 PM ET that day, and The Next Web's write-up appeared at 11:42 GMT (06:42 EST) on December 28, before this window. Hinton's position is a personal recommendation, not an enacted ban.
-
-Sources:
-- The Next Web, *Hinton fears an AI ‘Chernobyl’ in 2027 and wants open weights banned*, 2026-12-28 11:42 GMT (06:42 EST) — https://thenextweb.com/news/geoffrey-hinton-ai-chernobyl-2027-open-weights-ban
-- Fortune, *Godfather of AI* interview coverage, 2026-12-27 2:41 PM ET — https://fortune.com/2026/12/27/geoffrey-hinton-godfather-of-ai-only-regret-superintelligence-warning/
+- **Kinahan cartel / NVIDIA AI-chip allegation:** Extra.ie's original report was 2026-12-28 07:56 UTC (02:56 EST), before the window; Tom's Hardware later covered it at 17:35 UTC. Alleged bribery of a senior NVIDIA employee for AI chips remains an allegation, not a proven finding.  
+  Source: Extra.ie, 2026-12-28 07:56 UTC — https://extra.ie/2026/12/28/news/kinahans-after-nvidia-ai-chips  
+  Source: Tom's Hardware, later coverage — https://www.tomshardware.com/tech-industry/big-tech/u-s-sanctioned-irish-kinahan-cartel-allegedly-bribed-senior-nvidia
+- **CXMT removed from the Pentagon Section 1260H list:** the Federal Register public-inspection document was filed at 13:45 UTC (08:45 EST), before the window, with publication scheduled for December 29; Reuters and TechPowerUp carried later coverage.  
+  Source: Federal Register public inspection, filed 2026-12-28 13:45 UTC — https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company  
+  Source: Reuters, later coverage — https://www.reuters.com/technology/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows-2026-12-28/
+- **Anthropic removed the Claude Desktop “Umber Finch” device-inspection scanner:** BleepingComputer reported it at 10:23 am ET (15:23 UTC), before the window; the scanner had been described as collecting device information.  
+  Source: BleepingComputer, 2026-12-28 10:23 am ET — https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/
+- **Ansible Galaxy outage confirmed as a security incident:** the Ansible forum update was 14:20 UTC (09:20 EST), before the window; Lava says a zero-day was exploited on December 7 and reported to Red Hat on December 26. No affected collection or malicious update has been confirmed.  
+  Source: MLQ.ai, 2026-12-28 18:41 UTC — https://mlq.ai/news/ansible-galaxy-outage-was-a-security-breach-via-a-zero-day-researchers-say/
+- **Cursor partial outage began before the window:** the incident started at 13:53 UTC (08:53 EST) and affected the IDE, Cloud Agents, Automations, and Grok Bot; MLQ.ai's later article was 17:21 UTC. It is an ongoing/pre-window incident, not a new in-window disclosure.  
+  Source: MLQ.ai, 2026-12-28 17:21 UTC — https://mlq.ai/news/cursor-suffers-major-outage-across-6-ide-and-grok-build-services/
 
 ## Coverage notes
 
-- **Verified count:** 7 grouped report units — 6 new-item groups and 1 material update on a previously reported item — plus 1 just-missed footnote. Counting unit is a grouped report unit, not an individual PR or syndicated copy.
-- **Ledger dedupe:** 14 candidates were suppressed as already reported in `reported.md`, including repeat `missed:` footnotes. The vLLM `PR-78475` merge is included only as a material update, not as a new item.
-- **Discovery breadth:** Techmeme, The Register, BleepingComputer, SecurityWeek, Help Net Security, Tom's Hardware, The Verge, TechCrunch, HN Algolia, Hugging Face and GitHub were checked across model, local-inference, agent-tooling and security/governance angles.
-- **Community/index limitations:** Reddit's anonymous Atom search and subreddit listing returned HTTP 404 and then 429; HN Algolia was walked instead. CISA's advisory index and KEV catalog were at December 23, with no in-window additions.
-- **Notable exclusions:** Aptiv MRC (December 18), AI scribes (Saturday Washington Post coverage), Umber Finch (December 25/27 underlying reports), Springer Nature (December 24 incident), Epoch's EUV analysis (December 22), and PaperCut's patch (scheduled for December 29 at 10:00 AEDT, after this window) were excluded by the event-date rule. Pydantic AI v2.85.0 was published after the window at 12:07:56 EST and was not included.
-- **Official-org spot checks:** NVIDIA, Qwen, Mistral, DeepSeek, Moonshot and LiquidAI showed no in-window Hugging Face `createdAt` releases; Intel and BKAI were the verified exceptions found in this pass.
+- **Verified:** 14 event units — 10 new items and 4 updates on previously reported events (Beam, Kintsugi2, Pydantic AI, OpenClaw). The five “Just missed” footnotes are excluded from that count.
+- **Ledger dedupe:** 14 candidates were suppressed as already reported, including repeat missed footnotes: Kintsugi2 base (Dec. 26), Beam/NVFP4 engine work (Dec. 5), OpenClaw v2026.12.20 (Dec. 24), Pydantic AI PR groups from Dec. 28 07:00/12:00, vLLM MiniCPM-o PR-76852, China draft AI law, Hinton open-weight ban, Mistral Vibe incident, Uni-Merge-Qwen4, NemoChonk, Agent-Venus, Muse Glimmer, and the Megaspeed entity-list update.
+- **Excluded by event-date/prerelease rules:** OpenClaw beta.2/beta.3 and llama.cpp b13762/b13760 nightly tags; FastAPI 0.169.0 (Dec. 27); KVBits paper (Dec. 24); India MeitY consultation paper (Dec. 24); Vim GHSA-f7c2-f595-5frh (Dec. 27); and gpucc (repo created Dec. 25). THN and SecurityWeek feeds produced no additional verified in-window AI items after dedupe.
+- **Retrieval limitations:** Reddit search/listing returned 404/429 and was not chased further; HN's epoch-filtered query returned zero records, so the broader HN river was used. Tom's Hardware traffic-light and Starlink article slugs could not be resolved after two retrieval attempts and were dropped under the two-strike rule.
