@@ -1,165 +1,162 @@
-# AI Hardware & Local Models Brief — 2026-12-28 12:45 ET
+# AI Hardware & Local Models Brief — 2026-12-28 17:45 EST
 
-Window: 2026-12-28 07:45 EST → 2026-12-28 12:45 EST (previous fire → fire; new items only). The underlying event date, not later re-coverage, governs.
+Window: 2026-12-28 12:45 EST → 17:45 EST (17:45–22:45 UTC). New items only; previous fire: 12:45 EST.
 
 ## TL;DR
-- **Unsloth v0.1.943-beta** ships Dynamic v3.5 Qwen4 GGUFs and claims 1.3–1.7× faster long prompts on 16 GB RTX 50 cards and 1.4–1.6× on 12 GB RTX 40 cards, plus large Inkling 2 gains on Strix Halo/R9700.
-- **vLLM adds a native MXFP6 W6A16 ROCm kernel** for gfx950: author-reported 1.18–1.43× output versus BF16 and about 35× versus the old emulation path on MI350X, with weights around 11 GB instead of 19 GB.
-- **SGLang improves Amazon Ergo 1.1T MXFP4 on 8× H200** by 56.6% whole-server output and 1.78× lower TTFT p50; vLLM's Mooncake SSD tier cuts a multimodal replay's mean TTFT by 59.61%.
-- **Memory and firmware news:** the US removed CXMT from a Pentagon list, potentially easing DDR/LPDDR supply, while an experimental nv-uefi diagnostic prerelease reports CUDA-core unlocks on Ada cards. The latter is not a stable release.
-- **Community releases** include new NemoChonk, Muse Glimmer and Qwen4 quant tiers, a MAGI-2 quant batch, Cosmos3-Edge OpenVINO IR, and the tiny slime-0.8B model.
+- Intel is projected to remain the largest customer for ASML High-NA EUV systems through 2029, with eight systems in the schedule and future EXE:5200C/D deliveries for 14A/10A.
+- NVIDIA released an official Dory2.0-4B NVFP4 GGUF: a 4B looped model with a 256K context and a ~4.64 GB file for local llama.cpp use.
+- Inferrax published `.rax` Apple Silicon packages for Inkling-2-Mini, Muse Glimmer 1.5, Qwen4-35B-A3B and Mistral Large 5 95B-A7B, with bounded expert residency and bundled speculative decoding.
+- llama.cpp merged CUDA few-row MMQ for FP8 MoE, with kernel-level gains up to 6.48× on Blackwell; SGLang made EAGLE draft D2H asynchronous on the PP local-result path, cutting TTFT by up to ~11% in the author's 8×H200X test.
+- Community quant wave: Kintsugi2-35B-A3B, spellbreak's uncensored NemoChonk Nano, FrugalSDCPP INT4 image/video files, and a provenance-caveated Broken-Rei-24B ladder.
 
 ## AI hardware and silicon
 
-**US removes CXMT from the Pentagon list of Chinese military companies**
-- **Event:** 2026-12-28; TechPowerUp 09:26 EST, Tom's Hardware feed 17:15 UTC (12:15 EST), Reuters about 10:40 EST.
-- The Defense Department removed ChangXin Memory Technologies (CXMT) from the list following a court appeal. Tom's Hardware notes that separate government-procurement restrictions remain until December 2027 and that CXMT can be relisted. CXMT makes about 300,000 wafers per month of DDR5/LPDDR5X and is the fourth-largest memory maker; its HBM3E ramp remains difficult, so the immediate effect is mostly DDR/LPDDR supply rather than AI HBM supply.
-- **Why it matters:** additional CXMT supply could ease memory pricing and sourcing for PC, workstation and AI-server bills of materials, but it does not immediately add accelerator HBM capacity.
-- **Local inference:** DDR5/LPDDR5X for local workstations and edge boxes; no direct VRAM or model fit. Accelerator HBM supply is not materially changed by this notice.
-- Source: TechPowerUp, “U.S. Government Removes CXMT from Restricted Chinese Companies List,” 2026-12-28 09:26 EST — https://www.techpowerup.com/356192/u-s-government-removes-cxmt-from-restricted-chinese-companies-list
-- Source: Tom's Hardware, “US removes ban from China’s premiere memory chip maker…,” feed pubDate 2026-12-28 17:15 UTC — https://www.tomshardware.com/pc-components/dram/us-removes-ban-from-chinas-premiere-memory-chip-maker-to-allow-more-dram-to-flow-to-federal-contractors-cxmt-removed-from-list-of-barred-chinese-military-companies
-- Source: Reuters, “US removes CXMT from Pentagon's list of Chinese military companies, notice shows,” 2026-12-28 (Techmeme river 10:40 AM ET) — https://www.reuters.com/technology/us-removes-cxmt-pentagons-list-chinese-military-companies-notice-shows-2026-12-28/
+**Intel projects eight High-NA EUV systems through 2029**
 
-**nv-uefi-unlocker v2.3.0-rc-ampere-diag: experimental CUDA-core diagnostic prerelease**
-- **Event:** GitHub release published 2026-12-28 17:19:49 UTC (12:19:49 EST); TechPowerUp coverage 10:38 EST. This is an **update on the previously reported nv-uefi-unlocker line**.
-- The release consolidates experimental GA102/GA10x resense/OVR, Turing and Ada payloads plus ssdiag 0.9.12. It explicitly says it is a one-off diagnostic prerelease, not rc6 or a normal release; the latest stable release remains v2.2.1. TechPowerUp reports community claims of an RTX 4080 going from 9,728 to 9,978 CUDA cores and an RTX 4090 from 16,384 to 16,896, but these are not independently validated performance results.
-- **Why it matters:** a small CUDA-core increase could help local inference on supported Ada/Ampere/Turing cards, but firmware modification risk and the experimental status make this unsuitable as a production recommendation.
-- **Local inference:** RTX 40-series Ada and older diagnostic paths; no validated RTX 5060 Ti 16 GB or Blackwell fit.
-- Source: GitHub, “v2.3.0-rc-ampere-diag — experimental diagnostic pre-release,” published 2026-12-28 17:19:49 UTC — https://github.com/physicsdolphin/nv-uefi-unlocker/releases/tag/v2.3.0-rc-ampere-diag
-- Source: TechPowerUp, “‘Ada Lovelace’ Unlocked: Modders Enable Disabled CUDA Cores on NVIDIA GeForce RTX 40-Series,” 2026-12-28 10:38 EST — https://www.techpowerup.com/356194/ada-lovelace-unlocked-modders-enable-disabled-cuda-cores-on-nvidia-geforce-rtx-40-series
+Event date: 2026-12-28 14:25 ET (TechPowerUp).
+
+ProcessWindow projections have Intel remaining the largest customer for ASML High-NA EUV lithography through 2029, with eight systems in the schedule. Two EXE:5000 machines were delivered in Q4 2024 and one EXE:5200B in Q4 2025; five more are expected through 2029, beginning with EXE:5200C in Q2 2027 for D1X Mod 3, another in Q1 2028 for Fab 27 Mod 1 in Ohio, and three EXE:5200D machines in Q3 2029 across Fab 27 Mod 1/2 and D1X Mod 4 in Oregon. The current four systems support 18A and 14A work; the projections extend through 14A research and the planned 10A node. Samsung is expected to account for six machines, TSMC four, SK hynix and Micron one each, plus one each for NanoTech Albany and Elon Musk's TeraFab.
+
+**Why it matters:** this is advanced-node capacity for future AI accelerators, not a consumer or local-inference product launch. It matters to the supply chain for next-generation AI silicon and to anyone tracking where High-NA capacity will be installed.
+
+**Local inference:** no direct device or VRAM target; this concerns advanced-node AI accelerator/fab capacity (18A/14A/10A), not a 16 GB-class consumer card.
+
+Source: TechPowerUp, “Intel to Remain the Biggest Buyer of High-NA EUV Systems Through 2029,” 2026-12-28 14:25 ET — https://www.techpowerup.com/356200/intel-to-remain-the-biggest-buyer-of-high-na-euv-systems-through-2029
 
 ## Model releases
 
-**pinoutlabs/slime-0.8B: tiny open-weight model with GGUF and MLX artifacts**
-- **Event:** Hugging Face `createdAt` 2026-12-28 17:35:59 UTC (12:35:59 EST).
-- Pinout Labs released an Apache-2.0 0.8B model based on Qwen3.5-0.8B, checkpoint J4-B, with a 262,144-token context and BF16, Q8_0 and Q4_K_M GGUF files plus MLX 4-bit/8-bit variants. The card reports benchmark scores only for the full-precision BF16 GGUF; quantized formats were not separately benchmarked.
-- **Why it matters:** a very small local model is useful for CPU, edge and low-VRAM experiments where a larger model is impractical.
-- **Local inference:** Q4_K_M is 534.7 MB, Q8_0 811.8 MB and BF16 1.52 GB; suitable for CPU/edge and small-GPU setups, with no tokens/sec claim supplied.
-- Source: Hugging Face, pinoutlabs/slime-0.8B-GGUF model card, createdAt 2026-12-28T17:35:59Z — https://huggingface.co/pinoutlabs/slime-0.8B-GGUF
-- Source: Hugging Face API, `createdAt` 2026-12-28T17:35:59Z — https://huggingface.co/api/models/pinoutlabs/slime-0.8B-GGUF
+**NVIDIA releases Dory2.0-4B NVFP4 GGUF for llama.cpp**
+
+Event date: HF repository created 2026-12-28 18:57:24Z; release commit 19:18:10Z (14:18:10 ET). This is an update on the previously reported Dory2.0-4B BF16 GGUF conversion.
+
+NVIDIA's official 4B looped hybrid Gated DeltaProduct model is now available as an NVFP4 GGUF with up to 256K context and OpenMDW-1.1 licensing. The GGUF file is 4,640,014,976 bytes (~4.64 GB). The model card says loop count can be adjusted per request: at four loops, AIME25 rises from 74.8 to 94.6 and SWE-bench Verified from 47.1 to 65.5; last-loop KV caching keeps the cache at the one-loop footprint, and the same checkpoint can draft at one loop and verify at a higher loop count.
+
+**Why it matters:** this gives local users an official small-footprint NVFP4 option with adjustable inference compute, rather than relying only on community conversions.
+
+**Local inference:** the ~4.64 GB GGUF fits a single 16 GB GPU or Apple Silicon/CPU with llama.cpp; no multi-GPU requirement is stated.
+
+Sources: Hugging Face model card, release date 2026-12-28 — https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4-GGUF ; HF tree API, release commit 2026-12-28 19:18:10Z — https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4-GGUF/tree/main?recursive=true&expand=true
 
 ## Community spins and quantizations
 
-**CamoDyr Spectrum Violet 14B v25: compiler-guided coding fine-tune and 9 GB GGUF**
-- **Event:** Hugging Face `createdAt` 2026-12-28 14:27:48 UTC (09:27:48 EST).
-- This QLoRA fine-tune of Qwen2.5-Coder-14B-Instruct targets Prism-IR module generation and compact compiler-guided repairs. It includes an 8.99 GB Q4_K_M merged GGUF and a LoRA adapter; the author's small 18-task evaluation reports 7/18 clean pass@1 and 9/18 with one-step repair, so it is a regression signal rather than a broad quality claim.
-- **Why it matters:** a niche local coding assistant with executable compiler checks, but the evaluation set is too small to generalize.
-- **Local inference:** the 9 GB Q4_K_M file fits a 16 GB-class GPU; the demo used an RTX 3060 Ti 8 GB with the adapter, while merged-model measurements used an RTX 4090.
-- Source: Hugging Face, CamoDyr/spectrum-violet-14b-v25 model card, createdAt 2026-12-28T14:27:48Z — https://huggingface.co/CamoDyr/spectrum-violet-14b-v25
-- Source: Hugging Face API, `createdAt` 2026-12-28T14:27:48Z — https://huggingface.co/api/models/CamoDyr/spectrum-violet-14b-v25
+**Inferrax publishes `.rax` Apple Silicon packages for four models**
 
-**Joakimpalm-Zen NemoChonk Nano Preview Compact GGUF: Apple Silicon expert splitting**
-- **Event:** Hugging Face `createdAt` 2026-12-28 16:31:13 UTC (11:31:13 EST). This is an **update on the NemoChonk Nano preview quantization line**.
-- The repository provides N4B and H104 mixed-precision GGUF variants for the 95B NemoChonk Nano preview, built for a custom Apple Silicon Runner. N4B retains the MTP block; H104 keeps 104 hot experts per routed layer and omits MTP. Testing was on an M5 Mac with 128 GB unified memory; no discrete-GPU fit was measured.
-- **Why it matters:** it demonstrates a practical host/device expert-split approach for large MoE models on Apple Silicon, with explicit speed and accuracy tradeoffs.
-- **Local inference:** N4B totals 54.41 GB (12.01 GB device + 42.37 GB host); H104 totals 41.52 GB (15.36 GB device + 26.16 GB host). H104 is slower and has lower top-1 agreement in the author's sample.
-- Source: Hugging Face, Joakimpalm-Zen/NemoChonk-Nano-95B-A7B-Preview-Compact-GGUF model card, createdAt 2026-12-28T16:31:13Z — https://huggingface.co/Joakimpalm-Zen/NemoChonk-Nano-95B-A7B-Preview-Compact-GGUF
-- Source: Hugging Face API, `createdAt` 2026-12-28T16:31:13Z — https://huggingface.co/api/models/Joakimpalm-Zen/NemoChonk-Nano-95B-A7B-Preview-Compact-GGUF
+Event date: initial release commits 2026-12-28 22:21:20–24Z (17:21:20–24 ET). These are custom `.rax` v1 checkpoints with bundled DFlash2/DSpark and persistent SSD prefix caching; the benchmarks below are author-reported on an Apple M5 Max with 64 GiB unified memory, not independent measurements.
 
-**bitizer Muse Glimmer 1.5 30B BD GGUF ladder**
-- **Event:** Hugging Face `createdAt` 2026-12-28 14:43:06 UTC (09:43:06 EST). This is an **update on the Muse Glimmer quantization line**.
-- Eight text-only mixed-precision GGUFs span 8.70–15.68 GB. The author reports lower KL divergence than similar-size Unsloth and AtomicChat files on Wikipedia, C++ and chat, while cautioning that KLD does not prove better answers; the vision projector is not included.
-- **Why it matters:** it gives 16 GB-class users a calibrated quant ladder with measured divergence rather than an unlabeled re-quant.
-- **Local inference:** the smallest file is 8.70 GB and the largest 15.68 GB of text weights; smaller tiers target 12 GB cards, with context overhead still required. Text only.
-- Source: Hugging Face, bitizer/Muse-Glimmer-1.5-30B-GGUF model card, createdAt 2026-12-28T14:43:06Z — https://huggingface.co/bitizer/Muse-Glimmer-1.5-30B-GGUF
-- Source: Hugging Face API, `createdAt` 2026-12-28T14:43:06Z — https://huggingface.co/api/models/bitizer/Muse-Glimmer-1.5-30B-GGUF
+| Package | Verified package and hardware fit | Source / initial release commit |
+|---|---|---|
+| [Inkling-2-Mini-rax](https://huggingface.co/Inferrax/Inkling-2-Mini-rax) | 17.64 GiB total, native mixed NVFP4 + MXFP8, DFlash2 and DSpark. Up to 207 tok/s short decode and 150 tok/s at 16K with DFlash2; a 16 GiB Mac mode uses 9.4–10.0 GiB peak RAM at 24.4–25.5 tok/s. | Initial release 2026-12-28 22:21:22Z |
+| [Muse-Glimmer-1.5-30B-rax](https://huggingface.co/Inferrax/Muse-Glimmer-1.5-30B-rax) | 21.40 GiB total, native 4-bit affine + DFlash2. Author reports +18–73% decode versus Apple MLX, 87.5 tok/s at 4K and 68.7 tok/s at 131K; plain mode fits 24 GiB Macs at 14.5–17.3 GiB. | Initial release 2026-12-28 22:21:21Z |
+| [Qwen4-35B-A3B-rax](https://huggingface.co/Inferrax/Qwen4-35B-A3B-rax) | 30.69 GiB total, native 4-bit affine MoE + vision + DFlash2. Up to 320.6 tok/s short coding decode; 8.0–8.6 GiB at a 4 GiB expert cap or 12–13 GiB at 8 GiB, fitting 16–24 GiB Macs. | Initial release 2026-12-28 22:21:20Z |
+| [Mistral-Large-5-95B-A7B-mxfp4-rax](https://huggingface.co/Inferrax/Mistral-Large-5-95B-A7B-mxfp4-rax) | 44.93 GiB total, MXFP4-prepacked shared projections + native MTP. About 23 GiB RAM on 32–36 GiB Macs, up to 160.1 tok/s warm decode at a 28 GiB cap; a 24 GiB Mac uses 16.08 GiB at a 12 GiB cap. | Initial release 2026-12-28 22:21:24Z |
 
-**Also noted: Gavin-chen Qwen4 native Q3/Q2 GGUF showcases**
-- **Event:** Hugging Face `createdAt` 2026-12-28 16:49:34 UTC (11:49:34 EST). This is an **update on the Qwen4 quantization line**.
-- Four two-shard checkpoints provide native Q3_8, Q3_16, Q2_8 and Q2_16 MoE weights plus an IQ4_NL Engram shard. The card reports Q2_8/Q2_16 smoke tests fitting 24 GB VRAM, but loading requires a custom llama.cpp fork.
-- **Why it matters:** it offers another low-bit MoE-plus-Engram packaging option, with custom-runtime and large-Engram-shard caveats.
-- **Local inference:** total sizes are 22.20–26.91 GB; the Q2 variants target 24 GB VRAM and are not a stock 16 GB fit.
-- Source: Hugging Face, Gavin-chen/Qwen4-35B-A3B-Q3_8-Q2_8-GGUF model card, createdAt 2026-12-28T16:49:34Z — https://huggingface.co/Gavin-chen/Qwen4-35B-A3B-Q3_8-Q2_8-GGUF
-- Source: Hugging Face API, `createdAt` 2026-12-28T16:49:34Z — https://huggingface.co/api/models/Gavin-chen/Qwen4-35B-A3B-Q3_8-Q2_8-GGUF
+**Why it matters:** these packages change what fits on Apple Silicon by bounding expert residency and streaming prefix state to SSD. They are not stock llama.cpp GGUFs; the custom Inferrax runtime and author benchmarks need independent validation.
 
-**mesmertech MAGI-2 quant batch: NVFP4, INT4 ConvRot, W4A8 ConvRot and INT8 ConvRot**
-- **Event:** Hugging Face `createdAt` 2026-12-28 16:54:50 UTC (11:54:50 EST).
-- Four unofficial quantizations of the full MAGI-2 audio-video diffusion transformer were uploaded: NVFP4 at 272.25 GB, INT4 ConvRot at 244.85 GB, W4A8 ConvRot at 274.98 GB and INT8 ConvRot at 485.84 GB. The experimental ComfyUI-MAGI2Wrapper streams checkpoints from SSD and performs BF16 matrix multiplication; stock ComfyUI and the original loader do not support these packed files directly. The upstream license is non-commercial.
-- **Why it matters:** it expands high-end local video-generation options, but requires a custom wrapper and substantial storage; it is not a consumer 16 GB solution.
-- **Local inference:** generation examples used an RTX PRO 6000 Blackwell 96 GB. The INT4 smoke test under a simulated 8 GiB cap checks pipeline execution only, not full physical-card quality or compatibility.
-- Source: Hugging Face, mesmertech/MAGI-2-NVFP4 model card, createdAt 2026-12-28T16:54:50Z — https://huggingface.co/mesmertech/MAGI-2-NVFP4
-- Source: Hugging Face, mesmertech/MAGI-2-INT4-ConvRot model card — https://huggingface.co/mesmertech/MAGI-2-INT4-ConvRot
-- Source: Hugging Face, mesmertech/MAGI-2-W4A8-ConvRot model card — https://huggingface.co/mesmertech/MAGI-2-W4A8-ConvRot
-- Source: Hugging Face, mesmertech/MAGI-2-INT8-ConvRot model card — https://huggingface.co/mesmertech/MAGI-2-INT8-ConvRot
-- Source: Hugging Face API, shared `createdAt` 2026-12-28T16:54:50Z — https://huggingface.co/api/models/mesmertech/MAGI-2-NVFP4
+**Local inference:** Apple Silicon M1–M5 Macs, with the specific RAM classes listed above. The separate DeepSeek-V4.1-Flash `.rax` package was excluded because its initial release commit was after the window.
 
-**Nekodeus Cosmos3-Edge OpenVINO IR**
-- **Event:** Hugging Face `createdAt` 2026-12-28 17:27:29 UTC (12:27:29 EST). This is an **update on the Cosmos3-Edge local-inference line**.
-- The repository converts NVIDIA's 4B Cosmos3-Edge world model to OpenVINO IR, about 7.22 GB, with FP16-compressed weights and an FP32-timestep variant. The validated static shape is 17 frames at 256×256; conversion used OpenVINO 2026.5.1 on a CPU-only Kaggle kernel.
-- **Why it matters:** it provides a CPU/Intel Arc deployment path for a video world model without requiring CUDA, although variable shapes require retracing.
-- **Local inference:** Intel Arc GPU with large-allocation support or a CPU decoder; static-shape generation only in this conversion.
-- Source: Hugging Face, Nekodeus/cosmos3-edge-openvino model card, createdAt 2026-12-28T17:27:29Z — https://huggingface.co/Nekodeus/cosmos3-edge-openvino
-- Source: Hugging Face API, `createdAt` 2026-12-28T17:27:29Z — https://huggingface.co/api/models/Nekodeus/cosmos3-edge-openvino
+**spellbreak releases uncensored NemoChonk Nano GGUF + MTP**
+
+Event date: repository created 2026-12-28 21:52:15Z; model card 22:11:15Z; weights batch 22:40:02Z; sidecars 22:41:00Z.
+
+spellbreak's uncensored attention-only fine-tune of Mistral 5 Nano Preview (NemoChonk-Nano-95B-A7B) is a 95.2B-total / 6.7B-active MoE with a 1M context. The GGUF ladder includes BF16 at 58.02 GB, the recommended MXFP4_MOE at 53.38 GB, Q4_K_M at 61.18 GB, IQ3_XXS at 39.99 GB and IQ2_XXS at 29.29 GB, plus a 3.38 GB vision projector and 3.53 GB MTP sidecar. The author reports 45–63% MTP acceptance and up to 153.2 tok/s single-stream decode on one 96 GB RTX PRO 6000 Blackwell, with tensor verification across all 160 edited attention projections.
+
+**Why it matters:** this is a new fine-tune with a hardware-specific quant ladder, not merely another re-quant of the base model.
+
+**Local inference:** IQ2_XXS targets 32 GB GPUs; IQ3_XXS targets 48 GB GPUs or 64 GB Macs; the full MXFP4 + vision + MTP configuration was tested on a 96 GB RTX PRO 6000.
+
+Sources: Hugging Face model card — https://huggingface.co/spellbreak/NemoChonk-Nano-95B-A7B-Preview-uncensored-GGUF ; HF tree API, weights batch 2026-12-28 22:40:02Z and sidecars 22:41:00Z — https://huggingface.co/api/models/spellbreak/NemoChonk-Nano-95B-A7B-Preview-uncensored-GGUF/tree/main?recursive=true&expand=true
+
+**mradermacher publishes Kintsugi2-35B-A3B GGUF ladder**
+
+Event date: repository created 2026-12-28 21:19:38Z; in-window files through 22:42:06Z. The base checkpoint was created on 2026-12-26 and is therefore pre-window; this is the new quant event.
+
+The static GGUF ladder for Schneewolf Labs' Kintsugi2-35B-A3B Qwen4 MoE fine-tune includes Q2_K at 25.58 GB, Q3_K_S at 27.82 GB, Q3_K_M at 29.48 GB, Q3_K_L at 30.89 GB, Q4_K_S at 35.21 GB, Q4_K_M at 36.58 GB, Q6_K at 51.73 GB and Q8_0 at 60.33 GB, plus multimodal projectors. The license is Apache-2.0 and the GGUF metadata advertises a 1M context. Q5_K_S appeared at 22:55:41Z, after the window, and is excluded.
+
+**Why it matters:** the broad size ladder gives local MoE users a choice between a ~26 GB low-bit build and a ~60 GB high-quality build.
+
+**Local inference:** Q2_K/Q3_K_S need roughly a 32 GB class device or host offload; Q4_K_S/M need roughly a 48 GB class device; Q8_0 needs roughly an 80 GB+ device or host offload.
+
+Sources: Hugging Face model card — https://huggingface.co/mradermacher/Kintsugi2-35B-A3B-GGUF ; HF tree API with per-file upload timestamps — https://huggingface.co/api/models/mradermacher/Kintsugi2-35B-A3B-GGUF/tree/main?recursive=true&expand=true
+
+**FrugalSDCPP ships verified INT4/INT8 image and video quant files**
+
+Event date: verified payload uploads from 2026-12-28 21:34:07Z through 22:43:56Z. These are community conversions, not official releases; some cards carry non-commercial or other license restrictions.
+
+| Package | Verified payload and hardware note | Source / upload timestamp |
+|---|---|---|
+| [Image-2.1-Turbo-INT8-INT4](https://huggingface.co/FrugalSDCPP/Image-2.1-Turbo-INT8-INT4) | INT4 3.67 GB; requires a 6.88 GB INT4 or 10.43 GB INT8 text encoder and 0.68 GB VAE. Author reports 11 s at 512/1024 on RTX 5060 8 GB and 141 s at 512 on GT 1030 2 GB. | INT4 uploaded 2026-12-28 22:43:51Z |
+| [Z-Image-Turbo-ControlNet-INT8-INT4](https://huggingface.co/FrugalSDCPP/Z-Image-Turbo-ControlNet-INT8-INT4) | Tile lite INT4 0.51 GB / INT8 1.01 GB; Union lite INT4 0.51 GB / INT8 1.01 GB; Union 2602 INT8 3.36 GB. Union 2602 INT4 was uploaded after the window and is excluded. CPU-only author timings range from 83 s to 241 s depending on file. | In-window files uploaded 21:46:26Z–22:40:04Z |
+| [Wan2.2-TI2V-5B-INT8-INT4](https://huggingface.co/FrugalSDCPP/Wan2.2-TI2V-5B-INT8-INT4) | INT4 2.64 GB; official 6.74 GB text encoder and VAE required. Author reports 46 s for a 2-second video, 1m52s for 5 seconds and 3m10s for 8 seconds on RTX 5060 8 GB. | INT4 uploaded 2026-12-28 22:35:44Z |
+| [LTX-2.3-Distilled-INT8-INT4](https://huggingface.co/FrugalSDCPP/LTX-2.3-Distilled-INT8-INT4) | INT4 13.71 GB; requires the 8.05 GB Gemma-3-12B INT4 encoder plus projection/VAE files. Author specifies an 8 GB GPU and about 32 GB RAM; timings are 1.5–8 minutes for 3–15 second videos on RTX 5060 8 GB. | INT4 uploaded 2026-12-28 22:05:58Z |
+| [Gemma-3-12B-Text-Encoder-INT8-INT4](https://huggingface.co/FrugalSDCPP/Gemma-3-12B-Text-Encoder-INT8-INT4) | INT4 8.05 GB text encoder for LTX-2.3; not a chat model. | INT4 uploaded 2026-12-28 22:30:27Z |
+
+**Why it matters:** these files bring local image/video generation to small GPUs, but total memory includes the text encoder and VAE, and several licenses are non-commercial.
+
+**Local inference:** RTX 5060 8 GB class for the author benchmarks; GT 1030 2 GB and CPU-only paths are also documented for selected files. Krea-2-Turbo INT4 was uploaded after the window and is excluded; FLUX.2-dev, FLUX.1-Kontext-dev and Qwen-Image-Edit-2511 had no model payload at fetch time and are excluded.
+
+**Broken-Rei-24B GGUF ladder — provenance caveat**
+
+Event date: repository created 2026-12-28 18:30:43Z; in-window file uploads through 22:08:12Z. Q5_K_S was uploaded at 22:46:55Z, after the window, and is excluded.
+
+The new 24B-class ladder contains IQ4_XS at 12.76 GB, Q4_K_S at 13.55 GB, Q4_K_M at 14.33 GB, Q5_K_M at 16.76 GB, Q6_K at 19.35 GB, Q8_0 at 25.05 GB and a 20.1 MB imatrix file. The fetched repository has no README and does not identify a base checkpoint, so provenance is unverified; treat this as a community upload, not an endorsed model release.
+
+**Why it matters:** the IQ4/Q4 tiers are relevant to 16 GB VRAM class systems before runtime overhead, while Q6/Q8 need more VRAM or host offload.
+
+**Local inference:** IQ4_XS/Q4_K_S/Q4_K_M target a 16 GB class device; Q5_K_M is around the 16 GB boundary, and Q6_K/Q8_0 need roughly 24–32 GB+ or host offload.
+
+Sources: Hugging Face repository — https://huggingface.co/Toxic6667/Broken-Rei-24B-GGUF ; HF tree API with per-file sizes and upload timestamps — https://huggingface.co/api/models/Toxic6667/Broken-Rei-24B-GGUF/tree/main?recursive=true&expand=true
 
 ## Inference software and benchmarks
 
-**Unsloth v0.1.943-beta: Dynamic v3.5 and hardware-specific speed claims**
-- **Event:** GitHub release published 2026-12-28 15:48:55 UTC (10:48:55 EST).
-- The release adds UD3.5 Qwen4 GGUFs, new audio/images/video pages, backup/restore, a live monitor and a network firewall. It claims Qwen4 long prompts run 1.3–1.7× faster on 16 GB RTX 50 cards in PCIe 3 PCs and 1.4–1.6× faster on 12 GB RTX 40 cards; Inkling 2 reads prompts 1.6–2.9× faster on Linux with Strix Halo or R9700 and up to 1.9× faster on Windows with Strix Halo. UD3.5 quants were tested up to 1M context and on Terminal Bench 4.1.
-- **Why it matters:** these are directly relevant hardware-specific claims for 16 GB RTX 5060 Ti and 12 GB-class local inference, alongside new local media workflows. The performance figures are vendor-reported, not independently reproduced here.
-- **Local inference:** 16 GB RTX 50 and 12 GB RTX 40 cards; Strix Halo and Radeon AI PRO R9700; no independent benchmark supplied.
-- Source: Unsloth, “Unsloth Dynamic v3.5 + Reimagined Images + Audio + Video,” v0.1.943-beta, published 2026-12-28 15:48:55 UTC — https://github.com/unslothai/unsloth/releases/tag/v0.1.943-beta
+**llama.cpp adds CUDA few-row MMQ for FP8 MoE**
 
-**vLLM native MXFP6 W6A16 kernel for gfx950**
-- **Event:** PR #73006 merged 2026-12-28 15:50:13 UTC (10:50:13 EST).
-- The new ROCm kernel converts packed MXFP6 blocks in registers instead of dequantizing the whole weight to BF16 on every call. On MI350X with Qwen3.5-9B MXFP6, the author reports 1.18–1.43× output versus BF16 and about 35× versus the old emulation path at concurrency 1; weights take about 11 GB instead of 19 GB and GSM8K stays within 0.7 points of BF16.
-- **Why it matters:** it makes 6-bit checkpoints practical on AMD MI350/MI355 hardware and reduces memory and bandwidth pressure.
-- **Local inference:** MI350X/gfx950 datacenter GPUs; no RTX 5060 Ti or consumer-AMD-card result.
-- Source: vLLM PR #73006, merged 2026-12-28 15:50:13 UTC — https://github.com/vllm-project/vllm/pull/73006
+Event date: PR #35548 merged 2026-12-28 18:39:09Z.
 
-**vLLM Mooncake Store SSD offloading for cross-encoder embeddings**
-- **Event:** PR #68903 merged 2026-12-28 12:54:18 UTC (07:54:18 EST).
-- The change lets cross-encoder image embeddings be restored from shared Store memory or SSD instead of recomputed. In an eight-GPU BF16 Qwen3.6-35B-A3B replay test, mean TTFT fell 59.61%, p95 TTFT fell 62.70%, and request throughput rose 80.93%; one run restored 4,574 of 4,579 images from cache.
-- **Why it matters:** it reduces repeated vision encoding and improves multimodal serving latency on multi-GPU systems.
-- **Local inference:** eight-GPU server with Mooncake Store and SSD; not a single-consumer-GPU result.
-- Source: vLLM PR #68903, merged 2026-12-28 12:54:18 UTC — https://github.com/vllm-project/vllm/pull/68903
+The PR adds F8_E4M3 `MUL_MAT_ID` few-row MMQ, avoiding the host-synchronized per-expert fallback and restoring CUDA Graph capture. Correctness passed on RTX PRO 5000 Blackwell and A10; the author's kernel-level A/B sweeps reach 6.48× on Blackwell and 2.46× on A10 for 128-expert top-8 shapes, with smaller shapes showing 1.29–4.48× gains.
 
-**SGLang Ergo 1.1T MXFP4 optimization on 8× H200**
-- **Event:** PR #57844 merged 2026-12-28 16:08:13 UTC (11:08:13 EST).
-- The SM90-scoped Humming W4A16 MoE and fused-norm path improves Amazon Ergo 1.1T MXFP4 on 8× H200. The final interleaved test reports whole-server output rising from 449.08 to 703.43 tok/s (+56.6%), total output from 7,634 to 11,958 tok/s, TTFT p50 1.78× faster and 478 MiB less peak GPU memory. GSM8K was 94.92% versus 94.54%, a difference that was not statistically significant.
-- **Why it matters:** large-model MXFP4 serving improves on Hopper without changing the model weights.
-- **Local inference:** 8× H200 SM90; no consumer-GPU fit.
-- Source: SGLang PR #57844, merged 2026-12-28 16:08:13 UTC — https://github.com/sgl-project/sglang/pull/57844
+**Why it matters:** this targets FP8 MoE serving on NVIDIA GPUs, especially Blackwell and DGX Spark-class systems. These are kernel benchmarks, not end-to-end tokens/second claims.
 
-**SGLang Intel XPU long-context MLA decode context parallelism**
-- **Event:** PR #54971 merged 2026-12-28 14:50:46 UTC (09:50:46 EST).
-- The change admits dense MLA and sparse DSA under DCP on Intel XPU and fixes the PD pack gather. On 2× Arc Pro B60 with DeepSeek-V2-Lite, servable context doubles from 62,464 to 124,928 tokens; 32K serial TTFT falls from 21.786 s to 9.262 s and output rises from 3.97 to 5.25 tok/s, while 4K concurrency output falls from 66.0 to 56.5 tok/s.
-- **Why it matters:** long-context Intel Arc inference becomes possible, but TTFT and decode have workload-dependent tradeoffs rather than a universal speedup.
-- **Local inference:** 2× Arc Pro B60; multi-node RDMA, Mooncake DCP and several other paths remain untested.
-- Source: SGLang PR #54971, merged 2026-12-28 14:50:46 UTC — https://github.com/sgl-project/sglang/pull/54971
+**Local inference:** tested on RTX PRO 5000 72 GB Blackwell and A10; relevant to RTX PRO 6000, DGX Spark and other NVIDIA MoE deployments.
 
-**Also noted: SGLang MAGI-2 deployment recipes and single-GPU BF16 option**
-- **Event:** PR #62569 merged 2026-12-28 16:56:48 UTC (11:56:48 EST); PR #62575 merged 17:28:02 UTC (12:28:02 EST).
-- The cookbook adds MAGI-2 deployment recipes for B300, H200 and MI355X, plus a single-GPU BF16 option for H200 and RTX PRO 6000 Blackwell with layerwise offload. The H200 pipeline peaks at 54.47 GiB for 50 frames and 65.46 GiB through step 6 for 126 frames; the planned INT4 target is under 300 GB of host RAM.
-- **Why it matters:** it makes a large video model more accessible on single high-end GPUs, although these are documentation changes and no new GPU benchmark was run.
-- **Local inference:** H200 and RTX PRO 6000 Blackwell; the INT4 target is host-RAM-based, not a 16 GB card fit.
-- Source: SGLang PR #62569, merged 2026-12-28 16:56:48 UTC — https://github.com/sgl-project/sglang/pull/62569
-- Source: SGLang PR #62575, merged 2026-12-28 17:28:02 UTC — https://github.com/sgl-project/sglang/pull/62575
+Source: llama.cpp PR #35548, merged 2026-12-28 18:39:09Z — https://github.com/ggml-org/llama.cpp/pull/35548
 
-**TensorRT-LLM TorchSampler processed-logprobs memory reduction**
-- **Event:** PR #24816 merged 2026-12-28 16:11:39 UTC (11:11:39 EST).
-- Tiled Triton selection and compact result objects eliminate up to 3× full-vocabulary FP32 transient allocations on the processed-logprobs path. On B200 with 512×152064 and top_k=20, peak extra allocation falls from about 594–891 MiB to 25.72 MiB; the PR reports 50 GPU tests and 208 CPU tests passing.
-- **Why it matters:** it reduces sampler memory for large-vocabulary logprob workloads.
-- **Local inference:** B200 and other NVIDIA GPUs; no consumer-specific benchmark.
-- Source: TensorRT-LLM PR #24816, merged 2026-12-28 16:11:39 UTC — https://github.com/NVIDIA/TensorRT-LLM/pull/24816
+**llama.cpp processes multiple Intel GATED_DELTA_NET columns per subgroup**
 
-**llama.cpp CUDA pipeline quantized MoE MMQ**
-- **Event:** PR #34310 merged 2026-12-28 17:18:09 UTC (12:18:09 EST).
-- The two-stage cp.async pipeline overlaps weight and activation loads with matrix multiplies and reuses expert weights in L2 for Q4_K, Q5_K and IQ4_XS weights with Q8_1 activations. DGX Spark llama-bench results for Qwen4-35B-A3B UD-Q4_K_M show 6.3–8.4% gains across the reported prompt/context cases; later RTX 5090 comments show workload-dependent results.
-- **Why it matters:** it improves quantized MoE prefill on Blackwell/DGX Spark-class hardware, with gains dependent on shape and token range.
-- **Local inference:** DGX Spark and RTX 5090-class CUDA systems; not a universal speedup.
-- Source: llama.cpp PR #34310, merged 2026-12-28 17:18:09 UTC — https://github.com/ggml-org/llama.cpp/pull/34310
+Event date: PR #35987 merged 2026-12-28 21:47:55Z.
 
-**llama.cpp disk-backed host MoE cache**
-- **Event:** PR #33248 merged 2026-12-28 14:36:37 UTC (09:36:37 EST).
-- The change adds a host RAM tier between GGUF model files and the device cache for MoE routed experts, configurable with `--moe-cache-host-mib` or `--moe-cache-fit`. On an RTX PRO 6000 Blackwell 96 GB with Qwen3.5-35B-A3B Q8_0, the author reports 11.27 and 20.06 tok/s with 8 GiB and 16 GiB tiers versus 5.37 tok/s with the tier off; a larger-than-RAM direct-I/O case reached 23.8 tok/s.
-- **Why it matters:** it helps large MoE models whose experts exceed device cache or RAM while preserving identical text in the tests.
-- **Local inference:** RTX PRO 6000 Blackwell 96 GB and Apple M3 Pro; Windows and non-CUDA/Metal backends were not run.
-- Source: llama.cpp PR #33248, merged 2026-12-28 14:36:37 UTC — https://github.com/ggml-org/llama.cpp/pull/33248
+Xe2 now uses four columns and Xe1 iGPUs two, sharing q/k loads; Intel also returns to two scalar reductions per token to fix an A770 regression. Author benchmarks show Arc Pro B70 Qwen3.8-27B prefill at 889→972 tok/s (pp512 at d8192), Qwen4-35B-A3B prefill at 2666→2973 tok/s, and Meteor Lake Qwen3.5-0.8B prefill at 1539→1749 tok/s, with decode roughly unchanged.
+
+**Why it matters:** this is a concrete Intel Arc/iGPU prefill improvement for GDN models, rather than a generic Vulkan optimization.
+
+**Local inference:** Arc Pro B70, Meteor Lake iGPU and A770; correctness tests also covered RTX 3090 and Radeon Pro VII.
+
+Source: llama.cpp PR #35987, merged 2026-12-28 21:47:55Z — https://github.com/ggml-org/llama.cpp/pull/35987
+
+**SGLang makes EAGLE draft D2H asynchronous on the PP local-result path**
+
+Event date: PR #60032 merged 2026-12-28 21:53:05Z.
+
+The default Mooncake PP>1 local-result path still performed four blocking CPU copies per prefill batch; the PR completes draft D2H copies asynchronously on the copy stream. On an 8×H200X test with GLM-5.3-Flash FP8, EAGLE/MTP and DSA, TTFT P50 improves by up to 10.8% (508.2→453.4 ms at c16_128), while prefill throughput rises 10.3% (17,171→18,944 tok/s at c8_2k N=40); other workloads range from -3.3% to +2.2%, with low-concurrency cases neutral.
+
+**Why it matters:** this reduces disaggregated prefill/speculative-decoding latency on multi-GPU clusters.
+
+**Local inference:** the author test is 8×H200X with Mooncake RDMA; this is a cluster result, not a single-card speed claim.
+
+Source: SGLang PR #60032, merged 2026-12-28 21:53:05Z — https://github.com/sgl-project/sglang/pull/60032
+
+### Also noted
+
+- **SGLang adds measured MAGI-2 recipes for Ascend 950** — PR #62600 merged 2026-12-28 20:47:17Z. The eight-NPU cookbook covers streamed and resident DiT plus MXFP4 expert options; at 250 frames/100 steps, resident mixed precision takes 395.21 s versus 521.67 s for streamed MXFP8 (~24% faster), with about 88.5 GiB reserved memory. The author notes that quality comparisons are pending and Cache-DiT did not help in the measured runs. **Local inference:** 8× Ascend 950 NPUs for diffusion/video workloads. Source: https://github.com/sgl-project/sglang/pull/62600
+- **vLLM allows NIXL pull with partial DCP** — PR #77578 merged 2026-12-28 18:32:01Z. The config gate requiring DCP=1 or DCP=TP is removed, enabling partial topologies such as TP8/DCP4↔TP8/DCP8; routing tests cover TP16, but no end-to-end benchmark is included. **Local inference:** distributed NIXL/Mooncake deployments with heterogeneous TP/DCP, not a single-GPU change. Source: https://github.com/vllm-project/vllm/pull/77578
+- **TensorRT-LLM fixes low-latency LayerNorm variance NaN** — PR #24588 merged 2026-12-28 18:16:38Z. The variance calculation changes from squared row sum to squared mean, matching the non-low-latency kernel and fixing potential NaNs in `fused_add_rms_norm_quant` with `use_rms_norm=False`. The author had no GPU locally; CI passed. **Local inference:** NVIDIA low-latency kernels on B200/B300/GB300 CI lanes; this is a correctness fix, not a speed claim. Source: https://github.com/NVIDIA/TensorRT-LLM/pull/24588
+- **llama.cpp adds AscendC GDN operator support** — PR #34803 merged 2026-12-28 22:14:24Z. The CANN implementation covers GATED_DELTA_NET on Ascend 910B and 310P with vector/chunk kernels and ACL graph support; operator-level tests pass 104/104 on 910B4 and 98/98 on 310P3, with no end-to-end model benchmark. **Local inference:** Ascend 910B4 and 310P3 NPUs. Source: https://github.com/ggml-org/llama.cpp/pull/34803
+- **Kalino 0.2.3 fixes Windows voice-agent listening and stop** — GitHub release published 2026-12-28 18:38:54Z. It fixes Windows os error 997 and `kalino stop` not stopping the agent; macOS and Linux are unchanged from 0.2.2. Kalino 0.2.2 was published at 14:05:53Z, before the window, and is not counted. **Local inference:** Windows x64, Linux x86_64/arm64 and macOS Apple silicon, with self-hosted Qwen4 through an OpenAI-compatible endpoint and on-device speech recognition. Source: https://github.com/anycua/kalino/releases/tag/v0.2.3
 
 ## Coverage notes
-- **Verified count:** 18 report units: 2 hardware/firmware, 1 model release, 6 community/quantization units and 9 inference/benchmark units. The MAGI-2 recipe heading contains two PRs but is one deployment-support unit; the two llama.cpp PRs are separate events. No “Just missed the window” footnotes were added.
-- **Ledger dedupe:** 25 candidate groups were suppressed as already reported, including 2 repeat `missed:` footnotes (DT-OCR-1.0 and the Nvidia frontier-model/rental item). Suppressed groups included prior SK hynix/sHBM, Dynatron/Biostar, MIR/ConeML/PrismDev, SGLang/vLLM/TensorRT PRs, Open-IOV-RS, Moore Threads Lushan, Neutrino-2 packs, Buncha.ai, zLLM, Agent-Venus, Qwen4 FITQ2/OrbitQuant, MoEngine, mini-vllm/LiteAI and NemoChonk/Muse Glimmer/Ling family-churn groups.
-- **Pre-window and out-of-scope exclusions:** Epoch AI's EUV-capacity analysis (original 2026-12-22), Huawei's Tau Scaling Law/LogicFolding (May 2026 disclosure), Linux 7.5 Strix Halo benchmarks (underlying 2026-12-27), Intel Nova Lake BFC listings and ASRock's Z990 CES teaser (underlying 2026-12-27), plus gaming-only, policy-only and cloud-only items. No new official base-weight flagship was verified in this window.
-- **Coverage limitations:** Reddit's anonymous feed returned HTTP 404. VideoCardz's modder headline was found but its deep link could not be resolved after two retrieval attempts; TechPowerUp and the GitHub release were used instead. MachSTT's primary site was blocked as a private/internal address. NVIDIA's newsroom and MLCommons news URLs returned 404, and SemiAnalysis's homepage had no dated in-window item. Hugging Face catalog pages were sampled rather than exhaustive, and large JSON responses were truncated, so no false negative is claimed. Many Hugging Face and GitHub benchmark numbers are author-reported rather than independently reproduced.
-- **Discovery:** candidates came from Tom's Hardware, TechPowerUp, VideoCardz, ServeTheHome, The Register, Techmeme, Reuters, Epoch AI, MLQ, SCMP, Hugging Face, GitHub and Hacker News, with 25+ candidates triaged. Lead stories were read in full: the Unsloth release, CXMT coverage, nv-uefi release and TechPowerUp article, vLLM #73006/#68903, SGLang #57844/#54971/#62575, TensorRT-LLM #24816, llama.cpp #34310/#33248, and the cited Hugging Face model cards.
+
+- **Verified count:** 15 report units (6 lead + 9 also-noted). The Inferrax item contains 4 subpackages; the FrugalSDCPP item contains 5 verified subpackages. Counts are event/package units, not a count of every HF repository or PR.
+- **Ledger dedupe:** 1 explicit already-reported candidate group was suppressed (the Uni-Merge-Qwen4-35B-A3B-General-10in1 base/quant group). No repeat “Just missed the window” footnotes were used.
+- **Other exclusions (17 candidate groups):** pre-window VZMORE and GMKtec CES announcements, the pre-window underlying statement in Tom's Hardware's AI-chip-restrictions article, Stem Fission's pre-window initial commit/HF creation, Kalino 0.2.2, Inferrax DeepSeek-V4.1-Flash `.rax` (initial release 22:46:42Z), Shiftedx's post-window model-card update, FrugalSDCPP Krea-2-Turbo INT4 and Union 2602 INT4, three FrugalSDCPP repos with no model payload, Kintsugi2 Q5_K_S, Broken-Rei Q5_K_S, Xylolabs Agent-Venus MLX-3bit and Shiftedx AEON4-Cyber (both after the window end). HyperAccel's Bertha 500 CES item appeared in the TechPowerUp archive, but its canonical article could not be resolved after two searches; it is logged as a dead end, not verified.
+- **Community lanes:** Reddit's anonymous Atom feed returned HTTP 404 for both the LocalLLaMA listing and search, so no Reddit items were used. HN Algolia was swept for local inference, open weights, AI hardware, llama.cpp and GGUF in the exact window; it surfaced Stem Fission (excluded as pre-window) and Kalino (only the in-window 0.2.3 fix was used), plus an out-of-scope ESP32 radio project.
+- **Catalog coverage:** a Hugging Face `createdAt` sweep covered the newest ~1,000 records across the window, yielding 778 unique in-window repositories after dedupe; this is a partial catalog sweep, not a claim that every new HF upload was reviewed. GitHub merged-PR searches covered llama.cpp (31), vLLM (2), SGLang (14) and TensorRT-LLM (2) in the window; only decision-relevant items were elevated.
+- **Window discipline:** post-window uploads and model-card updates were excluded rather than pulled into this edition. No audio was rendered; voice is disabled fleet-wide.
