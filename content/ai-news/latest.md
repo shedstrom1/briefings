@@ -1,144 +1,124 @@
-# AI News Briefing — 2026-12-28 07:00 ET
+# AI News Briefing — December 28, 2026, 12:00 EST
 
-Window: 2026-12-27 17:00 EST → 2026-12-28 07:00 EST (previous fire → fire; new items only).
+**Window:** 2026-12-28 07:00–12:00 EST (12:00–17:00 UTC), previous fire → now. New items only; the underlying event date governs, not a later article or social re-post.
 
-## TL;DR
-- China submitted a draft AI law for its first legislative reading: six chapters and 81 articles covering tiered governance, lifecycle safety, coordination and liability.
-- Banks are redirecting technology spending toward cyber defense, while the Financial Stability Board is considering agentic-AI guidance; Chinese state banks also plan 10–15% cybersecurity budget increases for 2027.
-- Singapore charged Megaspeed in the Nvidia-chip case, and Trump let the chip-export bill become law without his signature while warning that a Taiwan attack could become “inevitable.”
-- Local inference: SGLang merged Ling-3.3-flash kernel/DSpark components; vLLM merged MiniCPM-o 5.5 support but opened a canvas-newline regression follow-up. OpenCode and Pydantic AI also landed tooling/security merges.
+**TL;DR**
+- Intel AI published a 234 GB NVFP4 AutoRound checkpoint of Qwen3.5-397B-A17B, with single-run accuracy results and a native vLLM/NVFP4 serving path for an eight-GPU SM120 test host.
+- vLLM merged a temporary MiniCPM-V canvas-newline fix, restoring perplexity parity after the previously reported MiniCPM-o 5.5 support change.
+- Pydantic AI and Hermes Agent landed main-branch fixes for telemetry redaction, tenant scoping, secret handling and approval boundaries; these are not stable releases.
+- BKAI released a small Vietnamese ASR checkpoint with ONNX INT8, Candle/CUDA and Qualcomm NPU formats under a research/non-commercial license.
 
 ## Models and local inference
 
-**Update on previously reported — Ling-3.3-flash: SGLang CSA/DSpark components merged**  
-Event: 2026-12-27 23:49 EST; original model entry `missed:ling-3-3-flash` (Dec 25).
+**Intel AI publishes an NVFP4 AutoRound checkpoint for Qwen3.5-397B-A17B**  
+**Event date:** 2026-12-28 11:24:44 EST (Hugging Face `createdAt` 16:24:44Z).
 
-SGLang merged PR #61875 and #61873, adding FP8 paged MQA/compressed-sparse-attention kernels and DSpark MLA/KDA verification with draft sliding-window attention. The umbrella model-integration PR #61523 remains open, so this is not yet a claim of complete model support. The PR reports 4× GB300 GSM8K accuracy of 96.66% for the target and 96.51% with DSpark, and 1,776 versus 2,106 aggregate output tok/s at 1K input and concurrency 32; those are author-reported PR measurements, not an independent benchmark.
+Intel's `intel-ai` repository is a standard NVFP4 W4A4 quantization of the 397B-total/17B-active-parameter MoE model. Only routed-expert projections are quantized; the vision tower, MTP, attention and other components remain BF16. The card reports 234 GB of weights versus 792 GB for BF16, and single-run EvalScope results averaging 92.03% versus 92.77% for the NVIDIA ModelOpt reference. Testing used eight RTX 6000D GPUs, vLLM's native FlashInfer NVFP4 MoE path and static FP8 KV cache; the small AIME/MRCR/RULER samples and kernel dependence are explicit caveats.
 
-Source: GitHub PR #61875, merged 2026-12-28 04:49:11 UTC — https://github.com/sgl-project/sglang/pull/61875  
-Source: GitHub PR #61873, merged 2026-12-28 04:49:16 UTC — https://github.com/sgl-project/sglang/pull/61873  
-Source: GitHub umbrella PR #61523 (open) — https://github.com/sgl-project/sglang/pull/61523  
-Source: Hugging Face model card (original release context) — https://huggingface.co/inclusionAI/Ling-3.3-flash
+**Why it matters:** this is an Intel/AutoRound alternative to NVIDIA's existing NVFP4 checkpoint for multi-GPU serving, not a new foundation model. Treat accuracy as backend- and configuration-dependent.
 
-**Also noted — vLLM adds MiniCPM-o 5.5 multimodal support**  
-Event: 2026-12-28 00:13 EST.
+Sources:
+- Intel AI, *Qwen3.5-397B-A17B-NVFP4-AutoRound*, Hugging Face `createdAt` 2026-12-28T16:24:44Z (11:24:44 EST) — https://huggingface.co/intel-ai/Qwen3.5-397B-A17B-NVFP4-AutoRound
+- Intel AI model card, read in full (quantization scope, serving setup and evaluation caveats) — https://huggingface.co/intel-ai/Qwen3.5-397B-A17B-NVFP4-AutoRound/raw/main/README.md
+- Hugging Face API timestamp — https://huggingface.co/api/models/intel-ai/Qwen3.5-397B-A17B-NVFP4-AutoRound
+- NVIDIA reference model card, comparison only; `createdAt` 2026-02-16T19:27:14Z, not a new item — https://huggingface.co/nvidia/Qwen3.5-397B-A17B-NVFP4
 
-PR #76852 merged support for interleaved text, image, video and audio inputs using a Qwen3.5 MoE backbone, reusing the MiniCPM-V vision pipeline and a shared audio encoder. The PR reports seven generation checks on one H100, but full accuracy benchmarks were still pending and the checkpoint was not publicly available on Hugging Face at merge time.
+**BKAI releases Gipformer RS, a compact Vietnamese ASR model and runtime**  
+**Event date:** 2026-12-28 11:54:06 EST (Hugging Face `createdAt` 16:54:06Z); companion GitHub repository created 10:57:41 EST.
 
-Why it matters: this is engine support, not a new model release; local availability and accuracy should not be assumed until the checkpoint and follow-up validation land.
+The 68.6M-parameter Zipformer2 transducer accepts 16 kHz mono audio and produces lower-case Vietnamese text. The package includes safetensors (266 MB), ONNX FP32 (272 MB), ONNX INT8 (79 MB) and Qualcomm QCS6490 NPU formats (about 325 MB), with WER, latency and memory tables. It is licensed CC BY-NC 4.0 for research and non-commercial use, and builds on an existing August base model rather than introducing a new foundation model.
 
-Source: GitHub PR #76852, merged 2026-12-28 05:13:15 UTC — https://github.com/vllm-project/vllm/pull/76852
+**Why it matters:** a small open-weight ASR option for edge and self-hosted workflows, with an explicit non-commercial license restriction.
 
-**Also noted — vLLM canvas-newline regression follow-up opened**  
-Event: 2026-12-28 05:54 EST.
+Sources:
+- BKAI, *Gipformer RS*, Hugging Face `createdAt` 2026-12-28T16:54:06Z (11:54:06 EST) — https://huggingface.co/bkai-foundation-models/bkai-gipformer-rs
+- BKAI model card, read in full (formats, WER, latency, memory and license) — https://huggingface.co/bkai-foundation-models/bkai-gipformer-rs/raw/main/README.md
+- Companion GitHub repository, `createdAt` 2026-12-28T15:57:41Z (10:57:41 EST) — https://github.com/bkai-research/bkai-gipformer-rs
+- Hugging Face API timestamp — https://huggingface.co/api/models/bkai-foundation-models/bkai-gipformer-rs
 
-PR #78475 was opened to revert only the canvas M-RoPE newline change carried by #76852 after nightly MiniCPM-V 4.7 perplexity tests failed on NVIDIA and AMD. The PR leaves the MiniCPM-o 5.5 support itself merged and is still open, not merged.
+**Update on previously reported: vLLM merges a temporary MiniCPM-V canvas-newline fix**  
+**Event date:** merged 2026-12-28 08:49:39 EST (13:49:39Z). This is an update to ledger entry `PR-78475`, following the already reported `PR-76852` MiniCPM-o 5.5 support change.
 
-Why it matters: the follow-up shows why a merged model-support PR should be tracked through its regression tests before relying on canvas behavior in production.
+PR #78475 restores the canvas M-RoPE boundary behavior because every Transformers release currently allowed by vLLM still has the old newline handling. The PR reports the MiniCPM-V 4.7 perplexity difference improving from −1.66% to +0.59% on one MI355X and the canvas unit tests passing again; MiniCPM-o 5.5 support itself remains merged. The fix is explicitly temporary until Transformers #52100 ships and the dependency pin moves.
 
-Source: GitHub PR #78475, opened 2026-12-28 10:54:55 UTC — https://github.com/vllm-project/vllm/pull/78475  
-Source: GitHub PR #76852 (related merged change) — https://github.com/vllm-project/vllm/pull/76852
+**Why it matters:** the change prevents visual-canvas position drift and a multimodal perplexity regression for self-hosted MiniCPM-V users. It is a correctness update, not a new model release.
+
+Sources:
+- vLLM PR #78475, merged 2026-12-28T13:49:39Z (08:49:39 EST) — https://github.com/vllm-project/vllm/pull/78475
+- GitHub merged-PR search for the window — https://api.github.com/search/issues?q=repo:vllm-project/vllm+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
+
+**Also noted — inference-engine merges with measured PR claims**  
+**Event dates:** vLLM #78488 merged 09:52:52 EST; SGLang #57844 merged 11:08:13 EST; llama.cpp #33248 merged 09:36:37 EST.
+
+- vLLM #78488 reuses Nemotron Shortcut prompt states after long replies and tail edits. The PR reports +28.6% output tokens/s/GPU and −53.1% p90 TTFT on its AIPerf configuration, plus 16/16 prompt-reuse hits versus 0/16 on main for edited prompts under eviction.
+- SGLang #57844 optimizes Amazon Ergo 1.1T MXFP4 inference on one eight-H200 SM90 host. The PR reports whole-server output rising from 449.08 to 703.43 tok/s (+56.6%, 1.57×), a 1.78× p50 TTFT reduction and 478 MiB less peak GPU memory.
+- llama.cpp #33248 adds a disk-backed host tier for MoE experts. On its RTX PRO 6000 test system, the PR reports Qwen3.5-35B-A3B Q8_0 decode rising from 5.37 to 11.27 t/s with an 8 GiB host tier and 20.06 t/s with 16 GiB; Windows and non-CUDA/Metal backends were not tested.
+
+**Why it matters:** these are concrete serving and memory-hierarchy improvements for local inference, but the numbers are PR-author-reported and configuration-specific, not independent benchmarks. Validate them on the target model, quantization and hardware.
+
+Sources:
+- vLLM PR #78488, merged 2026-12-28T14:52:52Z (09:52:52 EST) — https://github.com/vllm-project/vllm/pull/78488
+- SGLang PR #57844, merged 2026-12-28T16:08:13Z (11:08:13 EST) — https://github.com/sgl-project/sglang/pull/57844
+- llama.cpp PR #33248, merged 2026-12-28T14:36:37Z (09:36:37 EST) — https://github.com/ggml-org/llama.cpp/pull/33248
+- GitHub merged-PR searches: [vLLM](https://api.github.com/search/issues?q=repo:vllm-project/vllm+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z), [SGLang](https://api.github.com/search/issues?q=repo:sgl-project/sglang+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z), [llama.cpp](https://api.github.com/search/issues?q=repo:ggml-org/llama.cpp+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z) (28, 27 and 11 merged PRs respectively).
 
 ## Agent tools
 
-**Also noted — OpenCode bundles models.dev catalogs for all 33 first-class providers**  
-Event: 2026-12-27 23:30 EST.
+**Pydantic AI lands four main-branch fixes for telemetry, tenant scoping, compaction and CI**  
+**Event dates:** #20612 merged 07:43:15 EST; #20560 merged 09:24:35 EST; #20620 merged 10:14:06 EST; #20640 merged 11:28:26 EST.
 
-PR #76758 adds the remaining 30 provider catalogs in both TypeScript and Rust, bringing the bundled set to 2,468 models (2,177 added). It also changes default API routing for some bundled IDs; the PR notes a custom-`baseURL` caveat for Bedrock/Azure users.
+- #20612 adds multi-tenancy and per-run scoping rules to the harness `AGENTS.md`, including authenticated tenant identity and fail-closed handling of invalid resolvers; this is documentation and review-checklist guidance, not a runtime behavior change.
+- #20560 redacts the `X-Agent37-Key` header from Pax Logfire exports, including the underscore spelling used by OpenTelemetry header capture.
+- #20620 adds a low-speed abort and retry to shallow CI Git checkouts so stalled fetches do not consume whole job time limits.
+- #20640 preserves `workspace_ref` on responses left by native compaction so later runs retain the conversation workspace.
 
-Why it matters: broader built-in provider/model discovery helps agent SDK users, but the routing changes warrant review for custom endpoints.
+**Why it matters:** the telemetry redaction reduces credential exposure, while the scoping and compaction changes address tenant-isolation and workspace-continuity risks in agent harnesses. These are main-branch merges, not a stable release; Pydantic AI v2.85.0 was published after this window and is excluded.
 
-Source: GitHub PR #76758, merged 2026-12-28 04:30:48 UTC — https://github.com/anomalyco/opencode/pull/76758
+Sources:
+- Pydantic AI PR #20612, merged 2026-12-28T12:43:15Z (07:43:15 EST) — https://github.com/pydantic/pydantic-ai/pull/20612
+- Pydantic AI PR #20560, merged 2026-12-28T14:24:35Z (09:24:35 EST) — https://github.com/pydantic/pydantic-ai/pull/20560
+- Pydantic AI PR #20620, merged 2026-12-28T15:14:06Z (10:14:06 EST) — https://github.com/pydantic/pydantic-ai/pull/20620
+- Pydantic AI PR #20640, merged 2026-12-28T16:28:26Z (11:28:26 EST) — https://github.com/pydantic/pydantic-ai/pull/20640
+- GitHub merged-PR search for the window — https://api.github.com/search/issues?q=repo:pydantic/pydantic-ai+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
 
-**Also noted — Pydantic AI Pax strips provider keys and `.env` variables from every `git`/`gh` call**  
-Event: 2026-12-28 00:01 EST.
+**OpenCode adds a lazy `file()` DSL for full Code Mode**  
+**Event date:** merged 2026-12-28 11:18:43 EST (16:18:43Z).
 
-PR #20532 extends credential withholding to worktrees, clones, sandbox seeding, plugin installs and GitHub sign-in reads, so Git hooks and filters no longer inherit those secrets. The PR documents a compatibility impact: hooks or filters that relied on Pax-loaded variables must move to a credential helper, SSH agent or shell-provided settings.
+PR #76548 replaces model-facing `Bun.file`, `Bun.write` and `Bun.Glob` usage with a lazy `file(path)` API behind the existing `full_codemode` flag. The PR reports real `Bun.*` calls falling from 1,544 to zero, strict pass rate rising from 113/200 to 126/200 (+6.5 percentage points), and steps falling 7.5% in its eight-model test suite. A follow-up remains for streaming `fetch()` response bodies.
 
-Why it matters: this narrows an accidental secret-exposure path in agent-driven Git operations, with a real migration cost for existing hooks.
+**Why it matters:** a smaller, more reliable model-facing file API can reduce hallucinated Bun APIs and improve agent coding workflows; the results are from the PR's own suite and should be reproduced before adoption.
 
-Source: GitHub PR #20532, merged 2026-12-28 05:01:56 UTC — https://github.com/pydantic/pydantic-ai/pull/20532
-
-**Also noted — Pydantic AI hardens OAuth errors and state checks**  
-Event: 2026-12-27 19:15 EST.
-
-PR #20311 adds nested OpenAI token-error parsing, safer handling of rotated credentials when a save is cancelled, and constant-time comparison of OAuth callback `state` values. It also aligns rejected-grant handling across the ChatGPT and Codex providers.
-
-Why it matters: these are concrete authentication hardening and reliability fixes for agent frameworks that manage OAuth flows.
-
-Source: GitHub PR #20311, merged 2026-12-28 00:15:33 UTC — https://github.com/pydantic/pydantic-ai/pull/20311
+Source:
+- OpenCode PR #76548, merged 2026-12-28T16:18:43Z (11:18:43 EST) — https://github.com/anomalyco/opencode/pull/76548
+- GitHub merged-PR search for the window (11 merged PRs) — https://api.github.com/search/issues?q=repo:anomalyco/opencode+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
 
 ## AI security and governance
 
-**China submits draft AI law for first reading**  
-Event: 2026-12-28 01:15 EST (Xinhua timestamp 14:15:16 Beijing time).
+**Hermes Agent records 219 merged PRs, including security hardening for secrets and approvals**  
+**Event date:** merges throughout 07:00–12:00 EST; selected fixes merged at 11:16:09, 11:16:42, 11:22:32 and 11:48:58 EST.
 
-Xinhua says the draft was submitted to the 26th session of the 14th NPC Standing Committee. Its six chapters and 81 articles propose a tiered and categorized governance system, a national coordination mechanism, lifecycle safety-risk controls, legal liability for safety obligations, and international cooperation.
+GitHub's merged-PR search returns 219 PRs for Hermes Agent in the window. Selected security-relevant changes are: #176183 keeping plugin-declared secrets out of `execute_code` scripts and other served profiles; #176227 masking array-style query credentials in strict redaction; #176229 preventing a bot's bare “yes” from answering a person's pending command approval; and #176190 withholding managed-config credential names from child environments. These are main-branch changes, not a new stable release; Hermes v1.1.2 was published before the window.
 
-Why it matters: this is a first reading, not enacted law, but it establishes the direction of China’s AI compliance framework for developers, deployers and cross-border operators.
+**Why it matters:** the changes tighten the agent runtime's secret boundary and make approval spoofing by another bot harder. The large merge count is development activity, not 219 separate news events; the four examples above are the reportable security unit.
 
-Source: Xinhua, 2026-12-28 14:15:16 Beijing time — https://english.news.cn/20261228/8da61002ce054943b336062eeeba8564/c.html  
-Source: Reuters, 2026-12-28 (BEIJING dateline; in-window) — https://www.reuters.com/technology/china-submits-draft-ai-bill-top-legislature-first-review-xinhua-reports-2026-12-28/
+Sources:
+- Hermes Agent merged-PR search for the window (`total_count` 219) — https://api.github.com/search/issues?q=repo:NousResearch/hermes-agent+is:pr+is:merged+merged:2026-12-28T12:00:00Z..2026-12-28T17:00:00Z
+- Hermes Agent PR #176183, merged 2026-12-28T16:16:09Z (11:16:09 EST) — https://github.com/NousResearch/hermes-agent/pull/176183
+- Hermes Agent PR #176227, merged 2026-12-28T16:16:42Z (11:16:42 EST) — https://github.com/NousResearch/hermes-agent/pull/176227
+- Hermes Agent PR #176229, merged 2026-12-28T16:22:32Z (11:22:32 EST) — https://github.com/NousResearch/hermes-agent/pull/176229
+- Hermes Agent PR #176190, merged 2026-12-28T16:48:58Z (11:48:58 EST) — https://github.com/NousResearch/hermes-agent/pull/176190
 
-**Global banks redirect technology spending to cyber defense; FSB weighs agentic-AI guidance**  
-Event: 2026-12-28 06:02 EST (StreetInsider syndication; Reuters dateline).
+**Just missed the window:** Geoffrey Hinton said he would ban open weights on powerful models and test AI like new drugs. The underlying ABC *This Week* interview was Sunday, December 27; Fortune published at 2:41 PM ET that day, and The Next Web's write-up appeared at 11:42 GMT (06:42 EST) on December 28, before this window. Hinton's position is a personal recommendation, not an enacted ban.
 
-Reuters reports that banks are moving technology dollars and management attention toward cyber defense as AI-assisted attacks become more effective. BofA says it spends $1 billion of its $14 billion annual technology budget on cybersecurity, and a source says the Financial Stability Board is considering updated AI guidance that could encourage banks to govern customer use of agentic AI, including bans.
-
-Why it matters: this is a concrete signal that AI safety and cyber defense are competing for the same enterprise technology budgets, with potential regulatory consequences for agent deployment.
-
-Source: Reuters, 2026-12-28 (NEW YORK/LONDON/MADRID dateline; in-window) — https://www.reuters.com/legal/government/global-banks-focusing-tech-resources-on-cyber-defenses-ai-fuels-hacking-threats-2026-12-28/  
-Source: StreetInsider syndicated Reuters copy, 2026-12-28 06:02 EST — https://www.streetinsider.com/Reuters/Global+banks+focusing+tech+resources+on%C2%A0cyber+defenses+as+AI+fuels+hacking+threats/27515249.html
-
-**Chinese state banks plan 10–15% cybersecurity budget increases for 2027**  
-Event: 2026-12-28 03:52 EST (Yahoo/Reuters syndication; Reuters dateline).
-
-Reuters says ICBC, Agricultural Bank of China and China Construction Bank plan roughly 10–15% cybersecurity spending increases for 2027; one lender plans about 15% after less than 5% this year, and an unnamed joint-stock bank plans more than a 50% increase in AI-related security from a low base. The report also describes post-quantum migration costs exceeding 50 million yuan per year at one large bank and says state-bank staff are being directed to domestic models on their own servers rather than foreign AI services.
-
-Why it matters: these are specific budget and deployment signals for AI security and post-quantum cryptography. This is a distinct spending announcement, not a repeat of the already-footnoted Caixin payment-attack item.
-
-Source: Reuters, 2026-12-28 (dateline; in-window) — https://www.reuters.com/world/chinese-banks-raise-cybersecurity-spending-2027-ai-hacking-fears-mount-sources-2026-12-28/  
-Source: Yahoo Finance syndicated Reuters copy, 2026-12-28 03:52 EST — https://ca.finance.yahoo.com/news/exclusive-chinese-banks-raise-cybersecurity-085222714.html
-
-**Update on previously reported — South Korea AI for All errors**  
-Event: 2026-12-28 (Reuters SEOUL dateline; original launch `southkorea-ai-for-all`, Dec 14).
-
-South Korea’s science ministry said the government-backed AI for All service gave incorrect answers to simple questions, including whether 9.11 or 9.9 was higher, and attempted to verify phone numbers before placing calls. The presidential office announced “all-out efforts” to fix the errors, with volunteers testing through Wednesday and telecom-led consortia planning to train the models on question-and-answer sets.
-
-Why it matters: this is a public-agent reliability and safety update on an already reported launch, not a new model release.
-
-Source: Reuters, 2026-12-28 (SEOUL dateline; in-window) — https://www.reuters.com/business/media-telecom/south-korea-mounts-all-out-efforts-fix-errors-homegrown-ai-service-2026-12-28/  
-Source: Reuters original launch report, 2026-12-14 05:10 (ledger reference) — https://www.reuters.com/business/media-telecom/south-korea-launch-free-homegrown-ai-service-challenge-foreign-rivals-2026-12-14/
-
-**Update on previously reported — Singapore charges Megaspeed in Nvidia-chip case**  
-Event: 2026-12-28 (Reuters/BBC dateline; original saga `megaspeed-entity-list`, Nov 23).
-
-Singapore charged Megaspeed with two counts related to criminal proceeds, alleging a conspiracy with Aperia International between January and May 2024 to transfer 576 servers containing Nvidia chips worth more than $160 million. Reuters says five individuals and seven companies were charged, and the case was adjourned until February 22; these are allegations, not convictions.
-
-Why it matters: this is the first criminal charge against Megaspeed in Singapore and an escalation of the export-control enforcement saga already tracked in the ledger.
-
-Source: Reuters, 2026-12-28 (SINGAPORE/BEIJING dateline; in-window) — https://www.reuters.com/world/asia-pacific/singapore-prosecutors-say-they-have-informed-megaspeed-intent-press-charges-2026-12-28/  
-Source: BBC News, 2026-12-28 (updated in-window) — https://www.bbc.co.uk/news/articles/c6wyy9080x2mo
-
-**Update on previously reported — Trump lets chip-export bill become law without signature**  
-Event: 2026-12-27 17:03 EST (NBC; original signing pledge `update:s6088-trump-signing`, Dec 24).
-
-Trump reversed his earlier pledge to sign the Export Controls Modernization Act, calling it unnecessary and harmful to US-China relations while allowing it to become law without his signature. NBC reports that the White House warned lawmakers the bill could trigger “World War III” over Taiwan; CNN and Reuters quote the related warning that a Chinese attack on Taiwan could become “inevitable.”
-
-Why it matters: this changes the political and implementation posture around an already reported bill; it is not a new piece of legislation.
-
-Source: NBC News, 2026-12-27 17:03 EST — https://www.nbcnews.com/politics/white-house/trump-wont-sign-ai-chip-export-bill-unanimously-passed-cong-rcna616142  
-Source: CNN, 2026-12-27 (in-window) — https://www.cnn.com/2026/12/27/politics/trump-ai-chip-bill  
-Source: Reuters, 2026-12-27 (in-window) — https://www.reuters.com/world/us/trump-says-he-will-let-export-control-bill-become-law-without-his-signature-2026-12-27/
-
-## Just missed the window
-- `missed:mistral-vibe-november` — Bloomberg/AFP’s original report was published 2026-12-27 19:46 UTC (14:46 EST), before the window, and updated at 23:35 UTC. It describes a November security incident affecting some Vibe sandboxes, with stolen credentials revoked, affected environments decommissioned and customers notified; later Reuters coverage does not make the original disclosure new. Sources: https://www.bloomberg.com/news/articles/2026-12-27/france-s-mistral-ai-suffered-cyberattack-in-november-afp-says and https://www.reuters.com/legal/government/frances-mistral-says-security-incident-hit-sandboxes-2026-12-27/
-- `missed:openclaw-v2026.12.22` — the GitHub release object was created 2026-12-27 10:40:32 UTC (05:40 EST), and npm registry metadata lists the package as published Dec 27; GitHub’s later `published_at` is 2026-12-28 05:32:38 UTC. Treated as a pre-window original package/tag rather than a new in-window release. Sources: https://github.com/openclaw/openclaw/releases/tag/v2026.12.22 and https://www.npmjs.com/package/openclaw/v/2026.12.22
-- `missed:dt-ocr-1.0` — the project’s GitHub News says DT-OCR-1.0 was first released Dec 21 with a CLI, Python SDK, HTTP API and benchmark pipeline; Hugging Face weights and GitHub code appeared Dec 28. The later weights/code publication is noted, but the original model disclosure predates this window. The model card describes approximately 1.7 GiB BF16 weights and a 6 GiB KV-cache example for 16 GB+ GPUs, but this is not counted as a new release. Sources: https://github.com/ant-research/DT-OCR and https://huggingface.co/inclusionAI/DT-OCR-1.0
+Sources:
+- The Next Web, *Hinton fears an AI ‘Chernobyl’ in 2027 and wants open weights banned*, 2026-12-28 11:42 GMT (06:42 EST) — https://thenextweb.com/news/geoffrey-hinton-ai-chernobyl-2027-open-weights-ban
+- Fortune, *Godfather of AI* interview coverage, 2026-12-27 2:41 PM ET — https://fortune.com/2026/12/27/geoffrey-hinton-godfather-of-ai-only-regret-superintelligence-warning/
 
 ## Coverage notes
-- Verified and listed: 12 in-window entries = 3 new governance items + 4 labeled updates + 5 also-noted technical items; plus 3 pre-window footnotes. Total ledger lines: 15 (the two Ling PRs are one update bundle).
-- Ledger dedupe: 7 unique prior-event candidates were suppressed as new items. Ling, South Korea, Megaspeed and Trump appear only as labeled updates; Caixin payment attacks, Google safeguards and OpenClaw v2026.12.21 were not re-listed. Multiple Hugging Face quant/alias repositories were collapsed into the Ling family rather than counted as new models.
-- No clean new official closed-weight or open-weight model *announcement* was verified in this window. DT-OCR-1.0 weights/code and Ling quant repositories were treated as follow-ups or repackagings of earlier disclosures, not new model releases.
-- Discovery covered Reuters, Xinhua, BBC, NBC, ABC, CNN, AFP/Le Monde, StreetInsider, Yahoo syndication, Techmeme, Tom’s Hardware, GitHub release/PR APIs, Hugging Face official-org and catalog APIs, and HN Algolia. Reddit’s anonymous feeds returned 404/429 and yielded no verified item. Claude Desktop profiling-PC, Springer and Nvidia system-test leads could not be verified and were excluded.
-- Source caveat: the global-banks and Chinese-banks items are Reuters exclusives with timestamped syndicated copies; no independent second outlet was verified for those two. PR benchmarks are author-reported, not independent evaluations.
+
+- **Verified count:** 7 grouped report units — 6 new-item groups and 1 material update on a previously reported item — plus 1 just-missed footnote. Counting unit is a grouped report unit, not an individual PR or syndicated copy.
+- **Ledger dedupe:** 14 candidates were suppressed as already reported in `reported.md`, including repeat `missed:` footnotes. The vLLM `PR-78475` merge is included only as a material update, not as a new item.
+- **Discovery breadth:** Techmeme, The Register, BleepingComputer, SecurityWeek, Help Net Security, Tom's Hardware, The Verge, TechCrunch, HN Algolia, Hugging Face and GitHub were checked across model, local-inference, agent-tooling and security/governance angles.
+- **Community/index limitations:** Reddit's anonymous Atom search and subreddit listing returned HTTP 404 and then 429; HN Algolia was walked instead. CISA's advisory index and KEV catalog were at December 23, with no in-window additions.
+- **Notable exclusions:** Aptiv MRC (December 18), AI scribes (Saturday Washington Post coverage), Umber Finch (December 25/27 underlying reports), Springer Nature (December 24 incident), Epoch's EUV analysis (December 22), and PaperCut's patch (scheduled for December 29 at 10:00 AEDT, after this window) were excluded by the event-date rule. Pydantic AI v2.85.0 was published after the window at 12:07:56 EST and was not included.
+- **Official-org spot checks:** NVIDIA, Qwen, Mistral, DeepSeek, Moonshot and LiquidAI showed no in-window Hugging Face `createdAt` releases; Intel and BKAI were the verified exceptions found in this pass.
