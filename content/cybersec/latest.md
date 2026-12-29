@@ -1,76 +1,97 @@
 # Cybersecurity News Briefing — December 29, 2026
 
-Window: 2026-12-28 17:20 EST → 2026-12-29 07:20 EST (previous fire → now, new-items-only)
+Window: 2026-12-29 07:20 EST → 2026-12-29 12:20 EST (previous fire → fire; new-items-only)
 
 TL;DR:
-- Citrix confirms attackers stole customer data via Apache Axis CVE-2026-90436 and urges every Endpoint Management cloud customer to rotate credentials.
-- PaperCut ships urgent 26.0.8 / 25.0.15 patches after AI-assisted attackers chained up to four flaws for remote code execution.
-- ByteDance UI-TARS CVE-2026-81735 (CVSS 10.0) is actively exploited and still unpatched in three npm packages.
-- mailcow 2026-12b fixes an actively exploited SOGo flaw that can expose every mailbox on a server.
-- Microsoft Defender for Endpoint Web Protection blocks are bypassed on iOS 27 by Connectivity Assist.
-- Ransomware leak sites added a batch of unverified claims overnight.
-
-## Vulnerabilities and patches
-
-**Citrix Endpoint Management breach via CVE-2026-90436 — credential rotation urged**
-Event date: December 29, 2026
-An attacker exploited Apache Axis 1.4 flaw CVE-2026-90436 (CVSS 9.8 per CISA) to take over a Citrix Endpoint Management cloud server, reach customer databases and backup data, and steal customer data. Citrix revoked attacker access, rebuilt the service, patched the component, and told all cloud customers to rotate every credential configured through the service — API keys, Apple VPP/DEP tokens, certificates including APNs, Active Directory and Entra ID credentials, and Wi-Fi/VPN passwords — and to review devices for unrecognized activity since December 24, 2026. Self-hosted XenMobile Server customers need 10.15 Rolling Patch 15 Hotfix or 10.16 Rolling Patch 10 Hotfix or later.
-Why it matters: the flaw was public since November 6 and added to CISA KEV on November 18, yet the hosted service was still exposed 36 days later; customer-configured secrets are treated as exposed even if encrypted.
-Action: Rotate all credentials configured through Citrix Endpoint Management; install the XenMobile hotfix if self-hosted.
-Source: The Hacker News, "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation", December 29, 2026 — https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html
-Source: BleepingComputer, "Citrix discloses breach, urges customers to rotate credentials", December 29, 2026 03:14 AM — https://www.bleepingcomputer.com/news/security/
-
-**PaperCut urgent patches: 26.0.8 and 25.0.15**
-Event date: December 29, 2026
-PaperCut released NG/MF versions 26.0.8 and 25.0.15 fixing seven vulnerabilities, including two vendor-rated CVSS 4.0 9.2 critical flaws (CVE-2026-160619 MF deserialization RCE; CVE-2026-160620 NG/MF privilege escalation via normalized usernames). Attackers chained up to four flaws to obtain remote code execution on internet-facing servers; the company describes the attacks as AI-assisted, citing Anthropic Threats detection. All NG/MF versions on Windows, Linux and macOS are affected; sites on 24.x or earlier have no fix and must move to 26.0.8; Linux/macOS sites should prefer 26.0.8. Patching alone does not remediate an existing compromise — suspected-compromise servers need wipe-and-rebuild from a clean pre-incident backup.
-Why it matters: print-management servers are internet-facing and privilege-escalation via username normalization can turn a registered account into admin.
-Action: Install 26.0.8 (or 25.0.15 on Windows only), keep unpatched servers off inbound internet access, and check for the listed compromise signs (mimic-admin accounts, unexpected scan actions, unexpected .jar files).
-Source: The Hacker News, "PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution", December 29, 2026 — https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html
-
-**ByteDance UI-TARS CVE-2026-81735 actively exploited, unpatched on npm**
-Event date: December 29, 2026
-Pluto Security reports active exploitation of CVE-2026-81735 (CVSS 10.0), missing authentication on UI-TARS MCP servers in HTTP mode, allowing arbitrary command execution. ByteDance merged a GitHub patch but never ported it to npm; vulnerable packages still ship (mcp-http-server 1.2.4; @agent-infra/mcp-server-commands and mcp-server-filesystem 1.2.29), with 11,481 and 12,721 downloads respectively between August 27 and December 26, 2026. A second DNS-rebinding flaw (GHSA-h392-jwjc-v348, CVSS 9.6) can reach localhost-only servers. No fix is available for npm installs.
-Why it matters: MCP servers expose run_command/run_script tools — unauthenticated HTTP mode is effectively remote shell for anyone who can reach the server.
-Action: Remove the project, bind with --host 127.0.0.1 and set Host explicitly, and check for unexpected child processes.
-Source: The Hacker News, "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages", December 29, 2026 — https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html
-
-**mailcow 2026-12b fixes actively exploited SOGo flaw exposing every mailbox**
-Event date: December 28, 2026 (release)
-mailcow released 2026-12b after reports of active exploitation of a SOGo flaw that lets anyone read files inside the SOGo container without signing in, exposing a Dovecot master credential usable to sign in as any mailbox. Earlier December releases 2026-12 and 2026-12a do not contain the fix; both ship SOGo 5.12.14, differing only in container images (sogo-mailcow 5.12.14-2, dovecot-mailcow 2.3.21.1-7). No CVE yet. Alinto has shipped no SOGo fix (latest release 5.12.14, November 24).
-Why it matters: one unauthenticated file-read reaches every mailbox via the Dovecot master credential — mailcow's default webmail wiring.
-Action: Update to 2026-12b via ./update.sh; if DOVECOT_MASTER_PASS was set manually, change it; if update must wait, set SKIP_SOGO=y or apply the nginx workaround rules.
-Source: The Hacker News, "mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server", December 29, 2026 — https://thehackernews.com/2026/12/mailcow-warns-of-attacks-targeting-sogo.html
+- Google says an attacker copied code from Gemini 4 Hydrogen and Gemini 4 Carbon in a cloud testing environment; it reports no signs of model tampering or unauthorized access to customer, user, or training data.
+- Fabrik 4.7.11 and 5.6.1 fix 12 Joomla-extension vulnerabilities, including unauthenticated SQL injection and arbitrary file deletion.
+- Update on previously reported Umber Finch: Anthropic says the Claude Desktop device-fingerprinting test affected less than 10% of users and is deleting collected data, except where legally required to retain it.
+- upload-server-1 through 3.0.0 has unauthenticated command-executor and log-watcher APIs; no fixed release is stated.
+- Nine new unverified ransomware leak-site claims were first observed inside the window; SIRA KVINA was suppressed as already reported.
 
 ## Attacks and campaigns
 
-**Ransomware leak-site additions overnight (unverified operator claims)**
-Event date: December 28–29, 2026
-Ransomware.live listed in-window claims including iTalk Global Communications (Wasp, Dec 28 23:00 UTC), KKR (Paradox, Dec 29 00:25 UTC), Standard Insurance (Wasp, 01:02 UTC), a N0N healthcare/professional-services batch (04:54–07:25 UTC), TriHealth and CCDRC (Wasp, 06:04–06:05 UTC), Chewy Inc (Falcon, 08:22 UTC), and SIRA KVINA (SanguisEnergy, 11:56 UTC). All are operator claims, not confirmed attacks.
-Why it matters: the overnight batch is heavy on healthcare and professional-services targets; claims alone do not confirm compromise.
-Action: None stated by sources; treat as unverified until victim or independent confirmation.
-Source: Ransomware.live, homepage listing, December 29, 2026 — https://www.ransomware.live/
+**Google says attacker copied Gemini 4 Hydrogen and Carbon code**
+Event date: December 29, 2026 (public disclosure; intrusion occurred December 24–25)
+Severity: Not specified by source.
+An attacker exploited a vulnerability involving an employee credential to breach a standalone cloud testing environment and steal code from two publicly available models, Gemini 4 Hydrogen and Gemini 4 Carbon. Google says its security teams blocked the attacker's access; it found no signs of model tampering, insider involvement, or unauthorized access to customer, user, or training data, and is working with law enforcement. Google did not disclose the vulnerability, the amount of code stolen, or whether AI tools were used in the attack.
+Why it matters: the disclosure concerns theft of model code rather than a confirmed customer-data breach, but it shows that AI model weights/code can be targeted through a testing environment and employee credential.
+Action: Google blocked access and is investigating; no customer action is stated by the sources.
+Source: Google, "A cyber intrusion: Google says attacker copied Gemini 4 Hydrogen and Carbon code", December 29, 2026 — https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/
+Source: Alphabet Form 8-K, December 29, 2026 — https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm
+Source: BleepingComputer, "Google confirms hackers stole Gemini 4 AI model code in breach", December 29, 2026 10:00 AM ET — https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/
+Source: The Record, "Testing environment for two AI models penetrated by attacker, Google says", December 29, 2026 — https://therecord.media/google-gemini-cyberattack-ai
+
+**Update on previously reported: Claude Desktop Umber Finch device-fingerprinting test**
+Event date: December 29, 2026 (new Anthropic statement; test ran December 15–27; previously reported December 28)
+Severity: Not specified by source.
+Anthropic says the Umber Finch module affected less than 10% of users on Free, Pro, Max, and Ultra plans. The company says the test collected device identifiers, hardware and security configuration, network settings, and device-management status, but did not read conversations, documents, or typed input. The mechanism is disabled for all users, and Anthropic is deleting collected data except where legally required to retain it; Team, Enterprise, API, Claude for Government, third-party installations, and Claude Code terminal users were excluded from the test.
+Why it matters: this is a material scope and remediation update on ledger entry `claude-20.3155.2-umber-finch`, not a new breach event. The earlier report confirmed removal of the module; the new statement adds the affected-plan scope, test dates, exclusions, and data-deletion commitment.
+Action: Update Claude Code to 20.3155.2 (automatic on macOS and Windows); Linux apt users should run `sudo apt update && sudo apt upgrade`. Mobile users should expect removal in upcoming updates.
+Source: BleepingComputer, "Hidden Claude Code data collector used on less than 10% of users", December 29, 2026 09:43 AM ET — https://www.bleepingcomputer.com/news/security/anthropic-says-hidden-claude-code-data-collector-impacts-10-percent-of-users/
+Source: BleepingComputer, "Anthropic removes Claude app system scanner after privacy backlash", December 28, 2026 10:23 AM ET — https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/
+
+**Nine new unverified ransomware leak-site claims**
+Event date: December 29, 2026, 08:15–12:15 EST (RansomLook first-observed timestamps; all before the 12:20 EST window end)
+Severity: Not specified by source (unverified operator claims).
+RansomLook's recent-posts table contains nine claims that were not in the ledger. Each linked ransomware.live victim page was also checked for an explicit `Discovered ... UTC · first seen on leak site` marker; all nine markers were inside the window. These are operator claims, not confirmed compromises. PLOMBIER.IN is marked as an emerging/new group on ransomware.live.
+
+| Victim | Group | RansomLook first observed (UTC) | ET |
+|---|---|---|---|
+| First Presbyterian Church | Qilin | 2026-12-29 13:15:30 | 08:15:30 |
+| ELECTRONIC PROCESSING SERVICES LLC | Booba Team | 2026-12-29 16:15:04 | 11:15:04 |
+| Galax Police Dept | Booba Team | 2026-12-29 16:15:05 | 11:15:05 |
+| Southwest Water Authority | Booba Team | 2026-12-29 16:15:06 | 11:15:06 |
+| Greenwich House | Booba Team | 2026-12-29 16:15:07 | 11:15:07 |
+| Montview Boulevard Presbyterian Church | Booba Team | 2026-12-29 16:15:08 | 11:15:08 |
+| Dalian BJB Infotech Co | Shiba | 2026-12-29 16:15:38 | 11:15:38 |
+| PLOMBIER.IN | Alduin | 2026-12-29 17:15:40 | 12:15:40 |
+| Pinewood Inc | Booba Team | 2026-12-29 17:15:42 | 12:15:42 |
+
+Why it matters: the batch is concentrated in Booba Team claims (six), with one each from Qilin, Shiba, and Alduin. A listing alone does not establish that data was stolen or that the named organization was breached.
+Action: None stated by the sources; treat every claim as unverified until victim or independent confirmation.
+Source: RansomLook, recent posts, December 29, 2026 — https://www.ransomlook.io/recent
+Source: Recent Breaches, December 29, 2026 aggregate (claims labeled unverified) — https://recentbreaches.com/
+Source: ransomware.live victim pages, December 29, 2026 — https://www.ransomware.live/id/Rmlyc3QgUHJlc2J5dGVyaWFuIENodXJjaEBxaWxpbg ; https://www.ransomware.live/id/RUxFQ1RST05JQyBQUk9DRVNTSU5HIFNFUlZJQ0VTIExMQ0BCb29iYSBQcm9qZWN0 ; https://www.ransomware.live/id/R2FsYXggUG9saWNlIERlcHRAQm9vYmEgUHJvamVjdA ; https://www.ransomware.live/id/U291dGh3ZXN0IFdhdGVyIEF1dGhvcml0eUBCb29iYSBQcm9qZWN0 ; https://www.ransomware.live/id/R3JlZW53aWNoIEhvdXNlQEJvb2JhIFByb2plY3Q ; https://www.ransomware.live/id/TW9udHZpZXcgQm91bGV2YXJkIFByZXNieXRlcmlhbiBDaHVyY2hAQm9vYmEgUHJvamVjdA ; https://www.ransomware.live/id/RGFsaWFuIEJKQiBJbmZvdGVjaCBDb0BTaGliYQ ; https://www.ransomware.live/id/UExPTUJJRVIuSU5AQWxkdWlu ; https://www.ransomware.live/id/UGluZXdvb2QgSW5jQEJvb2JhIFByb2plY3Q
+
+## Vulnerabilities and patches
+
+**Fabrik 4.7.11 / 5.6.1 — 12 security fixes**
+Event date: December 29, 2026 (vendor advisory published 12:59:07 UTC / 07:59:07 EST)
+Fabrik's security announcement says versions 4.7.11 and 5.6.1 fix 12 vulnerabilities found during cleanup and external reports. The most serious are unauthenticated SQL injection in list filters and unauthenticated arbitrary file deletion in the fileupload element; the batch also includes missing permission checks, pre-filter bypasses, data disclosure, reflected XSS, and an access-control bypass.
+Severity: vendor ratings — CVE-2026-155580 Critical (9.3); CVE-2026-155583 High (8.2); CVE-2026-156698 Critical (9.1); CVE-2026-141965 High (8.7); CVE-2026-141966 High (8.7); CVE-2026-155582 High (8.7); CVE-2026-145511 High (7.1); CVE-2026-155581 Medium (6.3); CVE-2026-154501 Medium (6.9); CVE-2026-154610 Medium (5.3); CVE-2026-141967 Medium (5.1); CVE-2026-160376 Medium (6.9).
+Why it matters: unauthenticated SQL injection can expose or modify list data, while arbitrary file deletion can destroy site files. The vendor also says Fabrik 3 and lower may be affected but is no longer supported or tested.
+Action: Update to Fabrik 4.7.11 or 5.6.1 as soon as possible. Until then, limit affected lists/forms to trusted groups, set `Delete Images?` to `No` for the fileupload element, and review web/database logs for malformed filters, missing files, and unexpected record changes.
+Source: Fabrik, "Security Annoucement Fabrik V4.7.11 /V5.6.1", published 2026-12-29T12:59:07+00:00 — https://fabrikar.com/kunena/important-announcements/62-security-annoucement-fabrik-v4-7-11-v5-6-1
+Source: CVE.org, CVE-2026-155580, updated December 29, 2026 — https://www.cve.org/CVERecord?id=CVE-2026-155580
+Source: NVD, CVE-2026-155580, published 2026-12-29T17:19:12.030Z — https://nvd.nist.gov/vuln/detail/CVE-2026-155580
 
 ## Defensive tools and advisories
 
-**Microsoft Defender Web Protection bypassed on iOS 27**
-Event date: December 29, 2026
-Microsoft warned that on iOS 27, Apple's Connectivity Assist can switch requests from Wi-Fi to cellular data and open websites blocked by Microsoft Defender for Endpoint Web Protection, so phishing or organization-blocked sites may remain accessible despite Defender reporting them blocked. No fix timeline was given; the workaround is for users to disable Connectivity Assist in Settings → Wi-Fi, at both the device level and per connected network.
-Why it matters: a platform feature silently defeats an enterprise web-protection block on managed iPhones.
-Action: Disable Connectivity Assist on iOS 27 devices.
-Source: BleepingComputer, "Microsoft Defender fails to block malicious sites on iPhones", December 29, 2026 05:56 AM — https://www.bleepingcomputer.com/news/microsoft/microsoft-defender-fails-to-block-malicious-sites-on-iphones/
+**upload-server-1 through 3.0.0 — missing authentication on command and log APIs**
+Event date: December 29, 2026 (VulnCheck advisory; NVD published 17:19:44 UTC / 12:19:44 EST)
+VulnCheck reports that upload-server-1 through 3.0.0 leaves `/api/command-executor` and `/api/log-watcher` REST and WebSocket endpoints unprotected by `express-basic-auth`. Unauthenticated remote attackers can execute registered commands and read log files; with `--admin` enabled, they can register arbitrary shell commands for remote code execution.
+Severity: CVSS v4.0 9.3 Critical and CVSS v3.1 9.8 Critical (CVE.org/VulnCheck).
+Why it matters: the affected endpoints can turn network reachability into command execution and log disclosure, especially when the administrative command-registration option is enabled.
+Action: No fixed release is stated by the source. Restrict access to the affected endpoints and disable `--admin` until a patched release is available (mitigation recommendation, not a vendor instruction).
+Source: VulnCheck, "upload-server-1 through 3.0.0 Missing Authentication via Command Executor and Log Watcher APIs", December 29, 2026 — https://www.vulncheck.com/advisories/upload-server-1-through-3.0.0-missing-authentication-via-command-executor-and-log-watcher-apis
+Source: CVE.org, CVE-2026-162000, updated December 29, 2026 — https://www.cve.org/CVERecord?id=CVE-2026-162000
+Source: NVD, CVE-2026-162000, published 2026-12-29T17:19:44.927Z — https://nvd.nist.gov/vuln/detail/CVE-2026-162000
 
-## Also noted
-
-- None beyond the items above.
+**KEV check**
+No new CISA KEV additions were verified inside the window. The catalog version 2026.12.29 released at 2026-12-29T17:48:43Z is after the 17:20 UTC window end and was excluded; the prior catalog version 2026.12.28 (count 1870) had no new in-window additions verified.
 
 ## Just missed the window
 
-- None new this run.
+- missed: Pulumi MCP Server CVE-2026-82515 — Severity: CVSS v4.0 9.3 Critical and CVSS v3.1 9.8 Critical. VulnCheck/CVE publication appeared December 29, but npm `@pulumi/mcp-server` 0.3.0 was published 2026-12-22T15:20:33Z; the mandatory fix predates this window, so this is not counted as a new in-window patch. Sources: https://www.vulncheck.com/advisories/pulumi-mcp-server-0.3.0-unauthenticated-remote-code-execution-via-http-transport and https://registry.npmjs.org/@pulumi%2fmcp-server
 
 ## Coverage notes
 
-Verified items: 6 (5 vulnerability/patch or attack items plus 1 advisory; ransomware batch counted as one aggregate item).
-Ledger dedupe suppressed: 1 candidate (SonicWall CVE-2026-152654 KEV re-cover, already reported Dec 28 17:20 fire).
-Pre-window items excluded: Blackboard LMS (BC Dec 28 16:37 ET), HaloPSA (Dec 28 14:59 ET), Springer Nature (Dec 28 07:23 ET) — all before the 17:20 window start.
-Dead end: Japan My Number Portal breach (BC listing Dec 28 17:51 ET) — headline confirmed on the BC security index but no fetchable article URL was resolved after two search attempts; omitted rather than cited from a guess.
-Searches covered BleepingComputer, The Hacker News, SecurityWeek, CISA/KEV, and ransomware.live; no new KEV additions were verified in this window beyond already-reported entries.
+- Verified items: 5 events (4 new events plus 1 material update on a previously reported event). The ransomware batch is one aggregate event containing 9 claims; the Pulumi footnote is excluded from this count.
+- Ledger dedupe suppressed: 15 candidate events, counting the prior overnight leak batch as one aggregate event. This includes the previous 07:20 edition's five non-ransomware items, four December 28 17:20 vulnerability/KEV updates, four earlier breach items, the prior overnight leak batch (including SIRA KVINA), and Deloitte from the December 28 17:20 edition. Syndicated duplicates were counted once. The Anthropic item is an allowed material update on `claude-20.3155.2-umber-finch`, not a suppressed duplicate.
+- NVD sweep: 335 records fetched for 2026-12-29T12:20:00Z–17:21:00Z; 37 scored at least 8.0 and 14 were critical. Only primary disclosures or fixes with in-window ET timestamps were promoted; records after 17:20 UTC were not counted.
+- Pre-window/boundary exclusions: REDCap 17.5.1 was released 2026-09-24. Windu 5.0.12 was not counted because the vendor's 5.0.23 release is dated 2026-11-29 and no in-window 5.0.12 release timestamp was verified. XWiki GHSA pages are dated December 29, but their referenced patch commits are from April/May 2026 and were not counted as a new in-window release. Phoca Restaurant Menu 6.1.1 was released 2026-12-29T00:42Z, which is December 28 at 19:42 EST. Twenty v2.36.0 was tagged August 27; vutuv's fix commit was December 26; safehttpx's commits were December 14; HentaiPark v0.17.3 was December 17; Fast DDS v2.14.8 was November 26; JoomVideos 6.1.9 was December 28; Cua 0.36.8 was December 28; and the other screened candidates had pre-window primary timestamps.
+- The Gentlemen leak batch: 13 claims were excluded because RansomLook's group last post was 2026-12-28 21:13 UTC (16:13 EST December 28). TSMC and AMD pages in that excluded batch carried possible-duplicate flags. SIRA KVINA was suppressed by the ledger.
+- In-window follow-ups excluded by the event-date rule: Wyoming's declaration and Ansible Galaxy's initial disclosure both predate this window. SonicWall CVE-2026-152654 was already reported as a KEV update; the December 29 article did not establish a new in-window exploitation phase.
+- Dead ends: the Innovative Employee Solutions Vermont Attorney General filing lead could not be fetched from the primary source after web/browser blocks and terminal DNS failure, so it was omitted. Reddit's anonymous feed returned HTTP 429 and the netsec RSS endpoint returned HTTP 404; the HN sweep was used instead. HelpNet feed items checked were pre-window (Defused at 07:00:55 UTC, AI reports at 06:30 UTC, Straja at 06:00 UTC, and Automation at 05:30 UTC).
+- Indexes and sources searched: BleepingComputer, The Hacker News, SecurityWeek, The Record, CISA KEV, NVD, GitHub advisories/releases, CERT.PL, VulnCheck, Fabrik, RansomLook, ransomware.live, and Recent Breaches.
