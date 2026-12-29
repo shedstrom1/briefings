@@ -1,113 +1,76 @@
-# Cybersecurity News Briefing — 2026-12-28 17:20 EST
+# Cybersecurity News Briefing — December 29, 2026
 
-**Window:** 2026-12-28 12:20 EST → 2026-12-28 17:20 EST (previous fire → helper now; new items only).
+Window: 2026-12-28 17:20 EST → 2026-12-29 07:20 EST (previous fire → now, new-items-only)
 
-## TL;DR
-
-- **CISA added three exploited vulnerabilities to its KEV catalog** in a batch released at 13:50:03 EST: Rocket RTE Web (new to this brief), SonicWall SMA1000 and Six Apart Movable Type (updates to earlier reports). All three have a 2026-12-31 due date.
-- **HaloPSA/Halo2Shell gained a newly published CVE in-window:** CVE-2026-160778 was published at 16:25 EST and is rated **CVSS 4.0 9.2 Critical / CVSS 3.1 8.1 High** by VulnCheck. Fixed builds are available; self-hosted customers need to patch and run Halo's new IOC checks.
-- **Eleven new ransomware leak-site claims were posted in-window.** They are verified as postings only; the underlying breaches and data claims remain unverified operator claims.
-- **No new standalone defensive-tool release was verified in-window.** Several high-profile December 28 stories were pre-window re-covers and were excluded rather than repeated.
+TL;DR:
+- Citrix confirms attackers stole customer data via Apache Axis CVE-2026-90436 and urges every Endpoint Management cloud customer to rotate credentials.
+- PaperCut ships urgent 26.0.8 / 25.0.15 patches after AI-assisted attackers chained up to four flaws for remote code execution.
+- ByteDance UI-TARS CVE-2026-81735 (CVSS 10.0) is actively exploited and still unpatched in three npm packages.
+- mailcow 2026-12b fixes an actively exploited SOGo flaw that can expose every mailbox on a server.
+- Microsoft Defender for Endpoint Web Protection blocks are bypassed on iOS 27 by Connectivity Assist.
+- Ransomware leak sites added a batch of unverified claims overnight.
 
 ## Vulnerabilities and patches
 
-### **CISA KEV addition: Rocket Terminal Emulator Web Edition — CVE-2026-155261**
+**Citrix Endpoint Management breach via CVE-2026-90436 — credential rotation urged**
+Event date: December 29, 2026
+An attacker exploited Apache Axis 1.4 flaw CVE-2026-90436 (CVSS 9.8 per CISA) to take over a Citrix Endpoint Management cloud server, reach customer databases and backup data, and steal customer data. Citrix revoked attacker access, rebuilt the service, patched the component, and told all cloud customers to rotate every credential configured through the service — API keys, Apple VPP/DEP tokens, certificates including APNs, Active Directory and Entra ID credentials, and Wi-Fi/VPN passwords — and to review devices for unrecognized activity since December 24, 2026. Self-hosted XenMobile Server customers need 10.15 Rolling Patch 15 Hotfix or 10.16 Rolling Patch 10 Hotfix or later.
+Why it matters: the flaw was public since November 6 and added to CISA KEV on November 18, yet the hosted service was still exposed 36 days later; customer-configured secrets are treated as exposed even if encrypted.
+Action: Rotate all credentials configured through Citrix Endpoint Management; install the XenMobile hotfix if self-hosted.
+Source: The Hacker News, "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation", December 29, 2026 — https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html
+Source: BleepingComputer, "Citrix discloses breach, urges customers to rotate credentials", December 29, 2026 03:14 AM — https://www.bleepingcomputer.com/news/security/
 
-**Event date:** 2026-12-28 (KEV addition; due 2026-12-31).  
-**Severity:** CISA CNA — **CVSS 4.0 6.9 Medium; CVSS 3.1 7.2 High**; NVD assessment not yet provided.
+**PaperCut urgent patches: 26.0.8 and 25.0.15**
+Event date: December 29, 2026
+PaperCut released NG/MF versions 26.0.8 and 25.0.15 fixing seven vulnerabilities, including two vendor-rated CVSS 4.0 9.2 critical flaws (CVE-2026-160619 MF deserialization RCE; CVE-2026-160620 NG/MF privilege escalation via normalized usernames). Attackers chained up to four flaws to obtain remote code execution on internet-facing servers; the company describes the attacks as AI-assisted, citing Anthropic Threats detection. All NG/MF versions on Windows, Linux and macOS are affected; sites on 24.x or earlier have no fix and must move to 26.0.8; Linux/macOS sites should prefer 26.0.8. Patching alone does not remediate an existing compromise — suspected-compromise servers need wipe-and-rebuild from a clean pre-incident backup.
+Why it matters: print-management servers are internet-facing and privilege-escalation via username normalization can turn a registered account into admin.
+Action: Install 26.0.8 (or 25.0.15 on Windows only), keep unpatched servers off inbound internet access, and check for the listed compromise signs (mimic-admin accounts, unexpected scan actions, unexpected .jar files).
+Source: The Hacker News, "PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution", December 29, 2026 — https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html
 
-Rocket Software says RTE Web has a missing-authentication flaw that lets a remote, unauthenticated attacker use the application as a proxy to open WebSocket TCP connections to addresses reachable from the vulnerable server, including otherwise unreachable networks and hosts. All 10.* RTE Web versions are affected. Rocket's 2026-12-22 update says RTE Web **10.3.1.5** and WDM **10.3.1.5** fix the vulnerabilities, that exploitation has been reported, and that customers should immediately upgrade, change mainframe credentials stored in sessions, and review access/network logs.
+**ByteDance UI-TARS CVE-2026-81735 actively exploited, unpatched on npm**
+Event date: December 29, 2026
+Pluto Security reports active exploitation of CVE-2026-81735 (CVSS 10.0), missing authentication on UI-TARS MCP servers in HTTP mode, allowing arbitrary command execution. ByteDance merged a GitHub patch but never ported it to npm; vulnerable packages still ship (mcp-http-server 1.2.4; @agent-infra/mcp-server-commands and mcp-server-filesystem 1.2.29), with 11,481 and 12,721 downloads respectively between August 27 and December 26, 2026. A second DNS-rebinding flaw (GHSA-h392-jwjc-v348, CVSS 9.6) can reach localhost-only servers. No fix is available for npm installs.
+Why it matters: MCP servers expose run_command/run_script tools — unauthenticated HTTP mode is effectively remote shell for anyone who can reach the server.
+Action: Remove the project, bind with --host 127.0.0.1 and set Host explicitly, and check for unexpected child processes.
+Source: The Hacker News, "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages", December 29, 2026 — https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html
 
-**Why it matters:** this is an unauthenticated network-pivot primitive, not merely a configuration error. The in-window event is the KEV addition; the CVE's original public date (2026-12-16), CVE publication (2026-12-18), and vendor fix update (2026-12-22) predate the window and are not counted as new events.
-
-**Action:** upgrade RTE Web and WDM to 10.3.1.5, rotate stored mainframe credentials, and review logs for unusual connections. Follow CISA's BOD 26-04 guidance for the KEV listing.
-
-**Source:** CISA alert — Release Date December 28, 2026 — https://www.cisa.gov/news-events/alerts/2026/12/28/cisa-adds-three-known-exploited-vulnerabilities-catalog  
-**Source:** CISA KEV JSON — catalogVersion 2026.12.28; dateReleased 2026-12-28T18:50:03.3861Z — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json  
-**Source:** NVD — NVD Published Date December 18, 2026; Last Modified December 28, 2026 — https://nvd.nist.gov/vuln/detail/CVE-2026-155261  
-**Source:** Rocket Software advisory — UPDATE 12/22/2026 — https://community.rocketsoftware.com/rocket-host-access-24/rocket-te-web-rte-web-and-rocket-web-deployment-manager-wdm-security-vulnerability-36712
-
-### **Update on previously reported: SonicWall SMA1000 — CVE-2026-152654**
-
-**Event date:** 2026-12-28 (KEV addition; due 2026-12-31).  
-**Severity:** **CVSS v3 9.8 Critical** (SonicWall PSIRT and NVD/CISA-ADP).
-
-This is an **update on previously reported ledger entry `CVE-2026-152654`** (2026-12-18): CISA has now added the SonicWall SMA1000 management-console REST API authentication bypass to the KEV catalog. The flaw affects SMA1000 models 6210, 7210 and 8200v on firmware 12.4.x; an unauthenticated attacker reaching the management interface can read or change security-relevant configuration and, where SSH is reachable, may take control of the underlying operating system. Fixed firmware is **12.4.3-04052 or higher**.
-
-**Why it matters:** the original advisory and fix predate this window, but the KEV addition is a new material development. It raises the priority for any internet-reachable SMA1000 management interface and makes forensic review important.
-
-**Action:** install 12.4.3-04052 or later; restrict management TCP 8443 and SSH TCP 22 to trusted administrative networks; review logs for unauthenticated management API requests, configuration exports, SSH changes and unfamiliar accounts.
-
-**Source:** CISA alert — Release Date December 28, 2026 — https://www.cisa.gov/news-events/alerts/2026/12/28/cisa-adds-three-known-exploited-vulnerabilities-catalog  
-**Source:** CISA KEV filtered entry — Date Added 2026-12-28; Due Date 2026-12-31 — https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-152654  
-**Source:** SonicWall PSIRT SNWLID-2026-0024 — First Published and Last Updated 2026-12-17; CVSS v3 9.8 — https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024  
-**Source:** NVD — NVD Published Date December 17, 2026; Last Modified December 28, 2026 — https://nvd.nist.gov/vuln/detail/CVE-2026-152654
-
-### **Update on previously reported: Six Apart Movable Type — CVE-2026-139968**
-
-**Event date:** 2026-12-28 (KEV addition; due 2026-12-31).  
-**Severity:** JPCERT/CC — **CVSS 4.0 9.3 Critical; CVSS 3.0 9.8 Critical**.
-
-This is an **update on previously reported ledger entry `CVE-2026-139968-movable-type-exploitation-update`** (2026-12-24): CISA has added the Movable Type Listing Framework code-injection flaw to the KEV catalog. The vulnerability allows a remote, unauthenticated attacker to execute arbitrary Perl code. Six Apart and JVN say attacks have been observed and provide fixed releases **Movable Type 9.3.3, 9.0.13 and 8.8.9**, plus Premium **9.3.3, 9.0.13 and 2.21**. Movable Type 5.1 and later, including EOL versions, are affected.
-
-**Why it matters:** the original disclosure and fixes were pre-window; the KEV addition is the new in-window phase. Unpatched internet-facing admin or Data API endpoints remain an immediate remote-code-execution risk.
-
-**Action:** upgrade to a fixed release. If upgrade is not immediately possible, disable the Data API or restrict `mt.cgi` and `mt-data-api.cgi` to trusted IP addresses, and review access logs for suspicious `mt-data-api.cgi` requests.
-
-**Source:** CISA alert — Release Date December 28, 2026 — https://www.cisa.gov/news-events/alerts/2026/12/28/cisa-adds-three-known-exploited-vulnerabilities-catalog  
-**Source:** CISA KEV filtered entry — Date Added 2026-12-28; Due Date 2026-12-31 — https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-139968  
-**Source:** JVN#87281170 — Published 2026-12-22; Last Updated 2026-12-24; CVSS 4.0 9.3 and CVSS 3.0 9.8 — https://jvn.jp/en/jp/JVN87281170/  
-**Source:** Six Apart release notice — Posted December 22, 2026 — https://movabletype.org/news/2026/12/mt-933-released.html  
-**Source:** NVD — NVD Published Date December 23, 2026; Last Modified December 28, 2026 — https://nvd.nist.gov/vuln/detail/CVE-2026-139968
+**mailcow 2026-12b fixes actively exploited SOGo flaw exposing every mailbox**
+Event date: December 28, 2026 (release)
+mailcow released 2026-12b after reports of active exploitation of a SOGo flaw that lets anyone read files inside the SOGo container without signing in, exposing a Dovecot master credential usable to sign in as any mailbox. Earlier December releases 2026-12 and 2026-12a do not contain the fix; both ship SOGo 5.12.14, differing only in container images (sogo-mailcow 5.12.14-2, dovecot-mailcow 2.3.21.1-7). No CVE yet. Alinto has shipped no SOGo fix (latest release 5.12.14, November 24).
+Why it matters: one unauthenticated file-read reaches every mailbox via the Dovecot master credential — mailcow's default webmail wiring.
+Action: Update to 2026-12b via ./update.sh; if DOVECOT_MASTER_PASS was set manually, change it; if update must wait, set SKIP_SOGO=y or apply the nginx workaround rules.
+Source: The Hacker News, "mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server", December 29, 2026 — https://thehackernews.com/2026/12/mailcow-warns-of-attacks-targeting-sogo.html
 
 ## Attacks and campaigns
 
-### **Update on previously reported: Halo2Shell / HaloPSA — CVE-2026-160778**
-
-**Event date:** 2026-12-28; CVE published at **21:25:22 UTC (16:25:22 EST)**.  
-**Severity:** VulnCheck CNA — **CVSS 4.0 9.2 Critical; CVSS 3.1 8.1 High**; NVD assessment not yet provided.
-
-This is an **update on previously reported ledger entry `halo2shell-halopsa`** (2026-12-28 07:20 fire). The original public exploit and the first reported exploitation attempts were pre-window. The new in-window phases are Halo's **18:50 UTC (13:50 EST)** vendor update with detailed IOC/check guidance and the **16:25 EST** publication of CVE-2026-160778 for the anonymous **`/api/kbarticle/vote`** endpoint. That endpoint can process additional actions with permission checks skipped, allowing unauthenticated privileged actions on affected configurations. Affected versions are HaloPSA **before 2.250.115** and beta builds **2.251.0 before 2.264.9**; fixed builds are **2.250.115 (stable)** and **2.264.9 (beta)**.
-
-Halo's 13:50 EST update says hosted instances remain patched with no evidence of compromise found to date, but strongly recommends that self-hosted customers take unpatched instances offline, preserve logs and a database backup before upgrading, run the supplied IOC checks even if already patched, review the SQL Server account's `sysadmin` role, and disable `xp_cmdshell`. Earlier reporting described active exploitation attempts against unpatched self-hosted instances; those earlier observations are not counted as new in-window events.
-
-**Why it matters:** HaloPSA is used by MSPs and IT teams and can hold Microsoft 365, RMM, payment and client credentials. A compromised PSA server can become a pivot into downstream customer environments. Patching alone does not remove an attacker who already gained access, which is why Halo now requires evidence-preservation and compromise checks.
-
-**Action:** take unpatched self-hosted instances offline; upgrade to 2.250.115 or 2.264.9 as appropriate; preserve IIS logs, `SentItems` folders and a database backup before upgrading; run Halo's IOC checks, isolate any affected server and contact Halo Support if compromise is suspected.
-
-**Source:** CVE record — datePublished 2026-12-28T21:25:22.085Z; CVSS 4.0 9.2 and CVSS 3.1 8.1 — https://cveawg.mitre.org/api/cve/CVE-2026-160778  
-**Source:** VulnCheck advisory — Date 12/28/2026; Severity critical; CVSS 9.2 — https://www.vulncheck.com/advisories/halopsa-2.250.115-and-beta-2.264.9-missing-authorization-via-knowledge-base-article-vote-in-api-kbarticle-vote  
-**Source:** Halo Service Solutions status — update December 28, 2026 6:50PM UTC — https://status.haloservicesolutions.com/  
-**Source:** Huntress — Published 2026-12-28; Update #2 12/28 @ 11:20am ET — https://www.huntress.com/blog/halo2shell-halopsa  
-**Source:** BleepingComputer — December 28, 2026 2:59 PM EST — https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks/
-
-### **Also noted: 11 new leak-site claims (operator claims, unverified)**
-
-Ransomware.live indexes claims made by criminal groups. The following pages were fetched and their UTC discovery timestamps fall inside the window. **These are not independently verified breaches or data-theft confirmations.**
-
-- **Viewit / Play** — discovered 2026-12-28 22:11 UTC — https://www.ransomware.live/id/Vmlld2l0QHBsYXk
-- **Televere Systems / Play** — discovered 2026-12-28 22:10 UTC — https://www.ransomware.live/id/VGVsZXZlcmUgU3lzdGVtc0BwbGF5
-- **Law Offices EJS / Play** — discovered 2026-12-28 22:10 UTC — https://www.ransomware.live/id/TGF3IE9mZmljZXMgRUpTQHBsYXk
-- **Backer Landscaping / Play** — discovered 2026-12-28 22:09 UTC — https://www.ransomware.live/id/QmFja2VyIExhbmRzY2FwaW5nQHBsYXk
-- **Advision Development / Play** — discovered 2026-12-28 22:09 UTC — https://www.ransomware.live/id/QWR2aXNpb24gRGV2ZWxvcG1lbnRAcGxheQ
-- **Deloitte / Wasp** — discovered 2026-12-28 21:50 UTC; source flags a possible duplicate — https://www.ransomware.live/id/RGVsb2l0dGVAV2FzcA
-- **Krka Pharma India / Wasp** — discovered 2026-12-28 21:49 UTC; emerging-group caution — https://www.ransomware.live/id/S3JrYSBQaGFybWEgSW5kaWFAV2FzcA
-- **Publications (name as listed) / Ivy Glimmer** — discovered 2026-12-28 21:24 UTC; emerging-group caution — https://www.ransomware.live/id/UHVibGljYXRpb25zQEl2eSBHbGltbWVy
-- **stoneridgeinsurance.ca / BrainCipher** — discovered 2026-12-28 21:21 UTC — https://www.ransomware.live/id/c3RvbmVyaWRnZWluc3VyYW5jZS5jYUBCcmFpbkNpcGhlcg
-- **Franklin Street / Atlas** — discovered 2026-12-28 19:43 UTC; group claims 40.7 GB and an estimated attack date of 2026-12-25; emerging-group caution — https://www.ransomware.live/id/RnJhbmtsaW4gU3RyZWV0QEF0bGFz
-- **Alkeme Insurance Services / Atlas** — discovered 2026-12-28 19:42 UTC; group claims 23.7 GB and an estimated attack date of 2026-12-25; emerging-group caution — https://www.ransomware.live/id/QWxrZW1lIEluc3VyYW5jZSBTZXJ2aWNlc0BBdGxhcw
-
-**Why it matters:** these are leads for victim confirmation and threat monitoring, not proof that the named organizations were breached. The Atlas entries also have estimated attack dates before the window; only their in-window leak-site discovery is counted here.
+**Ransomware leak-site additions overnight (unverified operator claims)**
+Event date: December 28–29, 2026
+Ransomware.live listed in-window claims including iTalk Global Communications (Wasp, Dec 28 23:00 UTC), KKR (Paradox, Dec 29 00:25 UTC), Standard Insurance (Wasp, 01:02 UTC), a N0N healthcare/professional-services batch (04:54–07:25 UTC), TriHealth and CCDRC (Wasp, 06:04–06:05 UTC), Chewy Inc (Falcon, 08:22 UTC), and SIRA KVINA (SanguisEnergy, 11:56 UTC). All are operator claims, not confirmed attacks.
+Why it matters: the overnight batch is heavy on healthcare and professional-services targets; claims alone do not confirm compromise.
+Action: None stated by sources; treat as unverified until victim or independent confirmation.
+Source: Ransomware.live, homepage listing, December 29, 2026 — https://www.ransomware.live/
 
 ## Defensive tools and advisories
 
-**No new standalone defensive-tool release was verified in-window.** The actionable advisories are CISA's three-CVE KEV alert and Halo's self-hosted IOC/check guidance described above. Pathbreak Audit, announced earlier on December 28, was already reported in the 07:20 edition and is not repeated.
+**Microsoft Defender Web Protection bypassed on iOS 27**
+Event date: December 29, 2026
+Microsoft warned that on iOS 27, Apple's Connectivity Assist can switch requests from Wi-Fi to cellular data and open websites blocked by Microsoft Defender for Endpoint Web Protection, so phishing or organization-blocked sites may remain accessible despite Defender reporting them blocked. No fix timeline was given; the workaround is for users to disable Connectivity Assist in Settings → Wi-Fi, at both the device level and per connected network.
+Why it matters: a platform feature silently defeats an enterprise web-protection block on managed iPhones.
+Action: Disable Connectivity Assist on iOS 27 devices.
+Source: BleepingComputer, "Microsoft Defender fails to block malicious sites on iPhones", December 29, 2026 05:56 AM — https://www.bleepingcomputer.com/news/microsoft/microsoft-defender-fails-to-block-malicious-sites-on-iphones/
+
+## Also noted
+
+- None beyond the items above.
+
+## Just missed the window
+
+- None new this run.
 
 ## Coverage notes
 
-- **Verified count:** 15 units — 4 vulnerability/update items (3 KEV additions: 1 new and 2 updates to earlier reports; 1 HaloPSA update) plus 11 leak-site postings. The CISA alert is one batch announcement covering three CVE units, not three separate alerts. The 11 leak-site items are verified as postings only; their underlying claims are unverified.
-- **Ledger dedupe:** 20 distinct candidate events were suppressed as already reported (batches counted once), including repeat `missed:` footnotes: **0**. Suppressed examples include Blackboard, Cacti, Apache ActiveMQ, Vim, Mistral Vibe, Umber Finch, Google cryptanalysis safeguards, Coinbase, Vodafone, Rogers, University of Arizona, PaperCut, CatDV, ScyllaDB, QuickFetch/PartyLine, QS Informatica, Burns & Bynum, GC Biopharma, Geisinger, and the other Movable Type KEV batch.
-- **Window exclusions:** Blackboard's latest status update was 08:35 EST (pre-window); University of Arizona's class-delay statement was Sunday evening (pre-window); Starlink/Dishy was presented publicly on 2026-12-27 and its fix dated to March; Swisscom's MT Newswires copy was timestamped 03:21 EST (pre-window), and no in-window primary disclosure was verified; Standard Chartered's outage was explicitly reported as not cybersecurity-related; the Hamburg CCC statement was 2026-12-25 and its article was 12:15 EST; Springer Nature's attack was detected on 2026-12-24; EZTV and Dataflow articles were pre-window; THN's React2Shell, AdalFlow and CryRaster items were pre-window re-covers.
-- **KEV reconciliation:** the fetched CISA JSON reported catalogVersion **2026.12.28**, count **1870**, dateReleased **2026-12-28T18:50:03.3861Z**. A filtered check found exactly three records with `dateAdded = 2026-12-28`: CVE-2026-152654, CVE-2026-139968 and CVE-2026-155261.
-- **Discovery and limitations:** indexes and multi-angle searches covered BleepingComputer, The Hacker News, SecurityWeek, CISA, The Record, Help Net Security, Dark Reading, CyberScoop, The Register, Reuters, Security Affairs, InfoSecurity Magazine, CybersecurityNews, Ransomware.live/Ransomnews and HN Algolia; 25+ candidates were triaged. Reddit's anonymous feed returned HTTP 404/429, so that lane was unavailable. The React2Shell/Broadcom primary source was not resolved within budget; its THN re-cover was pre-window and was not included. Ransomware.live is a single leak-site aggregator and may contain duplicates or unverified claims.
-- **Just missed the window:** no footnotes this run.
+Verified items: 6 (5 vulnerability/patch or attack items plus 1 advisory; ransomware batch counted as one aggregate item).
+Ledger dedupe suppressed: 1 candidate (SonicWall CVE-2026-152654 KEV re-cover, already reported Dec 28 17:20 fire).
+Pre-window items excluded: Blackboard LMS (BC Dec 28 16:37 ET), HaloPSA (Dec 28 14:59 ET), Springer Nature (Dec 28 07:23 ET) — all before the 17:20 window start.
+Dead end: Japan My Number Portal breach (BC listing Dec 28 17:51 ET) — headline confirmed on the BC security index but no fetchable article URL was resolved after two search attempts; omitted rather than cited from a guess.
+Searches covered BleepingComputer, The Hacker News, SecurityWeek, CISA/KEV, and ransomware.live; no new KEV additions were verified in this window beyond already-reported entries.
