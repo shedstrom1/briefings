@@ -1,97 +1,102 @@
 # Cybersecurity News Briefing — December 29, 2026
 
-Window: 2026-12-29 07:20 EST → 2026-12-29 12:20 EST (previous fire → fire; new-items-only)
+Window: 2026-12-29 12:20 EST → 2026-12-29 17:21 EST (previous fire → helper now; ET anchor; new-items-only)
 
 TL;DR:
-- Google says an attacker copied code from Gemini 4 Hydrogen and Gemini 4 Carbon in a cloud testing environment; it reports no signs of model tampering or unauthorized access to customer, user, or training data.
-- Fabrik 4.7.11 and 5.6.1 fix 12 Joomla-extension vulnerabilities, including unauthenticated SQL injection and arbitrary file deletion.
-- Update on previously reported Umber Finch: Anthropic says the Claude Desktop device-fingerprinting test affected less than 10% of users and is deleting collected data, except where legally required to retain it.
-- upload-server-1 through 3.0.0 has unauthenticated command-executor and log-watcher APIs; no fixed release is stated.
-- Nine new unverified ransomware leak-site claims were first observed inside the window; SIRA KVINA was suppressed as already reported.
-
-## Attacks and campaigns
-
-**Google says attacker copied Gemini 4 Hydrogen and Carbon code**
-Event date: December 29, 2026 (public disclosure; intrusion occurred December 24–25)
-Severity: Not specified by source.
-An attacker exploited a vulnerability involving an employee credential to breach a standalone cloud testing environment and steal code from two publicly available models, Gemini 4 Hydrogen and Gemini 4 Carbon. Google says its security teams blocked the attacker's access; it found no signs of model tampering, insider involvement, or unauthorized access to customer, user, or training data, and is working with law enforcement. Google did not disclose the vulnerability, the amount of code stolen, or whether AI tools were used in the attack.
-Why it matters: the disclosure concerns theft of model code rather than a confirmed customer-data breach, but it shows that AI model weights/code can be targeted through a testing environment and employee credential.
-Action: Google blocked access and is investigating; no customer action is stated by the sources.
-Source: Google, "A cyber intrusion: Google says attacker copied Gemini 4 Hydrogen and Carbon code", December 29, 2026 — https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/
-Source: Alphabet Form 8-K, December 29, 2026 — https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm
-Source: BleepingComputer, "Google confirms hackers stole Gemini 4 AI model code in breach", December 29, 2026 10:00 AM ET — https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/
-Source: The Record, "Testing environment for two AI models penetrated by attacker, Google says", December 29, 2026 — https://therecord.media/google-gemini-cyberattack-ai
-
-**Update on previously reported: Claude Desktop Umber Finch device-fingerprinting test**
-Event date: December 29, 2026 (new Anthropic statement; test ran December 15–27; previously reported December 28)
-Severity: Not specified by source.
-Anthropic says the Umber Finch module affected less than 10% of users on Free, Pro, Max, and Ultra plans. The company says the test collected device identifiers, hardware and security configuration, network settings, and device-management status, but did not read conversations, documents, or typed input. The mechanism is disabled for all users, and Anthropic is deleting collected data except where legally required to retain it; Team, Enterprise, API, Claude for Government, third-party installations, and Claude Code terminal users were excluded from the test.
-Why it matters: this is a material scope and remediation update on ledger entry `claude-20.3155.2-umber-finch`, not a new breach event. The earlier report confirmed removal of the module; the new statement adds the affected-plan scope, test dates, exclusions, and data-deletion commitment.
-Action: Update Claude Code to 20.3155.2 (automatic on macOS and Windows); Linux apt users should run `sudo apt update && sudo apt upgrade`. Mobile users should expect removal in upcoming updates.
-Source: BleepingComputer, "Hidden Claude Code data collector used on less than 10% of users", December 29, 2026 09:43 AM ET — https://www.bleepingcomputer.com/news/security/anthropic-says-hidden-claude-code-data-collector-impacts-10-percent-of-users/
-Source: BleepingComputer, "Anthropic removes Claude app system scanner after privacy backlash", December 28, 2026 10:23 AM ET — https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/
-
-**Nine new unverified ransomware leak-site claims**
-Event date: December 29, 2026, 08:15–12:15 EST (RansomLook first-observed timestamps; all before the 12:20 EST window end)
-Severity: Not specified by source (unverified operator claims).
-RansomLook's recent-posts table contains nine claims that were not in the ledger. Each linked ransomware.live victim page was also checked for an explicit `Discovered ... UTC · first seen on leak site` marker; all nine markers were inside the window. These are operator claims, not confirmed compromises. PLOMBIER.IN is marked as an emerging/new group on ransomware.live.
-
-| Victim | Group | RansomLook first observed (UTC) | ET |
-|---|---|---|---|
-| First Presbyterian Church | Qilin | 2026-12-29 13:15:30 | 08:15:30 |
-| ELECTRONIC PROCESSING SERVICES LLC | Booba Team | 2026-12-29 16:15:04 | 11:15:04 |
-| Galax Police Dept | Booba Team | 2026-12-29 16:15:05 | 11:15:05 |
-| Southwest Water Authority | Booba Team | 2026-12-29 16:15:06 | 11:15:06 |
-| Greenwich House | Booba Team | 2026-12-29 16:15:07 | 11:15:07 |
-| Montview Boulevard Presbyterian Church | Booba Team | 2026-12-29 16:15:08 | 11:15:08 |
-| Dalian BJB Infotech Co | Shiba | 2026-12-29 16:15:38 | 11:15:38 |
-| PLOMBIER.IN | Alduin | 2026-12-29 17:15:40 | 12:15:40 |
-| Pinewood Inc | Booba Team | 2026-12-29 17:15:42 | 12:15:42 |
-
-Why it matters: the batch is concentrated in Booba Team claims (six), with one each from Qilin, Shiba, and Alduin. A listing alone does not establish that data was stolen or that the named organization was breached.
-Action: None stated by the sources; treat every claim as unverified until victim or independent confirmation.
-Source: RansomLook, recent posts, December 29, 2026 — https://www.ransomlook.io/recent
-Source: Recent Breaches, December 29, 2026 aggregate (claims labeled unverified) — https://recentbreaches.com/
-Source: ransomware.live victim pages, December 29, 2026 — https://www.ransomware.live/id/Rmlyc3QgUHJlc2J5dGVyaWFuIENodXJjaEBxaWxpbg ; https://www.ransomware.live/id/RUxFQ1RST05JQyBQUk9DRVNTSU5HIFNFUlZJQ0VTIExMQ0BCb29iYSBQcm9qZWN0 ; https://www.ransomware.live/id/R2FsYXggUG9saWNlIERlcHRAQm9vYmEgUHJvamVjdA ; https://www.ransomware.live/id/U291dGh3ZXN0IFdhdGVyIEF1dGhvcml0eUBCb29iYSBQcm9qZWN0 ; https://www.ransomware.live/id/R3JlZW53aWNoIEhvdXNlQEJvb2JhIFByb2plY3Q ; https://www.ransomware.live/id/TW9udHZpZXcgQm91bGV2YXJkIFByZXNieXRlcmlhbiBDaHVyY2hAQm9vYmEgUHJvamVjdA ; https://www.ransomware.live/id/RGFsaWFuIEJKQiBJbmZvdGVjaCBDb0BTaGliYQ ; https://www.ransomware.live/id/UExPTUJJRVIuSU5AQWxkdWlu ; https://www.ransomware.live/id/UGluZXdvb2QgSW5jQEJvb2JhIFByb2plY3Q
+- CISA added four exploited vulnerabilities to its KEV catalog in catalog 2026.12.29, released 2026-12-29T17:48:43Z (12:48:43 EST): Validator Nu.Validator, GLPI GenericObject, GLPI pluginimage.send.php, and CAREL boss Supervisors. FCEB remediation due date is 2027-01-01.
+- CAREL says predictable credentials for a built-in privileged account in boss HVAC/refrigeration supervisors were exploited in November 2026; its advisory rates the flaw CVSS v4.0 9.3 Critical. Upgrade to Service Pack 1.15.0 (or boss mini hotfix 20260501), preserve/review logs, and restrict management access.
+- Nine new unverified ransomware leak-site claims were first seen inside the window, from 12:27 to 17:05 EST. They include Quinault Indian Nation/Rhysida, Company #11/Obsoft, Greater Miami Convention & Visitors Bureau/Rhysida, and six other claims; these are operator claims, not confirmed breaches.
+- No new defensive-tool release was verified in this window. Many NVD candidates were excluded because the original disclosure or mandatory fix predated the window, or because the event was already in the ledger.
 
 ## Vulnerabilities and patches
 
-**Fabrik 4.7.11 / 5.6.1 — 12 security fixes**
-Event date: December 29, 2026 (vendor advisory published 12:59:07 UTC / 07:59:07 EST)
-Fabrik's security announcement says versions 4.7.11 and 5.6.1 fix 12 vulnerabilities found during cleanup and external reports. The most serious are unauthenticated SQL injection in list filters and unauthenticated arbitrary file deletion in the fileupload element; the batch also includes missing permission checks, pre-filter bypasses, data disclosure, reflected XSS, and an access-control bypass.
-Severity: vendor ratings — CVE-2026-155580 Critical (9.3); CVE-2026-155583 High (8.2); CVE-2026-156698 Critical (9.1); CVE-2026-141965 High (8.7); CVE-2026-141966 High (8.7); CVE-2026-155582 High (8.7); CVE-2026-145511 High (7.1); CVE-2026-155581 Medium (6.3); CVE-2026-154501 Medium (6.9); CVE-2026-154610 Medium (5.3); CVE-2026-141967 Medium (5.1); CVE-2026-160376 Medium (6.9).
-Why it matters: unauthenticated SQL injection can expose or modify list data, while arbitrary file deletion can destroy site files. The vendor also says Fabrik 3 and lower may be affected but is no longer supported or tested.
-Action: Update to Fabrik 4.7.11 or 5.6.1 as soon as possible. Until then, limit affected lists/forms to trusted groups, set `Delete Images?` to `No` for the fileupload element, and review web/database logs for malformed filters, missing files, and unexpected record changes.
-Source: Fabrik, "Security Annoucement Fabrik V4.7.11 /V5.6.1", published 2026-12-29T12:59:07+00:00 — https://fabrikar.com/kunena/important-announcements/62-security-annoucement-fabrik-v4-7-11-v5-6-1
-Source: CVE.org, CVE-2026-155580, updated December 29, 2026 — https://www.cve.org/CVERecord?id=CVE-2026-155580
-Source: NVD, CVE-2026-155580, published 2026-12-29T17:19:12.030Z — https://nvd.nist.gov/vuln/detail/CVE-2026-155580
+**CISA adds four exploited vulnerabilities to the KEV catalog**
+Event date: December 29, 2026 — KEV catalog 2026.12.29 released 2026-12-29T17:48:43.0698Z (12:48:43 EST), inside the window. These are in-window KEV additions, not new original vulnerability disclosures; earlier advisory dates are identified below.
+
+- **CVE-2026-161211 — Validator Nu.Validator**
+  Severity: CVSS v3.1 9.8 Critical (CVE.org/GitHub); NVD assessment not yet provided.
+  Unauthenticated requests to affected checker web services can supply malicious schema or preset locations, resulting in command execution or local-file disclosure. The issue is fixed in 26.12.22; the original GitHub advisory and release tag are from December 22, while the KEV addition is the in-window phase.
+  Why it matters: an internet-exposed validation service can become a command-execution and file-reading primitive.
+  Action: upgrade to 26.12.22. For public instances, treat the service as potentially compromised, review schema/preset request logs, and rotate credentials the checker user could read.
+  Source: CISA, “CISA Adds Four Known Exploited Vulnerabilities to Catalog,” December 29, 2026 — https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  Source: NVD, CVE-2026-161211, published December 28, 2026; KEV date added December 29 — https://nvd.nist.gov/vuln/detail/CVE-2026-161211
+  Source: GitHub, GHSA-h42g-x9f9-rgvr, December 22, 2026 — https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr
+  Source: Validator 26.12.22 release, tagged December 22, 2026 09:33 — https://github.com/validator/validator/releases/tag/26.12.22
+
+- **CVE-2026-52728 — pluginsGLPI GenericObject**
+  Severity: CVSS v4.0 8.9 High (CVE.org/GitHub).
+  An authenticated user with permission to update GenericObject object types can inject PHP into generated locale files. CISA says the flaw has been observed chained with a separate authorization weakness to achieve unauthenticated remote code execution. Versions 2.12.0 through 2.14.14 are affected; 2.14.15 fixes it. The original GHSA is from July 24 and the release is from June 25; the KEV addition is the in-window phase.
+  Why it matters: a plugin permission boundary can become server-side code execution when chained.
+  Action: upgrade GenericObject to 2.14.15 and review object-type update permissions and related logs.
+  Source: CISA KEV alert, December 29, 2026 — https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  Source: NVD, CVE-2026-52728, published December 23, 2026; KEV date added December 29 — https://nvd.nist.gov/vuln/detail/CVE-2026-52728
+  Source: GitHub, GHSA-6r3j-74pf-v7q5, July 24, 2026 — https://github.com/pluginsGLPI/genericobject/security/advisories/GHSA-6r3j-74pf-v7q5
+  Source: GenericObject 2.14.15 release, June 25 — https://github.com/pluginsGLPI/genericobject/releases/tag/2.14.15
+
+- **CVE-2020-15175 — Teclib GLPI pluginimage.send.php**
+  Severity: NVD/NIST CVSS v3.1 9.1 Critical; CNA/GitHub CVSS v3.1 7.4 High.
+  Crafted parameters to the plugin image endpoint can delete the .htaccess file protecting GLPI’s files directory. This can expose logs, user sessions, and an administrator session token. Versions before 9.5.2 are affected; 9.5.2 is the fix. The original advisory dates to October 7, 2020; the December 29 KEV addition is the in-window phase.
+  Why it matters: a legacy file-exposure flaw can lead directly to administrator-session theft.
+  Action: upgrade to GLPI 9.5.2 and inspect exposed files, logs, and active session tokens.
+  Source: CISA KEV alert, December 29, 2026 — https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  Source: NVD, CVE-2020-15175, published October 7, 2020; KEV date added December 29 — https://nvd.nist.gov/vuln/detail/CVE-2020-15175
+  Source: GitHub, GHSA-rm52-jx9h-rwcp, October 7, 2020 — https://github.com/glpi-project/glpi/security/advisories/GHSA-rm52-jx9h-rwcp
+  Source: GLPI 9.5.2 release notes, October 7, 2020 — https://www.glpi-project.org/en/glpi-9-5-2/
+
+- **CVE-2026-149358 — CAREL boss Supervisors**
+  Severity: CAREL vendor CVSS v4.0 9.3 Critical.
+  A built-in privileged service account uses predictable credentials. An unauthenticated remote attacker with access to the web management interface can obtain administrative access, read supervision data, and change set points, schedules, and alarms, potentially disrupting refrigeration and HVAC supervision. CAREL says exploitation was observed in November 2026. Affected products are boss, boss one, and boss micro before Service Pack 1.15.0, and boss mini before Service Pack 1.15.0 hotfix 20260501; software 2.x is not affected. The original advisory was published December 21 at 16:00 CET and updated December 22; the fixes were released in April/May, while the KEV addition is the in-window phase.
+  Why it matters: this is an operational-technology credential flaw with a direct path to physical-plant configuration changes.
+  Action: upgrade to Service Pack 1.15.0 (boss mini: hotfix 20260501) or later. Preserve and review device logs before and after updating, restrict management access to a VPN and authorized addresses, and if compromise is suspected, isolate the device, factory-reset it, and change all passwords.
+  Source: CAREL Security Advisory ID 26073, published 2026-12-21 16:00 CET, updated 2026-12-22 v1.1 — https://cmslr.carel.com/documents/d/global/202673_security_advisory
+  Source: CISA KEV alert, December 29, 2026 — https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  Source: CISA KEV JSON, catalog 2026.12.29, released 2026-12-29T17:48:43.0698Z — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+
+## Attacks and campaigns
+
+**Nine new unverified ransomware leak-site claims**
+Event dates: December 29, 2026, 17:27–22:05 UTC (12:27–17:05 EST), based on each ransomware.live victim page’s explicit `Discovered … UTC · first seen on leak site` marker. RansomLook’s recent-posts table independently shows the claims being observed in the same window. These are criminal-group operator claims, not confirmed compromises; no victim or independent confirmation was found for the batch.
+Severity: Not specified by source (unverified operator claims).
+
+| Victim | Group | First seen UTC (ET) | Claim highlight |
+|---|---|---|---|
+| Quinault Indian Nation | Rhysida | 2026-12-29 17:27 UTC (12:27 EST) | Claims 712,897 files / 1.25 TB, including tribal gaming, HR, finance, and court records. |
+| KENSTONE | Qilin | 2026-12-29 18:27 UTC (13:27 EST) | Estimated attack date December 26; no data statement. |
+| Company #11 | Obsoft | 2026-12-29 19:23 UTC (14:23 EST) | Claims a behavioral-health insurer with 1,856,831 members with PII and 478,374 with PHI. |
+| Vertex | Qilin | 2026-12-29 19:55 UTC (14:55 EST) | No group statement. |
+| Greater Miami Convention & Visitors Bureau | Rhysida | 2026-12-29 19:56 UTC (14:56 EST) | Claims Exchange OST and Sage/ERP data from five mailboxes and databases. |
+| Howard McCray | Dark Project | 2026-12-29 20:22 UTC (15:22 EST) | Claims more than 247 GB of confidential data. |
+| Dorsey Trailer | Dark Project | 2026-12-29 21:21 UTC (16:21 EST) | Claims more than 154 GB of personal data. |
+| Oliva & Associates CPAs | Insomnia | 2026-12-29 22:04 UTC (17:04 EST) | Estimated attack date December 8; no data amount stated. |
+| blendresorts.com | M3rx | 2026-12-29 22:05 UTC (17:05 EST) | Claims 512 GB / 684,706 files. |
+
+Why it matters: the batch is concentrated in Rhysida, Qilin, Dark Project, Obsoft, Insomnia, and M3rx claims. A leak-site listing alone does not establish that data was stolen or that the named organization was breached; possible duplicates and emerging-group claims require caution.
+Action: none stated by the sources. Treat every claim as unverified until victim or independent confirmation; preserve evidence and use official channels if an organization believes it was affected.
+Source: RansomLook, recent posts, retrieved December 29, 2026 — https://www.ransomlook.io/recent
+Source: ransomware.live, latest victims, retrieved December 29, 2026 — https://www.ransomware.live/
+Source: ransomware.live, Quinault Indian Nation, discovered 2026-12-29 17:27 UTC — https://www.ransomware.live/id/UXVpbmF1bHQgSW5kaWFuIE5hdGlvbkByaHlzaWRh
+Source: ransomware.live, KENSTONE, discovered 2026-12-29 18:27 UTC — https://www.ransomware.live/id/S0VOU1RPTkVAcWlsaW4
+Source: ransomware.live, Company #11, discovered 2026-12-29 19:23 UTC — https://www.ransomware.live/id/Q29tcGFueSAjMTFAT0JTT0ZU
+Source: ransomware.live, Vertex, discovered 2026-12-29 19:55 UTC — https://www.ransomware.live/id/VmVydGV4QHFpbGlu
+Source: ransomware.live, Greater Miami Convention & Visitors Bureau, discovered 2026-12-29 19:56 UTC — https://www.ransomware.live/id/R3JlYXRlciBNaWFtaSBDb252ZW50aW9uICYgVmlzaXRvcnMgQnVyZWF1QHJoeXNpZGE
+Source: ransomware.live, Howard McCray, discovered 2026-12-29 20:22 UTC — https://www.ransomware.live/id/SG93YXJkIE1jQ3JheUBEYXJrIFByb2plY3Q
+Source: ransomware.live, Dorsey Trailer, discovered 2026-12-29 21:21 UTC — https://www.ransomware.live/id/RG9yc2V5IFRyYWlsZXJARGFyayBQcm9qZWN0
+Source: ransomware.live, Oliva & Associates CPAs, discovered 2026-12-29 22:04 UTC — https://www.ransomware.live/id/T2xpdmEgJiBBc3NvY2lhdGVzIENQQXNAaW5zb21uaWE
+Source: ransomware.live, blendresorts.com, discovered 2026-12-29 22:05 UTC — https://www.ransomware.live/id/YmxlbmRyZXNvcnRzLmNvbUBtM3J4
 
 ## Defensive tools and advisories
 
-**upload-server-1 through 3.0.0 — missing authentication on command and log APIs**
-Event date: December 29, 2026 (VulnCheck advisory; NVD published 17:19:44 UTC / 12:19:44 EST)
-VulnCheck reports that upload-server-1 through 3.0.0 leaves `/api/command-executor` and `/api/log-watcher` REST and WebSocket endpoints unprotected by `express-basic-auth`. Unauthenticated remote attackers can execute registered commands and read log files; with `--admin` enabled, they can register arbitrary shell commands for remote code execution.
-Severity: CVSS v4.0 9.3 Critical and CVSS v3.1 9.8 Critical (CVE.org/VulnCheck).
-Why it matters: the affected endpoints can turn network reachability into command execution and log disclosure, especially when the administrative command-registration option is enabled.
-Action: No fixed release is stated by the source. Restrict access to the affected endpoints and disable `--admin` until a patched release is available (mitigation recommendation, not a vendor instruction).
-Source: VulnCheck, "upload-server-1 through 3.0.0 Missing Authentication via Command Executor and Log Watcher APIs", December 29, 2026 — https://www.vulncheck.com/advisories/upload-server-1-through-3.0.0-missing-authentication-via-command-executor-and-log-watcher-apis
-Source: CVE.org, CVE-2026-162000, updated December 29, 2026 — https://www.cve.org/CVERecord?id=CVE-2026-162000
-Source: NVD, CVE-2026-162000, published 2026-12-29T17:19:44.927Z — https://nvd.nist.gov/vuln/detail/CVE-2026-162000
-
-**KEV check**
-No new CISA KEV additions were verified inside the window. The catalog version 2026.12.29 released at 2026-12-29T17:48:43Z is after the 17:20 UTC window end and was excluded; the prior catalog version 2026.12.28 (count 1870) had no new in-window additions verified.
-
-## Just missed the window
-
-- missed: Pulumi MCP Server CVE-2026-82515 — Severity: CVSS v4.0 9.3 Critical and CVSS v3.1 9.8 Critical. VulnCheck/CVE publication appeared December 29, but npm `@pulumi/mcp-server` 0.3.0 was published 2026-12-22T15:20:33Z; the mandatory fix predates this window, so this is not counted as a new in-window patch. Sources: https://www.vulncheck.com/advisories/pulumi-mcp-server-0.3.0-unauthenticated-remote-code-execution-via-http-transport and https://registry.npmjs.org/@pulumi%2fmcp-server
+**No new defensive-tool release verified in this window**
+- The CISA KEV alert and catalog update above are the only new defensive advisory verified in-window.
+- Help Net Security’s Defused CEO interview was published 2026-12-29T07:00:55Z (02:00:55 EST), before the window, and was excluded. Source: https://www.helpnetsecurity.com/2026/12/29/simo-kohonen-defused-ai-agent-attacks/
+- No new open-source scanner or defensive utility with an in-window primary release timestamp was verified.
 
 ## Coverage notes
 
-- Verified items: 5 events (4 new events plus 1 material update on a previously reported event). The ransomware batch is one aggregate event containing 9 claims; the Pulumi footnote is excluded from this count.
-- Ledger dedupe suppressed: 15 candidate events, counting the prior overnight leak batch as one aggregate event. This includes the previous 07:20 edition's five non-ransomware items, four December 28 17:20 vulnerability/KEV updates, four earlier breach items, the prior overnight leak batch (including SIRA KVINA), and Deloitte from the December 28 17:20 edition. Syndicated duplicates were counted once. The Anthropic item is an allowed material update on `claude-20.3155.2-umber-finch`, not a suppressed duplicate.
-- NVD sweep: 335 records fetched for 2026-12-29T12:20:00Z–17:21:00Z; 37 scored at least 8.0 and 14 were critical. Only primary disclosures or fixes with in-window ET timestamps were promoted; records after 17:20 UTC were not counted.
-- Pre-window/boundary exclusions: REDCap 17.5.1 was released 2026-09-24. Windu 5.0.12 was not counted because the vendor's 5.0.23 release is dated 2026-11-29 and no in-window 5.0.12 release timestamp was verified. XWiki GHSA pages are dated December 29, but their referenced patch commits are from April/May 2026 and were not counted as a new in-window release. Phoca Restaurant Menu 6.1.1 was released 2026-12-29T00:42Z, which is December 28 at 19:42 EST. Twenty v2.36.0 was tagged August 27; vutuv's fix commit was December 26; safehttpx's commits were December 14; HentaiPark v0.17.3 was December 17; Fast DDS v2.14.8 was November 26; JoomVideos 6.1.9 was December 28; Cua 0.36.8 was December 28; and the other screened candidates had pre-window primary timestamps.
-- The Gentlemen leak batch: 13 claims were excluded because RansomLook's group last post was 2026-12-28 21:13 UTC (16:13 EST December 28). TSMC and AMD pages in that excluded batch carried possible-duplicate flags. SIRA KVINA was suppressed by the ledger.
-- In-window follow-ups excluded by the event-date rule: Wyoming's declaration and Ansible Galaxy's initial disclosure both predate this window. SonicWall CVE-2026-152654 was already reported as a KEV update; the December 29 article did not establish a new in-window exploitation phase.
-- Dead ends: the Innovative Employee Solutions Vermont Attorney General filing lead could not be fetched from the primary source after web/browser blocks and terminal DNS failure, so it was omitted. Reddit's anonymous feed returned HTTP 429 and the netsec RSS endpoint returned HTTP 404; the HN sweep was used instead. HelpNet feed items checked were pre-window (Defused at 07:00:55 UTC, AI reports at 06:30 UTC, Straja at 06:00 UTC, and Automation at 05:30 UTC).
-- Indexes and sources searched: BleepingComputer, The Hacker News, SecurityWeek, The Record, CISA KEV, NVD, GitHub advisories/releases, CERT.PL, VulnCheck, Fabrik, RansomLook, ransomware.live, and Recent Breaches.
+- Verified events: 2 — one KEV batch containing 4 CVEs and one ransomware aggregate batch containing 9 unverified claims. The 13 underlying units are not double-counted as 13 separate events. No “Just missed the window” footnotes are included.
+- Ledger dedupe suppressed: 17 candidate events, counting each prior leak batch as one aggregate event and including the prior Pulumi `missed:` footnote. Suppressed matches included PaperCut, ByteDance UI-TARS, mailcow/SOGo, iOS Defender, Citrix, the Halo2Shell update, Google, the Anthropic Umber Finch update, Fabrik, upload-server, the Pulumi footnote, the SonicWall/Movable Type/Rocket KEV entries, Deloitte, and the two prior leak batches.
+- NVD sweep: 187 records fetched for 2026-12-29T17:20:00Z–22:21:00Z. Only the in-window CISA KEV phase was promoted from the vulnerability track. Other high-severity candidates were excluded because their original disclosure or mandatory fix predated the window or matched the ledger. Examples: Netis WF2419E (researcher submission/vendor notification November 13), DrayTek (fix November 6), Omada Controller (fix builds October 13/December 12), NUglify (December 23), S3Proxy (December 27), MikoPBX (October 23), Ruby debug (December 10), NocoBase (December 26/27), dj-rest-auth (December 27), Microweber (November 19), Meteor (November 12), HTML Minifier (December 28), adm-zip (December 28), Vigil (December 29 01:31 UTC), Krayin CRM (November 6), Serialize JavaScript (December 4), FirstWave NMIS (December 17), and Skyvern (December 29 09:59 UTC).
+- Pre-window/boundary exclusions also included BunkerBuster (underlying disclosure December 22), QEMU/netcup (article 11:07 EST), Laravel Livewire (07:31 EST), Lantern VPN (23:07 EST December 28), Ansible Galaxy (22:17 EST December 28), Phoenix Contact (03:22 EST), Intel Etherscape (December 11), Wyoming’s declaration (11:32 EST), and the Help Net Security Defused interview (02:00:55 EST).
+- Recent Breaches and the Vermont/Oregon AG indexes contained December 29 filing leads, but the available records were date-only or showed earlier notice dates; no exact in-window primary timestamp was verified, so they were not promoted. The Innovative Employee Solutions lead was not retried after the earlier retrieval failure.
+- Community/index limitations: Reddit’s anonymous feed returned HTTP 404 and the `--json sub netsec` fallback also returned HTTP 404. The HN Algolia narrow-window query returned three hits, none qualifying as a new in-window event. A browser sweep of BleepingComputer later hit Cloudflare; the initial indexed timestamps were used instead. The Netis GitHub issue URL returned 404, so it was not used as evidence.
+- Indexes and sources searched: BleepingComputer, The Hacker News, SecurityWeek, Help Net Security, CISA advisories and KEV JSON, NVD/CVE.org, GitHub advisories/releases, VulnCheck, VulDB, CAREL, RansomLook, ransomware.live, Recent Breaches, HN Algolia, and Reddit.
