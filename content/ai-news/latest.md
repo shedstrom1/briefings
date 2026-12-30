@@ -1,112 +1,112 @@
-# AI News Briefing — December 29, 2026, 12:00 ET fire
+# AI News Briefing — December 29, 2026, 17:00 ET edition (catch-up retry)
 
-Window: December 29, 2026, 07:00–12:01 ET (12:00–17:01 UTC). New items only; previously reported events are excluded unless explicitly marked as an update.
+Window: December 29, 2026, 12:01–20:06 ET (17:01 UTC–December 30, 01:06 UTC). This is a catch-up retry of the missed 17:00 edition, using the previous completed fire as the start. New items only; previously reported events are excluded unless explicitly marked as an update or footnote.
 
 ## TL;DR
 
-- Google/Alphabet disclosed that an attacker stole code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon from a standalone testing environment; Google reported no evidence of model tampering or access to customer, user, or training data.
-- SimeronAI open-sourced three compact Marlin models and the `marlin-kv` library, including a 2.6 GB Marlin-4B with GGUF/Ollama support and vendor-reported 114.9 tok/s on Apple M4 Max.
-- The incoming House Energy and Commerce Committee announced a February 9 AI-safety hearing with Dario Amodei, Sam Altman, Sundar Pichai, Mark Zuckerberg, and Elon Musk.
-- Lusor shipped two mobile-agent CLI updates with new iOS/Android controls and permission-prompt hardening; FastAPI 0.170.3 landed a streaming-endpoint fix.
-- Updates on previously footnoted events: Anthropic expanded its Umber Finch disclosure, and Lava published fuller technical details on the Ansible Galaxy breach.
+- **Ouroboros released a 64GB STQ-2.25 community pack for Tencent Hy4.1-flash**, pairing a 50.29 GiB weight file with a 59.01 GiB Engram table for a 16GB Blackwell GPU plus 64GB system RAM. Its RTX 5080 results are self-reported, not independent validation or an official Tencent release.
+- **LGTEAMai published Nano 1.4-Fast 1229**, a 594.3M-parameter English/Russian open-weight checkpoint with BF16 weights and F16, Q8_0 and Q4_K_M GGUFs under Apache-2.0.
+- **Fiche launched** a MIT-licensed, self-hosted archive for AI chats and coding-agent sessions, with Docker Compose and Home Assistant deployment options and localhost-only defaults.
+- **FastAPI 0.170.4 and Lusor v0.7.23–v0.7.27** landed stable API and mobile-agent reliability updates.
 
 ## Models and local inference
 
-**Marlin-4B, Marlin-9B, and Marlin-4B-Dory open weights**
-Event date: December 29, 2026 — initial Hugging Face release commits at 15:11:54–55 UTC (10:11 ET); GitHub initial release push at 15:21 UTC (10:21 ET); HN launch at 15:45 UTC (10:45 ET).
+**Ouroboros releases a 64GB STQ-2.25 pack for Tencent Hy4.1-flash**
 
-SimeronAI open-sourced the `marlin-kv` PyTorch library and three models: Marlin-4B (2.6 GB Q4_K_M, with a 2.0 GB IQ3_M option), Marlin-9B (5.3 GB), and Marlin-4B-Dory. The vendor reports Marlin-4B at 114.9 tok/s on Apple M4 Max and a 66.0% six-exam average, compared with 63.9% for Gemma 3 12B and 63.4% for Mistral Small 24B in its own harness. Marlin-9B reports 62.1% on GPQA Diamond and 90.8% on HumanEval at 2.6× decode; Marlin-4B-Dory, trained only on NVIDIA Dory 2.0-4B outputs, reports MATH-500 rising from 21.4% to 70.0% and HumanEval from 81.7% to 88.4%. GGUFs, Ollama/llama.cpp instructions, a browser demo, and raw evaluation logs are included.
+Event date: December 29, 2026 — Hugging Face repository initial commit at 22:58:20 UTC (17:58:20 ET); weight uploads at 23:03–23:04 UTC; benchmark/report commits through 00:48 UTC, all inside the window.
 
-Why it matters: these are unusually small, fast local models with several runtime paths.
+The community package contains `Ouroboros-Hy4.1-flash-64GB-STQ-2.25.basalt` (50.29 GiB) and `hy41-engram-e4m3.bin` (59.01 GiB) for the 220B-parameter Hy4.1-flash MoE. The model card reports 83.4 tok/s aggregate decode (86.8 warmed), a 110.2 tok/s structured peak and 2,081.6 tok/s for 16K prefill on an RTX 5080 16GB with 64GB DDR5 and split NVMe storage, with 0% SSD expert spill claimed. It also reports 80.40% top-1 agreement with BF16, mean KLD 0.40297, 90% on GPQA-Diamond and AIME 2026, and 80% on LiveCodeBench v6; these are community-reported measurements, not independent benchmark validation.
 
-Local inference: direct relevance through Ollama, llama.cpp, LM Studio, PocketPal, and browser/Colab options.
+Why it matters: the pack demonstrates a host-RAM plus fast-NVMe tiering approach for running a very large MoE model on a 16GB GPU, but it requires the custom Nest-LLM/Basalt engine, 64GB system RAM and suitable SSDs. The quality trade-off is material: the report puts WikiText-2 perplexity at 1.1593× BF16, GPQA-Diamond 2.76 points below the cited BF16 reference and LiveCodeBench v6 3.05 points below it.
 
-Source: SimeronAI, “Marlin: Parameter-free recurrent KV memory for looped language models,” initial release, December 29, 2026 — https://github.com/simeronAI/marlin
-Source: Hugging Face, Marlin-4B initial release commit, December 29, 2026, 15:11:54 UTC — https://huggingface.co/api/models/SimeronAI/Marlin-4B/commits/main
-Source: Hugging Face, Marlin-9B initial release commit, December 29, 2026, 15:11:55 UTC — https://huggingface.co/api/models/SimeronAI/Marlin-9B/commits/main
-Source: Hugging Face, Marlin-4B-Dory initial release commit, December 29, 2026, 15:11:55 UTC — https://huggingface.co/api/models/SimeronAI/Marlin-4B-Dory/commits/main
-Source: Hacker News, “Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s,” December 29, 2026, 15:45:09 UTC — https://news.ycombinator.com/item?id=51105330
-Source: r/ollama, “Marlin-4B (2.6 GB) runs in one line with Ollama,” December 29, 2026 — https://www.reddit.com/r/ollama/comments/1ywje7x/marlin4b_26_gb_runs_in_one_line_with_ollama/
+Local inference: directly relevant to 16GB Blackwell-class local inference with substantial host RAM and NVMe.
+
+Source: Hugging Face, Ouroboros Hy4.1-flash 220B STQ-2.25 64GB model card and repository metadata, initial commit December 29, 2026, 22:58:20 UTC — https://huggingface.co/ouroborosofficial/Hy4.1-flash-220B-STQ-2.25-64GB
+Source: Hugging Face API, model metadata and commit history, December 29–30, 2026 — https://huggingface.co/api/models/ouroborosofficial/Hy4.1-flash-220B-STQ-2.25-64GB and https://huggingface.co/api/models/ouroborosofficial/Hy4.1-flash-220B-STQ-2.25-64GB/commits/main
+Source: Ouroboros, Quantization Degradation Report, generated December 29, 2026, 23:04:41 UTC — https://huggingface.co/ouroborosofficial/Hy4.1-flash-220B-STQ-2.25-64GB/raw/main/HY41_STQ225_DEGRADATION_REPORT.md
+Source: Ouroboros, LiveCodeBench v6 report, generated December 30, 2026, 00:25:14 UTC — https://huggingface.co/ouroborosofficial/Hy4.1-flash-220B-STQ-2.25-64GB/raw/main/HY41_STQ225_LCBV6_REPORT.md
+Source: GitHub, Nest-LLM engine and hardware-recipe hub, December 2026 — https://github.com/ouroborosofficial/Nest-LLM
+
+**LGTEAMai Nano 1.4-Fast 1229: compact bilingual open weights**
+
+Event date: December 29, 2026 — base repository initial commit at 22:50:25 UTC (17:50:25 ET), weight upload at 23:00:13 UTC; GGUF repository initial commit at 22:57:37 UTC and file upload at 23:11:24 UTC.
+
+Nano 1.4-Fast 1229 is a 594.3M-parameter LlamaForCausalLM checkpoint for English and Russian with an 8,192-token context and adaptive `<think>...</think>` reasoning, released under Apache-2.0. The BF16 safetensors file is about 1.19GB; the GGUF package includes F16 (1,137.4 MiB), Q8_0 (606.1 MiB) and Q4_K_M (440.6 MiB) files. The model card reports ARC-Easy 53.2%, ARC-Challenge 31.2%, HellaSwag 37.6%, PIQA 66.2%, SciQ 88.3%, Winogrande 53.4% and NMAC v1.0 60.0%; these metrics are self-reported, and training data, tokenizer internals and recipes are not disclosed.
+
+Why it matters: this is a very small open-weight bilingual assistant with actual weights and several runtime formats, lowering the barrier for local experimentation. The benchmark improvements over the earlier Nano 1.4-Fast checkpoint need independent replication before they are used for production decisions.
+
+Source: Hugging Face, LGTEAMai Nano 1.4-Fast 1229 model card, initial commit December 29, 2026, 22:50:25 UTC — https://huggingface.co/LGTEAMai/Nano-1.4-Fast-1229
+Source: Hugging Face API, base model metadata and commits, December 29, 2026 — https://huggingface.co/api/models/LGTEAMai/Nano-1.4-Fast-1229 and https://huggingface.co/api/models/LGTEAMai/Nano-1.4-Fast-1229/commits/main
+Source: Hugging Face, Nano 1.4-Fast 1229 GGUF package, initial commit December 29, 2026, 22:57:37 UTC — https://huggingface.co/LGTEAMai/Nano-1.4-Fast-1229-GGUF
+Source: Hugging Face API, GGUF metadata and commits, December 29, 2026 — https://huggingface.co/api/models/LGTEAMai/Nano-1.4-Fast-1229-GGUF and https://huggingface.co/api/models/LGTEAMai/Nano-1.4-Fast-1229-GGUF/commits/main
 
 ## Agent tools
 
-**Lusor v0.7.21–v0.7.22: mobile-agent CLI controls and permission hardening**
-Event date: December 29, 2026 — v0.7.21 published at 14:07:51 UTC (09:07 ET); v0.7.22 published at 14:46:00 UTC (09:46 ET).
+**Fiche: self-hosted archive for AI chats and coding agents**
 
-Lusor shipped two mobile-agent CLI releases. v0.7.21 adds iOS WebDriverAgent URL opening, an Omarchy plugin, Android popup capture, and Korean/Chinese/Japanese scrape fixes. v0.7.22 adds a Google Maps Android guide and CLI 0.2.11 with an Android permission-prompt typing guard, `lusor doctor --check-input`, Android `uiautomator dump --windows` popup capture, iOS WDA `POST /inputs/open_url`, faster synthesized iOS typing, host-side app-skill preloading, and CJK scrape fixes.
+Event date: December 29, 2026 — GitHub repository created at 19:39:31 UTC (14:39:31 ET); Show HN submission at 19:53:18 UTC (14:53:18 ET).
 
-Why it matters: for teams using agents to operate real phones, these changes improve device control and reduce the chance of blind typing accepting a permission dialog. This is a tooling and security release, not a new model or a claim of benchmark improvement.
+Fiche is a MIT-licensed, roughly 1,000-line Python and 700-line JavaScript application that imports exports from Claude, ChatGPT, Grok, DeepSeek, Gemini, Claude Code, Codex and pi into a local SQLite full-text-search archive. It offers Docker Compose and a Home Assistant app, keeps the archive on the user's machine, binds to localhost by default and makes no external requests. It preserves chats deleted at the provider and supports filtering by month, project, model, source and size; known limits include loose Gemini prompts, no Mistral importer and large tool outputs that are not searchable.
 
-Local inference: relevant to local/real-device agent workflows; no model weights or GPU inference claim is involved.
+Why it matters: this addresses data portability and provider lock-in for agent users, particularly with Claude Code's 30-day session deletion. It is a local archive, not a security audit, and should not be exposed to the public internet without appropriate access controls.
 
-Source: Lusor, v0.7.21 release, December 29, 2026, 14:07:51 UTC — https://github.com/lusor-ai/lusor/releases/tag/v0.7.21
-Source: Lusor, v0.7.22 release, December 29, 2026, 14:46:00 UTC — https://github.com/lusor-ai/lusor/releases/tag/v0.7.22
-Source: DevHunt Daily, “Lusor adds cloud iPhone and Android agents for mobile app automation,” December 29, 2026 (daily index; exact release times above) — https://devhunt.org/news/2026-12-29
+Local inference: self-hosted on the user's own machine; no model weights or GPU inference benchmark is involved.
 
-**FastAPI 0.170.3: streaming-endpoint fix and coding-agent skill link**
-Event date: December 29, 2026, 15:48:53 UTC (10:48:53 ET).
+Source: GitHub, ameesme/fiche repository and metadata, created December 29, 2026, 19:39:31 UTC — https://github.com/ameesme/fiche
+Source: Hacker News, “Show HN: Self-hosted archive for all your AI chats, instantly searchable,” December 29, 2026, 19:53:18 UTC — https://news.ycombinator.com/item?id=51108949
+Source: Hacker News Algolia item API, story 51108949, created_at 2026-12-29T19:53:18Z — https://hn.algolia.com/api/v1/items/51108949
 
-FastAPI 0.170.3 is a stable patch release fixing `Annotated` return types for streaming endpoints (PR #17065). Its release notes also link an official `library-skills` skill for coding agents; the PyPI metadata includes the `mcp` extra with `fastmcp-slim[server]>=4.2.11`.
+**FastAPI 0.170.4: PEP 695 dependency-alias fix**
 
-Why it matters: a small but useful update for API teams exposing agent/MCP tooling. It is a bug fix, not a new MCP framework or a major feature release.
+Event date: December 29, 2026, 23:06:02 UTC (18:06:02 ET).
 
-Source: FastAPI, “Release 0.170.3,” December 29, 2026, 15:48:53 UTC — https://github.com/fastapi/fastapi/releases/tag/0.170.3
-Source: PyPI, FastAPI 0.170.3 metadata, December 29, 2026 — https://pypi.org/pypi/fastapi/0.170.3/json
+FastAPI 0.170.4 is a stable patch release fixing PEP 695 dependency aliases wrapped in `Annotated` (PR #17068). The release notes also link the official `library-skills` skill for coding agents; PyPI metadata requires Python 3.11 or newer and includes the MCP extra `fastmcp-slim[server]>=4.2.11`.
+
+Why it matters: this is a small correctness fix for API schemas and agent tooling rather than a major framework feature. Teams using annotated dependency aliases should take the patch; there is no new model or local-inference claim.
+
+Source: FastAPI, Release 0.170.4, December 29, 2026, 23:06:02 UTC — https://github.com/fastapi/fastapi/releases/tag/0.170.4
+Source: PyPI, FastAPI 0.170.4 metadata, December 29, 2026 — https://pypi.org/pypi/fastapi/0.170.4/json
+
+**Lusor v0.7.23–v0.7.27: mobile-agent reliability wave**
+
+Event date: December 29, 2026 — v0.7.23 at 17:31:18 UTC, v0.7.24 at 18:01:35 UTC, v0.7.25 at 20:17:30 UTC, v0.7.26 at 22:16:27 UTC and v0.7.27 at 23:13:18 UTC (12:31–18:13 ET).
+
+The five releases fix iOS chunked-typing duplication, Android targeted-fill overwrites, short iOS idle waits, dual-display screenshot and HID touch routing, snapshot continuity checks, long Android text chunking and live display-size queries. These are device-control reliability fixes for phone-cli and mobile agents, not model releases.
+
+Why it matters: the changes reduce blind typing and wrong-display actions in real-device agent workflows. They are relevant to teams operating Android and iOS devices through agents, although they do not add a new model or GPU inference capability.
+
+Source: Lusor v0.7.23, December 29, 2026, 17:31:18 UTC — https://github.com/lusor-ai/lusor/releases/tag/v0.7.23
+Source: Lusor v0.7.24, December 29, 2026, 18:01:35 UTC — https://github.com/lusor-ai/lusor/releases/tag/v0.7.24
+Source: Lusor v0.7.25, December 29, 2026, 20:17:30 UTC — https://github.com/lusor-ai/lusor/releases/tag/v0.7.25
+Source: Lusor v0.7.26, December 29, 2026, 22:16:27 UTC — https://github.com/lusor-ai/lusor/releases/tag/v0.7.26
+Source: Lusor v0.7.27, December 29, 2026, 23:13:18 UTC — https://github.com/lusor-ai/lusor/releases/tag/v0.7.27
 
 ## AI security and governance
 
-**Google/Alphabet discloses Gemini 4 code theft from a testing environment**
-Event date: intrusion on December 24–25, 2026; Alphabet’s Form 8-K and Google’s disclosure are dated December 29, 2026 (BleepingComputer 10:00 AM ET; Techmeme 9:52 AM ET).
+**No new AI-specific security or governance event qualified as a new item in this window.**
 
-Alphabet said an attacker exploited a vulnerability involving an employee credential to enter a standalone cloud testing environment and obtain copies of code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon. Google blocked the attacker’s access and said there were no signs of model tampering, insider involvement, or unauthorized access to customer, user, or training data. It also said it had seen no indication that the perpetrator accessed other models, including unreleased next-generation offerings. The 8-K does not identify the exploited vulnerability or how much code was stolen, and Google did not say whether AI tools were used in the attack.
+The security coverage found was either already in the ledger or had an underlying disclosure/fix before the window. One infrastructure CVE is footnoted below rather than counted as a new event.
 
-Why it matters: this is a direct model-IP exfiltration disclosure, not just a generic cloud breach. It matters for model/code protection, anti-distillation controls, and incident response across AI labs; the lack of detail about the credential flaw limits independent assessment.
+### Just missed the window
 
-Source: Google, “Unauthorized exfiltration from a testing environment,” December 29, 2026 — https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/
-Source: Alphabet Inc., Form 8-K, Item 1.05, signed December 29, 2026 (earliest event reported December 24) — https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000091/goog-20261224.htm
-Source: BleepingComputer, “Google confirms hackers stole Gemini 4 AI model code in breach,” December 29, 2026, 10:00 AM ET — https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/
+**CVE-2026-157840 “ConfusedTCP” — footnote only**
 
-**House AI CEOs named for February 9 safety hearing**
-Event date: December 29, 2026 — witness lineup announced (The Hill 11:05 AM ET; Time 11:19 AM ET; Bloomberg 11:03 AM EST).
+Event date: the CVE record's `datePublished` is December 29, 2026, 11:53:21 UTC (06:53:21 ET), before the window started. The detailed oss-security post is dated December 29, 19:01:59 UTC (14:01:59 ET), inside the window, but that later post does not pull the underlying event into the new-items brief. The upstream fix was in Linux 7.4 on December 20, with stable 7.3.11 and 6.18.71 also fixed; 6.12, 6.6 and 6.1 had no patch at disclosure.
 
-Incoming House Energy and Commerce Committee chair Frank Pallone announced that Dario Amodei (Anthropic), Sam Altman (OpenAI), Sundar Pichai (Alphabet), Mark Zuckerberg (Meta), and Elon Musk (SpaceX) will testify on February 9. Pallone said Congress intends to establish “strong, enforceable guardrails” and hear directly from frontier AI leaders. The committee had previously noticed a hearing but had not announced this lineup; the five executives are expected to appear together for the first time.
+ConfusedTCP is a remote, unauthenticated Linux IP/TCP type-confusion flaw that can cause kernel memory corruption and panic, with remote code execution demonstrated only under laboratory conditions. It is infrastructure security for Linux inference hosts, not an AI-model vulnerability; affected hosts should check vendor patch status and the published mitigations.
 
-Why it matters: this creates a concrete oversight forum for model safety, rogue agents, cybersecurity, and possible regulation as Democrats take control of Congress. It is a witness announcement, not a new law or a finding of wrongdoing.
-
-Source: The Hill, “Altman, Musk, Zuckerberg to appear before House panel,” December 29, 2026, 11:05 AM ET — https://thehill.com/policy/technology/6305857-ai-ceos-to-testify-congress/
-Source: CNBC, “House Democrats call Musk, Amodei, Altman, Zuckerberg to testify in February,” December 29, 2026 — https://www.cnbc.com/2026/12/29/house-democrats-ai-hearing-musk-altman-zuckerberg.html
-Source: Time, “Democrats Set Blockbuster Hearing With Musk, Altman, Amodei, Zuckerberg Testifying,” December 29, 2026, 11:19 AM ET — https://time.com/article/2026/12/29/democrats-set-blockbuster-hearing-with-musk-altman-amodei-zuckerberg-testifying/
-Source: Bloomberg, “Musk, Altman, Zuckerberg, Amodei to Testify at House AI Hearing,” December 29, 2026, 11:03 AM EST (updated 11:34 AM) — https://www.bloomberg.com/news/articles/2026-12-29/musk-altman-pichai-and-amodei-to-sit-for-house-ai-hearing
-
-**Update on previously reported: Anthropic’s Umber Finch scanner**
-Event date: original scanner/removal was December 28 (ledger `missed:anthropic-umber-finch-scanner`); new statement and reporting are December 29, 2026 (BleepingComputer 09:43 AM ET; Axios 11:50 AM ET).
-
-Anthropic said the Umber Finch device-fingerprinting test ran from December 15–27 on fewer than 10% of Free, Pro, Max, and Ultra accounts. It collected device identifiers, hardware and OS details, VPN/proxy status, and other host information. The company said the code was broader than necessary, did not read chats, documents, or typed input, and is deleting collected data; similar functionality was disabled in iOS and Android apps. Addy Osmani apologized, and Axios reported that the tool could count key presses, check screen locks, and check Windows antivirus settings without an opt-out.
-
-Why it matters: this is a material update to the previously footnoted scanner event: it expands the scope, data categories, mobile coverage, and company apology. It reinforces the need for explicit disclosure, data minimization, and user control around device telemetry.
-
-Source: BleepingComputer, “Hidden Claude Code data collector used on less than 10% of users,” December 29, 2026, 09:43 AM ET — https://www.bleepingcomputer.com/news/security/anthropic-says-hidden-claude-code-data-collector-impacts-10-percent-of-users/
-Source: Axios, “Claude users erupt over secret Anthropic tracking tool,” December 29, 2026, 11:50 AM ET (Techmeme timestamp) — https://www.axios.com/2026/12/29/anthropic-backlash-claude-secret-tracking-tool
-
-**Update on previously reported: Ansible Galaxy full technical details**
-Event date: attack on December 7; Lava discovery/report on December 26; Ansible confirmation on December 28; fuller technical details and reporting on December 29, 2026 (BleepingComputer 07:28 AM ET; SecurityWeek 08:00 AM ET).
-
-Lava said attackers exploited a zero-day in Galaxy’s import worker and uploaded six collections within 16 minutes, exposing 31 Galaxy API tokens, 62 GitHub user tokens, the production database password, an AWS key pair, and other secrets. Logs counted 38,215 user accounts, 6,686 API tokens, and 20,432 linked GitHub accounts. Red Hat/Ansible kept Galaxy offline, rotated credentials, and invalidated sessions. StepSecurity found no malicious changes in 1,026 collection versions preserved in public mirrors, while cautioning that tampering cannot be ruled out.
-
-Why it matters: this is a material update to the previously footnoted Ansible Galaxy breach: it adds concrete forensic counts and remediation guidance for CI/CD and AI infrastructure automation. Users should audit collections downloaded since December 7 and rotate GitHub/Galaxy credentials.
-
-Source: Lava, “Lava Uncovers Breach of Ansible’s Official Registry,” December 28, 2026, updated December 29 with full technical details — https://lava.security/blog/ansible-galaxy-compromise
-Source: Ansible Community Forum, “Galaxy.ansible.com currently down,” updated December 28, 2026, 14:20 UTC (original containment notice) — https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041
-Source: BleepingComputer, “Red Hat takes Ansible Galaxy offline following security breach,” December 29, 2026, 07:28 AM ET — https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach/
-Source: SecurityWeek, “Red Hat Investigating Ansible Galaxy Hack,” December 29, 2026, 08:00 AM ET — https://www.securityweek.com/red-hat-investigating-ansible-galaxy-hack/
-Source: The Next Web, “Ansible Galaxy ‘will remain offline’ after breach,” December 28, 2026, 6:13 PM GMT (background/corroboration) — https://thenextweb.com/news/ansible-galaxy-breach-lava-security-red-hat-offline
+Source: Openwall oss-security, CVE-2026-157840 “ConfusedTCP,” Date header December 29, 2026, 14:01:59 -0500 — https://www.openwall.com/lists/oss-security/2026/12/29/9
+Source: CVE Program, CVE-2026-157840 metadata, `datePublished` 2026-12-29T11:53:21.738Z — https://cveawg.mitre.org/api/cve/CVE-2026-157840
+Source: CVE Record, CVE-2026-157840, updated December 29, 2026 — https://www.cve.org/CVERecord?id=CVE-2026-157840
+Source: Daily CyberSecurity, independent corroboration, December 30, 2026 — https://securityonline.info/confusedtcp-cve-2026-157840-linux/
 
 ## Coverage notes
 
-- Verified count: 7 distinct events (5 new, 2 updates): 4 lead items (Marlin, Google disclosure, House hearing, Lusor), 1 also-noted release (FastAPI), and 2 updates (Umber Finch, Ansible Galaxy). No “Just missed the window” footnotes.
-- Ledger dedupe: 3 ledger-matched candidates were suppressed as new items (the original Umber Finch removal, original Ansible Galaxy breach, and PaperCut NG/MF zero-day). Two were included only as updates under the exception (Umber Finch and Ansible Galaxy); no repeat missed footnotes.
-- Pre-window exclusions checked: MAGI-2 weights (Hugging Face commit December 28, 15:57 UTC); LLaDA3.0-Live init models (December 29, 08:30 UTC = 03:30 ET); Kanti Tiny initial weights (December 27; `kanti-tiny.safetensors` last commit December 27); OpenCode v2.7.0 (08:51 UTC = 03:51 ET); OpenClaw v2026.12.23 (06:20 UTC = 01:20 ET); UI-TARS CVE-2026-81735 (Pluto December 28, CVE August 27, VulnCheck KEV December 26); PaperCut 26.0.8/25.0.15 (official release December 28, 23:00 UTC = 18:00 ET); Wyoming’s declaration (December 28); MiniMax’s cybersecurity announcement (Monday, December 28); Sony’s policy change (effective September 29).
-- Release checks: no new stable vLLM, SGLang, Ollama, OpenClaw, ComfyUI, or Codex release was confirmed in-window. llama.cpp b13805 was a prerelease and was excluded. OpenCode v2.7.0 and FastAPI 0.170.2 were pre-window; FastAPI 0.170.3 is counted.
-- HN-only launches without a dated primary in-window release were not promoted: Substate, MinefieldBench, Frisco, Notations, and Rupert. MinefieldBench is self-published and its benchmark claims lack independent corroboration.
-- Indexes/outlets swept: Techmeme river, BleepingComputer, The Hacker News, SecurityWeek, HN Algolia, DevHunt, AF.net, BenchLM, The Open Weights, CISA advisories/KEV, Hugging Face official-org catalogs, GitHub releases, arXiv, and primary vendor pages.
-- Coverage limitations: Reddit’s anonymous backend failed both doctor and fallback with HTTP 404. The SEC `/ix` URL failed once, but the alternate SEC Archives URL succeeded. One guessed THN URL returned 404; the actual search-returned URL was fetched. `kantiai.com` was blocked by the fetcher, so GitHub/Hugging Face primary pages were used instead.
+- Verified count: 5 distinct events (2 model/local-inference releases or packages and 3 agent-tooling releases), plus 1 “Just missed the window” footnote (ConfusedTCP), which is excluded from the qualifying count. No padding.
+- Ledger dedupe: 5 event candidates were suppressed as already reported: Google/Gemini code exfiltration, the House AI CEO hearing, the Umber Finch scanner/update, the Ansible Galaxy breach/details and PaperCut NG/MF zero-day/patches. No previous `missed:` footnote was repeated; ConfusedTCP is the one new footnote added to the ledger.
+- Pre-window and boundary exclusions checked: Moore Threads S180 (VideoCardz 07:28 GMT = 02:28 ET), Opus 5.6 data retention (December 21/22 changelog and December 24 reporting), Objective-See's December 28 Umber Finch analysis, the Langlands repository and verification page (created 06:10 UTC and updated 15:31 UTC), Learner-1 (December 22), Business Insider's European-provider story (10:30 UTC = 05:30 ET), the Signal podcast (December 17), and Livewire GHSA-cj62-77f8-5j8p (published 03:31 UTC; v4.4.14 released 02:40 UTC). ConfusedTCP is footnoted because its CVE publication preceded the window and its fix was December 20.
+- Additional boundary checks: the Ciru Mistral 5 Nano CVQ repository's initial-release commit was 2026-12-30T01:08:14Z (20:08:14 ET), after the 20:06 ET window end, so repository creation alone did not qualify it. MiniCPM-o 5.5 and LLaDA3.0-Live had README-only changes in-window, not new weights. MPGek Parakeet was explicitly an unmodified copy of an existing export. `keptn` and `ciprianv` entries had no weight files.
+- Stable-release checks found no new in-window vLLM, SGLang, Ollama, OpenClaw, ComfyUI or Codex release. llama.cpp b138xx builds were prereleases. OpenClaw v2026.12.23, OpenCode v2.7.0 and Pydantic AI v2.85.0 were pre-window.
+- CISA KEV reconciliation: catalogVersion 2026.12.29, dateReleased 2026-12-29T17:48:43.0698Z, count 1874. The cached feed yielded 21 parsed records; visible `dateAdded=2026-12-29` entries were Validator, pluginsGLPI, GLPI and CAREL, with no AI-specific item promoted. SonicWall, Movable Type and Rocket Software were `dateAdded=2026-12-28`; ServiceNow AI Platform was 2026-12-22. The cache was partial, so this is not an exhaustive negative claim.
+Reddit doctor and the JSON fallback both returned HTTP 404; no Reddit items were included.
+- Dead ends and limitations: the FT follow-up on the Gemini code theft remained paywalled after two retrieval attempts and was not promoted. The Information smugglers URL returned unrelated content. AegisAgent's primary repository was not resolved. `lgteamai.xyz` was blocked, so the Hugging Face primary model card and API were used instead. The global Hugging Face catalog was noisy and paginated; community mirrors and quantizations were promoted only when a distinct in-window initial release and actual weight files were confirmed.
