@@ -1,136 +1,131 @@
-# AI News Briefing — December 30, 2026, 07:00 ET edition
+# AI News Briefing — December 30, 2026, catch-up retry
 
-Window: December 29, 2026, 20:06 ET → December 30, 2026, 07:01 ET. The 20:06 catch-up fire is the previous completed fire; the scheduled 17:00 edition was already covered by that retry. New items only; the underlying event date governs.
+Window: December 30, 2026, 07:01 EST → December 30, 2026, 19:51 EST. The previous completed fire was 07:00 (its report ended at 07:01); the 12:00 execution failed as interrupted and the 17:00 fire had no run record. New items only; the underlying event date governs.
 
 ## TL;DR
 
-- IteraCompute shipped the IteraCoder-2B-v4/v5 line with GGUF and FP8 packages for local coding and tool-use experiments.
-- MLX community released an 11.94 GB LLaDA3.0-Live-8bit Apple-silicon voice package; Ciru also released a 34.4 GB CVQ pack for Mistral 5 Nano on 48 GB Macs, with self-published and projected benchmarks.
-- Pydantic AI merged a dedicated Sarvam provider, adding nine chat models plus embeddinggemma-2 and model-specific reasoning and file-input handling.
-- LiteRT community published a Mac-GPU SmolSwarm-9B package; Sync-Strata also released a custom FITQ Qwen3.8-Flash-Next pack with substantial hardware constraints.
-- Singapore’s Association of Banks pledged cyber-incident compensation and possible transaction limits or service suspensions in a new December 30 statement.
+- The New York Times reports that SpaceX engineers covertly used Anthropic models to train Grok for more than a year; Musk says access was restored after a “tainted data” dispute.
+- inclusionAI released LLaDA3.0-Air-Preview open weights in-window: a 125B-class vision-language MoE with self-speculative decoding, MIT weights, and a roughly 233 GiB snapshot.
+- Uni-Merge’s Embodied-9in1 checkpoint received official GGUF packages, while Uni-merge added InvSpec/PythaFold solvers and pre-merge audit tooling.
+- US agencies named specific cryptographic algorithms for accelerated post-quantum migration; CISA added eight KEV entries, four of them PaperCut flaws.
 
 ## Models and local inference
 
-**IteraCompute releases the IteraCoder-2B-v4/v5 line with GGUF and FP8 packages**
+**inclusionAI releases LLaDA3.0-Air-Preview with open weights**
 
-Event date: v4 BF16 was created at 2026-12-30 04:15:10 UTC (December 29, 23:15:10 ET); v4-FP8 at 04:16:49 UTC (23:16:49 ET); v4-GGUF at 04:41:51 UTC (23:41:51 ET), with weights uploaded at 04:42:52 UTC; v5 BF16 at 10:50:43 UTC (December 30, 05:50:43 ET); v5-FP8 at 10:52:47 UTC (05:52:47 ET).
+Event date: the repository skeleton was created at 2026-12-30 08:16:34 UTC (03:16:34 EST), before this window. The qualifying release phase was the large-folder weights upload at 2026-12-30 13:37:20 UTC (08:37:20 EST), followed by model-card updates through 15:12:43 UTC (10:12:43 EST).
 
-IteraCompute’s v4 and v5 are successive 2.27-billion-parameter, Apache-2.0 coding/reasoning checkpoints derived from Qwen3.5-2B; v5 adds SFT, ORPO and KL-GRPO-RLVR training. The publisher’s self-reported Tesla T4 benchmarks put v4 at 56.70% EvalPlus HumanEval+ and 84.60% BFCL v3, and v5 at 50.60% and 83.87%, respectively; these are not independent results. The FP8 packages are 2.96 GiB (3.18 GB), 30.1% smaller than BF16, and report 31.55 dB mean weight-reconstruction SQNR. The v4-GGUF package adds Q4_K_M (1.23 GiB), Q6_K (1.50 GiB) and Q8_0 (1.93 GiB) files for llama.cpp/Ollama/LM Studio; the FP8 cards explicitly say the headline scores are for the BF16 parent, not an end-to-end FP8 evaluation.
+LLaDA3.0-Air-Preview is a vision-language model built on Ling-3.2-Air (124B-A5.5B MoE), with block-diffusion drafting and a single autoregressive verification pass rather than a separate draft model. The card reports Self-Spec end-to-end speedups of 3.27× on general tasks, 2.44× on agentic tasks and 2.58× on vision-language tasks, plus benchmark scores including 93.33 on AIME 2026, 86.11 on GPQA Diamond and 73.03 on Terminal-Bench 2.1; these are publisher-supplied results, not independent evaluations. The weights are released under MIT with third-party notices, and the full snapshot is about 233 GiB.
 
-- Source: Hugging Face, IteraCoder-2B-v4 model card, created 2026-12-30 04:15:10 UTC (23:15:10 ET): https://huggingface.co/IteraCompute/IteraCoder-2B-v4
-- Source: Hugging Face, IteraCoder-2B-v5 model card, created 2026-12-30 10:50:43 UTC (05:50:43 ET): https://huggingface.co/IteraCompute/IteraCoder-2B-v5
-- Source: Hugging Face, v5 benchmark JSON, generated 2026-12-30 10:50:18 UTC: https://huggingface.co/IteraCompute/IteraCoder-2B-v5/raw/main/official_benchmark_comparison.json
-- Source: Hugging Face, IteraCoder-2B-v4-FP8 model card, created 2026-12-30 04:16:49 UTC (23:16:49 ET): https://huggingface.co/IteraCompute/IteraCoder-2B-v4-FP8
-- Source: Hugging Face, IteraCoder-2B-v4-GGUF model card and weight-upload commit, created 2026-12-30 04:41:51 UTC (23:41:51 ET); weights committed 04:42:52 UTC: https://huggingface.co/IteraCompute/IteraCoder-2B-v4-GGUF
-- Source: Hugging Face, IteraCoder-2B-v5-FP8 model card, created 2026-12-30 10:52:47 UTC (05:52:47 ET): https://huggingface.co/IteraCompute/IteraCoder-2B-v5-FP8
-- Source: Hugging Face, FP8 quantization manifest, created 2026-12-30 10:52:30 UTC: https://huggingface.co/IteraCompute/IteraCoder-2B-v5-FP8/raw/main/quantization-run.json
+**Why it matters:** This is a substantial open-weight vision-language release with a new decoding approach, but it is a multi-GPU data-center model rather than a consumer-GPU release.
 
-**Update on previously reported: DT-OCR-1.0 NVFP4 and MXFP4 packages**
+No quantized consumer-GPU package was included in the release card.
 
-Event date: NVFP4 was created at 2026-12-30 06:13:28 UTC (01:13:28 ET); MXFP4 at 06:15:02 UTC (01:15:02 ET). This is a material update to ledger entry `missed:dt-ocr-1.0`, not a new base-model announcement.
+- Source: Hugging Face, LLaDA3.0-Air-Preview model card, December 30, 2026: https://huggingface.co/inclusionAI/LLaDA3.0-Air-Preview
+- Source: Hugging Face commit history, initial commit 2026-12-30 08:16:34 UTC and weights upload 2026-12-30 13:37:20 UTC: https://huggingface.co/api/models/inclusionAI/LLaDA3.0-Air-Preview/commits/main
+- Source: inclusionAI project page, LLaDA3.0-Air-Preview: https://www.inclusion-ai.org/LLaDA3.0/
 
-IteraCompute released two compressed-tensors quantizations of inclusionAI/DT-OCR-1.0: NVFP4 is 0.92 GiB with 20.469 dB mean weight-reconstruction SQNR, while MXFP4 is 0.91 GiB with 18.934 dB mean SQNR. Both preserve the vision encoder, DeltaNet state gates, embeddings and output layers in BF16; the cards call for end-to-end OCR/table/LaTeX evaluation in the target runtime rather than treating weight SQNR as downstream accuracy.
+**Uni-Merge Embodied-9in1 adds official GGUF packages**
 
-**Local inference:** The cards describe 2 GB edge-GPU targets; that is a publisher deployment claim, not a measured 16 GB consumer-GPU result.
+Event date: official Q4_K_M and Q8_0 GGUF artifacts were added at 2026-12-30 13:14:40 UTC (08:14:40 EST) and 13:55:23 UTC (08:55:23 EST), with the model card updated at 13:55:31 UTC. The BF16 weight shards had been uploaded earlier at 08:21–10:19 UTC (03:21–05:19 EST), before this window; this is a packaging release, not a new base-model announcement.
 
-- Source: Hugging Face, DT-OCR-1.0-NVFP4 model card, created 2026-12-30 06:13:28 UTC (01:13:28 ET): https://huggingface.co/IteraCompute/DT-OCR-1.0-NVFP4
-- Source: Hugging Face, DT-OCR-1.0-MXFP4 model card, created 2026-12-30 06:15:02 UTC (01:15:02 ET): https://huggingface.co/IteraCompute/DT-OCR-1.0-MXFP4
-- Source: Hugging Face, base DT-OCR-1.0 API metadata: https://huggingface.co/api/models/inclusionAI/DT-OCR-1.0?expand[]=createdAt&expand[]=lastModified
+The approximately 10B-parameter checkpoint merges nine screened multimodal specialists into Qwen3.5-9B using CalibFlow, without retraining. The card lists a 6.14 GiB Q4_K_M GGUF, a 9.12 GiB Q8_0 GGUF and an 875.6 MiB FP16 vision projector; its reported accuracy gains and held-out perplexity checks are self-published.
 
-**LiteRT community packages SmolSwarm-9B for Mac-GPU agents**
+**Why it matters:** Official GGUF artifacts make the merged embodied-vision checkpoint more accessible to llama.cpp, Ollama and LM Studio workflows.
 
-Event date: Hugging Face createdAt 2026-12-30 11:28:32 UTC (06:28:32 ET), with the model commit at 11:31:52 UTC. This is a new conversion package, not a new base model; the base HuggingFaceSwarms/SmolSwarm-9B was created December 15.
+- Source: Hugging Face, Uni-Merge-Qwen3.5-9B-Embodied-9in1 model card: https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1
+- Source: Hugging Face commit history, Q4_K_M 2026-12-30 13:14:40 UTC and Q8_0 13:55:23 UTC: https://huggingface.co/api/models/inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1/commits/main
+- Source: GitHub, inclusionAI/Uni-merge toolkit: https://github.com/inclusionAI/Uni-merge
 
-The package is a 4-bit, 4.89 GB LiteRT-LM file with a 32,768-token context, intended for LiteRT-LM 0.21.0 or later on a Mac GPU. Its self-tests report about 63–157 tokens/s across the published Mac hardware and speculative-decoding modes, with the look-ahead layer coming from Qwen3.5-9B rather than SmolSwarm; the card also documents text-only operation, no CPU support and no Windows/Linux testing.
+**Update on previously reported: Mistral 5 Flash receives a four-node Flare core**
 
-**Local inference:** Mac GPU is the only tested target; Windows, Linux and NVIDIA hardware are explicitly untested.
+Event date: the community package was created at 2026-12-30 22:24:39 UTC (17:24:39 EST), and its performance-card commit was made at 23:08:30 UTC (18:08:30 EST). Later weight uploads after the window ended were not counted.
 
-- Source: Hugging Face, SmolSwarm-9B for LiteRT-LM model card, created 2026-12-30 11:28:32 UTC (06:28:32 ET): https://huggingface.co/litert-community/SmolSwarm-9B
-- Source: Hugging Face, SmolSwarm-9B commit history, latest commit 2026-12-30 11:31:52 UTC: https://huggingface.co/api/models/litert-community/SmolSwarm-9B/commits/main
-- Source: Hugging Face, base SmolSwarm-9B API metadata, created 2026-12-15 11:02:48 UTC: https://huggingface.co/api/models/HuggingFaceSwarms/SmolSwarm-9B?expand[]=createdAt&expand[]=lastModified
+This is an update on ledger entry `mistral-5-nemochonk`, not a new base-model release. The publisher describes a Flare runtime core for Mistral 5 Flash Preview (422B total/24.1B active), tensor-parallel across four GB10 nodes over RoCE, with a custom fork binary and a roughly 242 GiB final package. Reported single-run figures include 81 tokens/s for code generation, about 60 tokens/s for prose and about 3,750 tokens/s prefill for a 16,384-token prompt.
 
-**MLX community releases LLaDA3.0-Live-8bit for Apple silicon**
+**Local inference:** Publisher measurements are single-run and not independently validated; the custom binary and RoCE topology are material deployment constraints.
 
-Event date: the repository was created at 2026-12-30 04:03:47 UTC (December 29, 23:03:47 ET); Talker weights were uploaded at 04:57:09 UTC (23:57:09 ET), and Thinker weights at 05:17:31 UTC (December 30, 00:17:31 ET).
-
-The package is an 8-bit affine MLX conversion of inclusionAI/LLaDA3.0-Live for English/Chinese full-duplex speech and text-to-speech, with a 9.09 GB Thinker, 2.86 GB Talker and 11.94 GB total weights; the waveform decoder remains FP32 and the converter uses group size 64. It requires macOS with Python 3.11 or later and the `llada3-live-mlx` runtime, and uses greedy autoregressive decoding rather than executing external tasks.
-
-**Why it matters:** This is a new local voice-agent package with actual weights, not a new base model; the base LLaDA3.0-Live repository was created December 28. No independent accuracy or speed result is supplied.
-
-- Source: Hugging Face, LLaDA3.0-Live-8bit model card, created 2026-12-30 04:03:47 UTC (23:03:47 ET): https://huggingface.co/mlx-community/LLaDA3.0-Live-8bit
-- Source: Hugging Face, LLaDA3.0-Live-8bit weight-upload commits, Talker 2026-12-30 04:57:09 UTC and Thinker 05:17:31 UTC: https://huggingface.co/api/models/mlx-community/LLaDA3.0-Live-8bit/commits/main
-- Source: Hugging Face, base LLaDA3.0-Live API metadata, created 2026-12-28 14:18:33 UTC: https://huggingface.co/api/models/inclusionAI/LLaDA3.0-Live?expand[]=createdAt&expand[]=lastModified
+- Source: Hugging Face API metadata, createdAt 2026-12-30 22:24:39 UTC: https://huggingface.co/api/models/ciprianv/nemochonk-flash-422b-a24b-flare-gb10-tp4
+- Source: Hugging Face commit history, performance card 2026-12-30 23:08:30 UTC: https://huggingface.co/api/models/ciprianv/nemochonk-flash-422b-a24b-flare-gb10-tp4/commits/main
+- Source: GitHub, `ciprianveg/gb10-hyperflare` branch `nemochonk-gb10-tp4`: https://github.com/ciprianveg/gb10-hyperflare/tree/nemochonk-gb10-tp4
+- Source: Hugging Face, base Mistral 5 Flash Preview model card, initial release December 17: https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview
 
 ### Also noted
 
-**Sync-Strata releases the Sync-v2-M FITQ v2 expert pack**
-
-Event date: Hugging Face createdAt 2026-12-30 10:45:13 UTC (05:45:13 ET).
-
-The community pack is a 2.25-bpw FITQ v2.0.0 re-quantization of Qwen3.8-Flash-Next for single-consumer-GPU inference with Sync-Strata v0.3.0 or later. Its total payload is 36.27 GB (33.78 GiB), requires 48 GB RAM and shared parts, and is explicitly not a standalone GGUF that loads in llama.cpp or upstream Strata.
-
-- Source: Hugging Face, Sync-v2-M model card, created 2026-12-30 10:45:13 UTC (05:45:13 ET): https://huggingface.co/sync-strata/Sync-v2-M
-- Source: Hugging Face, Sync-v2-M API metadata: https://huggingface.co/api/models/sync-strata/Sync-v2-M?expand[]=createdAt&expand[]=lastModified
-
-**Update on previously reported: Ciru CVQ v4.0 pack for Mistral 5 Nano**
-
-Event date: the repository skeleton was created at 2026-12-30 00:43:15 UTC (December 29, 19:43:15 ET), before the window; the initial-release commit `c7ba5e0` at 01:08:14 UTC (20:08:14 ET) is the qualifying in-window phase and includes the weight files. This is a material update to ledger entry `mistral-5-nemochonk`, not a new base-model announcement.
-
-The community package is a 34.4 GB CVQ v4.0 download for Mistral 5 Nano (95.2B total and 6.7B active parameters according to the base card), targeting 48 GB Apple M5 Max or larger M5 Macs with a 262,144-token preset and up to 1M context on larger machines. Its card reports a simulated 48 GB memory plan and live M5 Ultra measurements; physical M5 Max speeds are projected, not measured, and the fidelity/coding figures are self-published.
-
-**Why it matters:** This is a large-MoE compression experiment for Apple Silicon, but it requires Ciru RCS for Mac, Metal 4.1/macOS 27.2 and 48 GB or more RAM; there is no independent validation or NVIDIA runtime result.
-
-- Source: Hugging Face, Ciru M5-Max-48-CVQ-Mistral-5-Nano model card and initial-release commit, 2026-12-30 01:08:14 UTC (20:08:14 ET): https://huggingface.co/ciruai/M5-Max-48-CVQ-Mistral-5-Nano
-- Source: Hugging Face, Ciru repository API metadata and commits: https://huggingface.co/api/models/ciruai/M5-Max-48-CVQ-Mistral-5-Nano/commits/main
-- Source: Hugging Face, base Mistral 5 Nano NemoChonk Preview model card, repository created 2026-12-16 13:29:19 UTC and initial release documented December 17: https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview
+- **NVIDIA adds a BF16 mmproj artifact to Nemotron 3.5 Bolt E2B** — Event date: commit `e665aaf` uploaded `mmproj-e2b-bf16.gguf` at 2026-12-30 21:54:31 UTC (16:54:31 EST), about 0.92 GiB. This is a new artifact on an existing repository, not a new base model; the card still describes text-only inputs, so multimodal behavior should be validated before relying on it. Source: https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB/commits/main
 
 ## Agent tools
 
-**Pydantic AI merges SarvamProvider for nine chat models and embeddinggemma-2**
+**Uni-merge adds InvSpec/PythaFold solvers and pre-merge audit tooling**
 
-Event date: PR #20895 merged at 2026-12-30 11:49:18 UTC (06:49:18 ET).
+Event date: commit `ee4d6a9` integrated InvSpec (RDR-8) and zero-Gram PythaFold at 2026-12-30 15:39:18 UTC (10:39:18 EST), changing 41 files. A later commit `a7df845` added a six-gate expert pre-merge audit skill, CLIs and solver router at 23:06:44 UTC (18:06:44 EST).
 
-The merged feature adds a `sarvam:` provider with per-family profiles for reasoning levels, vision support, context size and file inputs against `api.sarvam.ai/v2`. It is intended to avoid generic OpenAI-compatible-profile reasoning skips and tool-call loops, and includes offline tests for PDF, audio, text and text-only image gating.
+The toolkit supports training-free merging of dense and sparse-MoE LLM/MLLM checkpoints, including Qwen and Gemma families, with zero-copy hybrid loading and calibration workflows. The README advertises 19 solvers and performance claims such as 23–35× faster solves than `eigh`; those figures are publisher-supplied and were not independently benchmarked here.
 
-**Why it matters:** Developers can select Sarvam models explicitly without changing existing provider defaults; this is a hosted-API integration, not a claim of local weights or local inference.
+**Why it matters:** The new solvers and audit gates target reproducibility, licensing review and resource-heavy merging in local model-building pipelines.
 
-- Source: GitHub, pydantic/pydantic-ai PR #20895, merged 2026-12-30 11:49:18 UTC (06:49:18 ET): https://github.com/pydantic/pydantic-ai/pull/20895
-- Source: GitHub API, PR #20895 merge metadata: https://api.github.com/repos/pydantic/pydantic-ai/pulls/20895
-
-**OpenCode hides “Allow always” on permission requests that cannot be saved**
-
-Event date: PR #77448 merged at 2026-12-30 11:28:21 UTC (06:28:21 ET).
-
-The desktop notification now carries the request’s saveability and omits the persistent-approval button when policy prevents saving it, matching the in-app prompt; stale notification clicks are guarded as well. The PR reports 14/14 desktop guardrails and clean type checks, but notes that live Windows and macOS toast rendering was not tested.
-
-**Why it matters:** This reduces misleading approval UX in agent tooling without changing the public API; it is a small merged fix, not a new OpenCode release.
-
-- Source: GitHub, anomalyco/opencode PR #77448, merged 2026-12-30 11:28:21 UTC (06:28:21 ET): https://github.com/anomalyco/opencode/pull/77448
-- Source: GitHub API, PR #77448 merge metadata: https://api.github.com/repos/anomalyco/opencode/pulls/77448
+- Source: GitHub, commit `ee4d6a9`, InvSpec/PythaFold integration, 2026-12-30 15:39:18 UTC: https://github.com/inclusionAI/Uni-merge/commit/ee4d6a9936e7853b5d40c41509b6a93d788095d3
+- Source: GitHub, commit `a7df845`, pre-merge audit skill and solver router, 2026-12-30 23:06:44 UTC: https://github.com/inclusionAI/Uni-merge/commit/a7df84543a0bdd92a4887f44e6de9dd1f5728cc3
+- Source: GitHub, inclusionAI/Uni-merge README: https://github.com/inclusionAI/Uni-merge
 
 ## AI security and governance
 
-**Singapore banks pledge cyber-incident compensation and possible transaction limits**
+**NYT: SpaceX covertly used Anthropic models to train Grok for over a year**
 
-Event date: The Association of Banks in Singapore announced the response on Wednesday, December 30, 2026. Business Times published at 15:02 Singapore time (02:02 ET), and Reuters carried the in-window December 30 report.
+Event date: The New York Times published the report on December 30, updated at 1:35 p.m. ET; Techmeme’s river carried it at 10:45 a.m. ET, inside the window.
 
-ABS said banks will compensate customers for account losses caused by breaches of their cybersecurity defenses or those of outsourced providers, while possible safeguards include stronger authentication, lower transaction limits and temporary suspension of online services. The statement also allows case-by-case goodwill payouts for losses not caused by a defense breach. Earlier incidents and the Monetary Authority’s December 3 heightened-alert action are context, not new in-window events.
+The Times says SpaceX and Tesla engineers were cut off from Anthropic models after Anthropic complained about their use, and that SpaceX engineers had used Claude and other models to improve Grok for more than a year, finding workarounds when access was restricted. Musk told Reuters that the dispute concerned “tainted data,” that access was restored within a few days, and that Tesla had signed a long-term agreement; Reuters notes that distillation is prohibited by the terms of service of most leading AI developers.
 
-**Why it matters:** This is a new consumer-protection and operational-risk response to AI-enabled cyber threats, rather than a repeat of the earlier breach disclosures.
+**Why it matters:** The report is a new allegation about cross-lab distillation and access enforcement, with direct implications for model provenance, terms-of-service enforcement and the SpaceX–Anthropic commercial relationship.
 
-- Source: The Business Times, “Singapore banks may lower transaction limits, will compensate customers for cyberattack-related losses: ABS,” published 2026-12-30 15:02 Singapore time (02:02 ET): https://www.businesstimes.com.sg/companies-markets/banking-finance/singapore-banks-may-lower-transaction-limits-will-compensate-customers-cyberattack-related-losses
-- Source: Reuters, “Singapore banks pledge compensation for losses from cyberattacks,” dateline December 30, 2026 (in-window report; second source): https://www.reuters.com/legal/transactional/singapore-banks-pledge-compensation-losses-cyberattacks-2026-12-30/
+- Source: The New York Times, “How Elon Musk Copied Anthropic’s A.I. and Got Caught,” December 30, 2026, updated 1:35 p.m. ET: https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html
+- Source: Reuters, “Musk says he cut off Anthropic at SpaceX, Tesla over ‘tainted data’ dispute,” December 30, 2026: https://www.reuters.com/business/media-telecom/spacex-covertly-used-anthropic-ai-train-grok-new-york-times-reports-2026-12-30/
+
+**Anthropic says it foiled intrusion attempts similar to Google’s AI breach**
+
+Event date: Reuters reported on December 30; Techmeme’s river carried the item at 2:05 p.m. ET, inside the window.
+
+A source familiar with the matter said Anthropic detected and foiled attempts to break into its systems similar to those disclosed by Google, with no impact to source code, customer or employee data, models or model weights. Reuters could not establish whether the same actor was responsible for Google’s intrusion and the attempted break-in at Anthropic.
+
+**Why it matters:** This is a separate attempted-intrusion report, not a repeat of Google’s already ledgered code theft; it reinforces the need for AI-lab counterintelligence and model-IP protection.
+
+- Source: Reuters, “Anthropic saw unsuccessful hacking attempts around same time as Google AI breach, source says,” December 30, 2026: https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai-breach-2026-12-30/
+- Source: Bloomberg Law, “Anthropic Foiled Hacks Similar to Google AI Breach: Reuters”: https://news.bloomberglaw.com/ip-law/anthropic-foiled-hacks-similar-to-google-ai-breach-reuters
+
+**Update on previously reported: US agencies name algorithms for accelerated PQC migration**
+
+Event date: the ODNI, ONCD, NSA, CISA and NIST joint statement is dated December 30, 2026; Reuters reported it in-window at 5:30 p.m. ET (Techmeme river timestamp).
+
+This is a material update on ledger entries `missed:NSA-CISA-ONCD-crypto-statement` and `joint-crypto-statement`, not a new threat assessment. The follow-up names DSA, deprecated Diffie-Hellman groups, pairing-based cryptography, and prime-field elliptic-curve cryptography other than P-384/P-521—including P-256 and Ed25519—for accelerated migration to NIST post-quantum standards. It calls for immediate mitigation of DSA, deprecated DH groups and pairing-based cryptography, while an administration official told Reuters that the new detail did not mean the threat had escalated since December 2.
+
+**Why it matters:** The statement gives organizations a concrete migration priority list after months of speculation, affecting P-256-based web security, Ed25519 and legacy systems.
+
+- Source: NSA/ODNI/ONCD/CISA/NIST, “USG Follow-Up Joint Statement on Post-Quantum Cryptography,” December 30, 2026: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/
+- Source: Reuters, “After weeks of speculation, NSA identifies vulnerable cryptographic algorithms,” December 30, 2026: https://www.reuters.com/business/finance/after-weeks-speculation-nsa-identifies-vulnerable-cryptographic-algorithms-2026-12-30/
+
+**CISA adds eight KEV entries; four are PaperCut updates**
+
+Event date: CISA’s alert is dated December 30, 2026. The KEV JSON reports `catalogVersion: 2026.12.30`, `dateReleased: 2026-12-30T15:51:05Z` (10:51:05 EST), `count: 1882`, and eight entries with `dateAdded: 2026-12-30`.
+
+The batch contains three Trellix HX Console CVEs (CVE-2026-13403, CVE-2026-107101, CVE-2026-107105), one Broadcom VMware vCenter CVE (CVE-2026-149566), and four PaperCut NG/MF CVEs (CVE-2026-94182, CVE-2026-160616, CVE-2026-160618, CVE-2026-160619). The PaperCut additions are a material update on ledger entry `papercut-ng-mf-ai-zero-day`; they are not four separate new briefing events. The other four additions are included here only to reconcile the single CISA batch.
+
+**Why it matters:** The PaperCut entries extend the previously reported AI-assisted zero-day line into CISA’s KEV catalog, while the batch also adds Trellix and VMware remediation priorities.
+
+- Source: CISA, “CISA Adds Eight Known Exploited Vulnerabilities to Catalog,” release date December 30, 2026: https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog
+- Source: CISA KEV JSON, catalogVersion 2026.12.30, dateReleased 2026-12-30T15:51:05Z: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+
+### Also noted
+
+- **DEATH BETS Act signed into law** — Event date: Politico reported the signing on December 30, 2026; Techmeme’s river timestamp was 12:05 p.m. ET, inside the window. The law prohibits CFTC-registered entities from listing prediction-market contracts tied to terrorism, assassination, war, US military operations or an individual’s death. Source: Politico, “Trump signs ban on prediction market death bets”: https://www.politico.com/news/2026/12/30/trump-signs-ban-on-prediction-market-death-bets-01231024
 
 ## Just missed the window
 
-- **LiteRT TinyASR conversion package (footnote):** Hugging Face createdAt is 2026-12-30 00:31:09 UTC (December 29, 19:31:09 ET), before the 20:06 catch-up boundary; its later lastModified at 05:55:52 UTC does not make the initial package a new in-window event. This footnote is tagged `missed:litert-tinyasr` in the ledger.
-  - Source: Hugging Face, TinyASR API metadata: https://huggingface.co/api/models/litert-community/TinyASR?expand[]=createdAt&expand[]=lastModified
+- **Redwood Research: “Could Chinese IP theft destroy the US AI lead?”** — The page’s `article:published_time` is 2026-12-30T01:59:35Z (December 29, 20:59:35 EST), before this window. The speculative analysis argues that stolen code, data pipelines and algorithmic secrets could let China catch up faster than weight theft alone; it is footnoted once as `missed:redwood-ip-theft-dec29`, not counted as a new item. Source: https://www.redwoodresearch.org/blog/could-chinese-ip-theft-destroy-the
 
 ## Coverage notes
 
-- **Verified:** 9 report units covering 14 release/change milestones (IteraCoder combined line = 5; DT-OCR combined update = 2; SmolSwarm, Sync-v2-M, Pydantic, OpenCode, Singapore ABS, LLaDA3.0-Live-8bit and Ciru CVQ = 1 each). The footnote is excluded from the new-item count.
-- **Ledger dedupe:** 10 candidate events were suppressed as already reported: Google Gemini code theft/FBI/SEC (`google-gemini-code-exfiltration`); House AI CEO hearing (`house-ai-ceo-hearing-feb9`); Umber Finch (`missed:anthropic-umber-finch-scanner`); Ansible Galaxy (`missed:ansible-galaxy-breach`); PaperCut (`papercut-ng-mf-ai-zero-day`); Mistral Vibe (`missed:mistral-vibe-november`); Ling-3.3-flash (`missed:ling-3-3-flash`); DT-OCR-1.0 base (`missed:dt-ocr-1.0`); CrewAI 1.15.55/56 release line (`missed:crewai-1.15.55` and its update); and Caixin payment AI attacks (`missed:caixin-payment-ai-attacks`). The DT-OCR quantization packages and the Ciru CVQ pack are separately listed as material updates on `missed:dt-ocr-1.0` and `mistral-5-nemochonk`, not suppressed.
-- **Notable exclusions:** S180 GPU/Moore Threads, LLaDA3.0-Live, Hayai OCR, Mundus Dev and BunkerBuster/CVE-2026-157642 had pre-window primary disclosures. Reuters Nvidia grip, Oracle/Broadcom financing, India RBI cyber simulation, Chinese payment controls and the Bloomberg Singapore breach roundup were re-coverage of earlier events; the distinct Singapore ABS response is included. Avericaai Gemma repositories are duplicates of ggml-org, the walterego69 Mistral repository is empty, and automated GitHub prereleases are not news.
-This is not a claim that no releases occurred.
-- **Retrieval limitations:** FT and The Information pages were paywalled or returned wrong content; the Reddit anonymous feed returned HTTP 404; one CISA filtered alert URL returned 404; one GitHub search returned HTTP 422; the Telegram TinyASR base repository returned “Invalid username or password,” so no base-release date claim is made. NVIDIA’s discovered newsroom archive had no December 29/30 entries, and no in-window KEV batch was verified.
+The CISA item is one batch of eight CVEs, not eight separate report units; the footnote is excluded from the count.
+- **Ledger dedupe:** 8 candidate events were suppressed as already reported: Google Gemini code theft (`google-gemini-code-exfiltration`), the February AI CEO hearing (`house-ai-ceo-hearing-feb9`), Umber Finch (`missed:anthropic-umber-finch-scanner` and its update), Ansible Galaxy (`missed:ansible-galaxy-breach` and its update), PaperCut (`papercut-ng-mf-ai-zero-day`), Mistral Vibe (`missed:mistral-vibe-november`), Ling-3.3-flash (`missed:ling-3-3-flash`), and Caixin/payment AI attacks (`missed:caixin-payment-ai-attacks`). Material updates on the NSA crypto saga, Mistral 5 NemoChonk and PaperCut were listed as updates rather than new items.
+- **Notable exclusions:** Microsoft/Inflection’s 2027 prediction was re-covered by Reuters but Techmeme’s river placed the original post at 4:10 a.m. ET, before the window; the NEJM AI editorial was published December 23; the Apache Software Foundation notice concerned a December 8 incident and a December 21 notice; Futurism’s Meta article relied on legal documents unsealed earlier; Google’s Gemini code theft was already ledgered. Qwen-Image-3.5’s primary blog is date-only December 29 and no reliable original in-window timestamp was found, so it was not promoted. HN leads for MoltBunker and Reakpoint were not promoted because their pages did not provide a verifiable launch timestamp and their claims were self-published.
+- **Release sweep:** No stable GA release was found in the GitHub release sweep for vLLM, SGLang, llama.cpp, Ollama, OpenClaw, Pydantic AI, OpenCode, CrewAI, Claude Code or Antigravity CLI. Automated prereleases (including llama.cpp b13833–b13844 and an OpenCode native preview) were excluded as news.
+- **Retrieval limitations:** Reddit’s anonymous feed returned HTTP 404 for both doctor and search. Politico raw metadata returned 403 and its guessed RSS endpoints returned 404; the Politico item uses the fetched article plus Techmeme’s river timestamp. One Techmeme story deep link returned 404. The Hugging Face catalog sweep covered 300 recently modified records plus official-organization lists and is partial, not exhaustive; it contained numerous duplicate or low-quality repositories that were not promoted. No independent English-language outlet coverage was found for the LLaDA3.0-Air-Preview or Uni-Merge Embodied packaging items.
