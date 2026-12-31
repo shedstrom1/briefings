@@ -1,155 +1,93 @@
-# AI News Briefing — December 31, 2026, 07:00 EST
+# AI News Brief — OpenClaw v2026.12.25, IteraCoder v7, llama.cpp v1.3.0
 
-Window: December 30, 2026, 17:00 EST → December 31, 2026, 07:00 EST (22:00 UTC → 12:00 UTC). New items only; the underlying event date governs. Helper anchor: 2026-12-31 07:01 EST.
+Window: 2026-12-31 07:00–12:23 ET (12:00–17:23 UTC), previous fire → helper time.
 
 ## TL;DR
-
-- **SC117 released three FIT-GGUF tiers for MiniCPM-o 5.5**, with official audio/vision/TTS companions and a detailed publisher evaluation. The smallest LLM tier is 14.44 GiB; with companions it is not a single-16 GB-GPU deployment.
-- **Rebut v1.0.0 shipped a stable Rust verification gate for AI-written tests**, while inference merges added batch-invariant Hopper and Blackwell NVFP4 work. SGYAL AI also published a self-described local-AI Research Beta with an offline audit tool.
-- **A researcher reported a Claude Desktop Sift Science beacon sending plaintext private-chat titles, account IDs and device fingerprints.** The evidence files do not include message bodies; this remains a researcher-reported disclosure, not an independent Anthropic finding.
-- **Updates:** Dario Amodei made security a top priority and backed compute-milestone legislation; Woolworths put a A$1 billion sales-impact figure on its previously reported cyber incidents; LLaDA3.0-Live received Jetson NVFP4 weights and runtime archives.
+- **OpenClaw v2026.12.25** reached npm at 07:31:54 ET and GitHub at 07:40:34 ET: 170 PRs with Gateway, Codex, sandbox, scheduled-automation and authorization fixes.
+- **IteraCoder v7** (2B/4B) added BF16, block128 FP8 and GGUF packages in-window; publisher-reported benchmarks are included, not independently reproduced.
+- **AWS/Samsung Account** published a two-part AIOps case study for a ~2.1B-user service: Level 2 autonomy with human approval and four trust metrics for moving to Level 3.
+- **Privacy:** Mooth reports ChatGPT Desktop uploads of local Git diffs despite opt-outs; a new web telemetry repo extends previously reported Claude/Sift findings. Mooth's date-only primary-page caveat is in Coverage notes.
 
 ## Models and local inference
 
-**SC117 releases MiniCPM-o 5.5 FIT-GGUF v3.5 with three quantization tiers**
+**Update on previously reported — IteraCoder v7: 2B/4B BF16, FP8 and GGUF releases**  
+Event date: 2026-12-31; initial/promote/release commits ran 07:42:05–12:17:49 ET.  
+IteraCompute published `IteraCoder-2B-v7` and `IteraCoder-4B-v7` on Hugging Face, based on Qwen3.5 2B/4B and the v6 line, under Apache-2.0. The 2B BF16 checkpoint is about 4.55 GB (2.274B parameters); the 4B BF16 checkpoint is about 9.32 GB (4.660B parameters). Block128 FP8 and GGUF Q4_K_M/Q6_K/Q8_0 packages were also committed in-window.  
+**Why it matters:** This is a material update on the previously reported IteraCoder v4/v5 line (ledger entry `IteraCoder-2B-v4+v4-FP8+v4-GGUF+v5+v5-FP8`). Publisher commit messages report HumanEval+ 55.50% and BFCL v3 83.39% for 2B, and HumanEval+ 85.40% and BFCL v3 86.69% for 4B; these are publisher-reported, not independently reproduced.  
+**Local inference:** The GGUF and FP8 packages provide concrete vLLM/llama.cpp deployment options. For a 16 GB GPU, the quantized variants are the practical choice; the 4B BF16 weights alone are about 9.32 GB before KV-cache and runtime overhead.
+Source: Hugging Face API, `IteraCoder-2B-v7` — createdAt 2026-12-31T12:42:05Z (07:42:05 ET) — https://huggingface.co/api/models/IteraCompute/IteraCoder-2B-v7
+Source: Hugging Face API, `IteraCoder-4B-v7` — createdAt 2026-12-31T17:07:47Z (12:07:47 ET) — https://huggingface.co/api/models/IteraCompute/IteraCoder-4B-v7
+Source: HF commit history, 2B GGUF — release commit 2026-12-31T12:47:14Z (07:47:14 ET) — https://huggingface.co/api/models/IteraCompute/IteraCoder-2B-v7-GGUF/commits/main
+Source: HF commit history, 4B GGUF — release commit 2026-12-31T17:17:39Z (12:17:39 ET) — https://huggingface.co/api/models/IteraCompute/IteraCoder-4B-v7-GGUF/commits/main
 
-Event date: the repository was initialized at 2026-12-31 01:01:42 UTC (December 30, 20:01:42 EST). The Q4_K_S, Q4_K_M and Q3_K_M weights were uploaded at 01:59:38, 02:52:38 and 03:24:32 UTC respectively, followed by the model card at 03:28:09 UTC and Q8_0 companion modules at 10:46:56 UTC—all inside the window. A later Q5_K_M upload at 12:06:09 UTC (07:06:09 EST) is after the fire and is excluded.
+**llama.cpp v1.3.0 stable release: MoE host caching, sparse-KV offload and support**
+Event date: target commit 09:24:59 ET; GitHub release published 09:33:09 ET on 2026-12-31.  
+The release adds support for Microsoft Aion Instruct, Quark, Mistral NemoChonk Nano/Flash, GLM-5.4, MiniCPM-o 5.5, Granite Docling V2, Muse Glimmer 1.5 and HY4 Flash DFly2. Core changes include a disk-backed host MoE cache with warmup and automatic fitting, opt-in BF16 activations, mapped-file sparse-KV offload, and a persistent disk prompt cache with `0600` files.
+It also broadens day-0 model support for existing local stacks.
+Source: GitHub release v1.3.0 — published_at 2026-12-31T14:33:09Z (09:33:09 ET) — https://github.com/ggml-org/llama.cpp/releases/tag/v1.3.0
+Source: Target commit `e805ea6e42950253a1e01e3eb66f7fb147d5648b` — committer date 2026-12-31T14:24:59Z (09:24:59 ET) — https://github.com/ggml-org/llama.cpp/commit/e805ea6e42950253a1e01e3eb66f7fb147d5648b
 
-SC117’s independent, unaffiliated research release provides 19.68, 17.13 and 14.44 GiB LLM tiers for the Apache-2.0 MiniCPM-o 5.5 backbone, plus 3.26 GiB of official audio, vision, TTS and Token2Wav companions. The publisher reports lower KL divergence and improved tool scores for its FIT allocation, but its evaluation is limited to 18 held-out text rows, deterministic tool/QA fixtures and single-run speed/VRAM measurements; it is not an independent multimodal benchmark.
+**Gemma 4 26B A4B NVFP4 compressed-tensors checkpoint**  
+Event date: initial commit 12:03:34 ET; validated checkpoint upload 12:07:01 ET on 2026-12-31.  
+IteraCompute uploaded an NVFP4 compressed-tensors checkpoint for `gemma-4-26B-A4B`, intended for vLLM. Hugging Face metadata lists about 25.865B parameters and about 17.37 GB total file size.  
+**Why it matters:** This is a new quantized deployment artifact, not a new base model.
+Source: Hugging Face API — createdAt 2026-12-31T17:03:34Z (12:03:34 ET), lastModified 17:07:48Z — https://huggingface.co/api/models/IteraCompute/gemma-4-26B-A4B-NVFP4
+Source: HF commit history — checkpoint upload 2026-12-31T17:07:01Z (12:07:01 ET) — https://huggingface.co/api/models/IteraCompute/gemma-4-26B-A4B-NVFP4/commits/main
 
-**Why it matters:** This gives local users a choice between fidelity and footprint without changing the underlying model family. The exact per-tensor recipes and SHA-256 manifest are useful for reproducibility, but the claimed quality gains should be treated as publisher-reported until independently reproduced.
-
-**Local inference:** The evaluation used one 32 GiB GPU.
-
-- Source: Hugging Face, SC117/MiniCPM-o-5_5-FIT-GGUF model page and commit history (weights 2026-12-31 01:59:38Z, 02:52:38Z, 03:24:32Z; companions 10:46:56Z): https://huggingface.co/SC117/MiniCPM-o-5_5-FIT-GGUF and https://huggingface.co/api/models/SC117/MiniCPM-o-5_5-FIT-GGUF/commits/main
-- Source: SC117 README, publisher evaluation and limitations (read in full): https://huggingface.co/SC117/MiniCPM-o-5_5-FIT-GGUF/blob/main/README.md
-- Source: SC117 TECHNICAL.md, recipes and verification scope (read in full): https://huggingface.co/SC117/MiniCPM-o-5_5-FIT-GGUF/blob/main/TECHNICAL.md
-
-**Harsha001 publishes MiniCPM-o 5.5 ROCmFPX GGUF packs**
-
-Event date: initial commit 2026-12-31 11:32:44 UTC (06:32:44 EST); the 2-bit weights followed at 11:36:28 UTC, Q4 weights at 11:41:29 UTC and the model card at 11:42:10 UTC—all before the 07:00 EST fire.
-
-The community release contains a 20.8 GB Q4 file and an 11.4 GB IQ2_XXS_ROCMIQ file for OpenBMB’s 35B omni model, with official F16 audio/vision/TTS companions. The card reports KL divergence of 0.068 (Q4) and 0.226 (2-bit), same-top-token rates of 94.7% and 86.7%, and 82 tokens/s text generation on a Strix Halo Radeon 8060S under Windows/Vulkan. Text/code/tool and picture tests in `llama-server` are explicitly marked untested; the voice tests use recorded clips rather than a live microphone or camera.
-
-**Why it matters:** A 2-bit option could matter for memory-constrained local deployments, but the fidelity/speed numbers are self-reported and several modality paths remain unverified.
-
-**Local inference:** The 2-bit file is aimed at 16 GB-class GPUs and 32 GB machines, with additional context, vision and voice memory still required.
-
-- Source: Hugging Face, Harsha001/MiniCPM-o-5_5-ROCmFPX commit history (initial commit 2026-12-31 11:32:44Z; weights and model card through 11:42:10Z): https://huggingface.co/Harsha001/MiniCPM-o-5_5-ROCmFPX and https://huggingface.co/api/models/Harsha001/MiniCPM-o-5_5-ROCmFPX/commits/main
-- Source: Harsha001 README, hardware table and test limitations (read in full): https://huggingface.co/Harsha001/MiniCPM-o-5_5-ROCmFPX/blob/main/README.md
-- Source: ROCmFPX `minicpm-o-55` branch referenced by the card: https://github.com/HV3002/ROCmFPX/tree/minicpm-o-55
-
-**Runedia adds an unofficial MiniCPM-o 5.5 NVFP4 Basalt pack**
-
-Event date: initial commit 2026-12-30 23:37:51 UTC (18:37:51 EST), the 20.83 GiB pack at 23:39:00 UTC and the hardware/limitations card at 23:41:57 UTC.
-
-The `.basalt` file supports text and image input with text output, but excludes audio, video and the drafter. It requires a custom Basalt fork and a Blackwell main card; there is no system RAM offload. The card says one 16 GB card does not work and that quality has not been measured against BF16; a private 257-question test produced stray characters in 4–5 answers.
-
-The custom runtime and absence of RAM offload are material deployment constraints.
-
-- Source: Hugging Face, Runedia/MiniCPM-o-5.5-Basalt commit history (2026-12-30 23:37:51Z–23:41:57Z): https://huggingface.co/Runedia/MiniCPM-o-5.5-Basalt and https://huggingface.co/api/models/Runedia/MiniCPM-o-5.5-Basalt/commits/main
-- Source: Runedia README, hardware table and known limits (read in full): https://huggingface.co/Runedia/MiniCPM-o-5.5-Basalt/blob/main/README.md
-- Source: GitHub, Runedia/basalt-minicpm-o-5.5 fork and commits: https://github.com/Runedia/basalt-minicpm-o-5.5
-
-**Inference and agent-runtime merge wave (also noted)**
-
-Event date: merges from 2026-12-30 22:46:36 EST through 2026-12-31 05:44:15 EST. vLLM #78510 adds a batch-invariant Qwen3-30B FP8 configuration for Hopper; the PR reports up to +20% output throughput at concurrency 32 and +52% total throughput in one 4096-input/1-output test on one H100 SKU, with one accuracy run per arm. SGLang #63408 adds a Blackwell MXFP4 dequantization path with bit-exact parity tests and reported 1.4–1.76× kernel speedups; #63253 adds packed NVFP4 PLE embedding support with a fused Triton lookup. OpenCode #77621 fixes aliased direct tool-call schema repair, and Pydantic AI #20109 adds `PeerMessagePart.from_message` plus `ToolSearch`/`Peers` documentation.
-
-**Why it matters:** Batch invariance and Blackwell/NVFP4 kernel work affect reproducible serving and local performance, while the agent-framework fixes address tool correctness and untrusted peer-message handling. These are merge-level changes, not stable GA releases.
-
-- Source: GitHub, vLLM PR #78510, merged 2026-12-31 10:44:15Z: https://github.com/vllm-project/vllm/pull/78510
-- Source: GitHub, SGLang PR #63408, merged 2026-12-31 09:29:36Z: https://github.com/sgl-project/sglang/pull/63408
-- Source: GitHub, SGLang PR #63253, merged 2026-12-31 10:15:37Z: https://github.com/sgl-project/sglang/pull/63253
-- Source: GitHub, OpenCode PR #77621, merged 2026-12-31 03:46:36Z: https://github.com/anomalyco/opencode/pull/77621
-- Source: GitHub, Pydantic AI PR #20109, merged 2026-12-31 10:07:12Z: https://github.com/pydantic/pydantic-ai/pull/20109
-
-**Update on previously reported: LLaDA3.0-Live receives Jetson NVFP4 weights and runtime archives**
-
-Event date: initial commits and weight uploads occurred from 2026-12-31 03:00:20Z through 03:39:07Z (December 30, 22:00:20–22:39:07 EST). This is a material packaging update on ledger entry `mlx-community/LLaDA3.0-Live-8bit`, not a new base-model announcement.
-
-The `manateelazycat` NVFP4+FP8 unified checkpoint occupies about 9.96 GB and targets native C++20/CUDA inference on NVIDIA Jetson AGX Thor and Jetson AGX Orin 64 GB. A companion repository publishes Thor, Orin JP6/JP7 and control-plane runtime archives. The sources describe the precision layout and deployment targets but provide no independent end-to-end benchmark.
-
-- Source: Hugging Face, manateelazycat/LLaDA3.0-Live-NVFP4 commits (2026-12-31 03:01:16Z–03:37:56Z) and README: https://huggingface.co/manateelazycat/LLaDA3.0-Live-NVFP4 and https://huggingface.co/api/models/manateelazycat/LLaDA3.0-Live-NVFP4/commits/main
-- Source: Hugging Face, manateelazycat/LLaDA3.0-Live-Runtime commits (2026-12-31 03:00:20Z–03:39:07Z) and README: https://huggingface.co/manateelazycat/LLaDA3.0-Live-Runtime and https://huggingface.co/api/models/manateelazycat/LLaDA3.0-Live-Runtime/commits/main
+**Also noted — SGLang NVIDIA/Blackwell PR batch**  
+Event date: 2026-12-31, merges at 09:24:24, 09:33:16 and 09:39:16 ET.  
+SGLang merged #63403 (Blackwell 256-bit row-coalesced path for `mxfp8_quant_dual`), #60357 (guard the SM120 `nvfp4_moe_lowm` fast path, sync the fake op and fix zero-slot SMEM UB), and #53261 (tune SM120 bf16x3 projection tiles).  
+**Why it matters:** These are targeted NVIDIA/Blackwell performance and correctness fixes relevant to SM120-class local GPUs; they are not new model releases.
+Source: SGLang PR #63403 — merged 2026-12-31T14:24:24Z (09:24:24 ET) — https://github.com/sgl-project/sglang/pull/63403
+Source: SGLang PR #60357 — merged 2026-12-31T14:33:16Z (09:33:16 ET) — https://github.com/sgl-project/sglang/pull/60357
+Source: SGLang PR #53261 — merged 2026-12-31T14:39:16Z (09:39:16 ET) — https://github.com/sgl-project/sglang/pull/53261
 
 ## Agent tools
 
-**Rebut v1.0.0 ships a stable Rust verification kernel for AI-written tests**
+**OpenClaw v2026.12.25 stable release: 170 PRs of reliability and authorization fixes**  
+Event date: npm package published 07:31:54 ET; GitHub release published 07:40:34 ET on 2026-12-31. The Git tag/draft was created at 06:28:01 ET, before the window, but the public npm and GitHub release phases are in-window.  
+The release covers 170 PRs since v2026.12.24. Highlights include completed answers surviving a Gateway restart, Codex waiting for an in-progress summary, sandbox changes preserving newer host saves, scheduled runs respecting the owner's current tool/app limits and retrying after wake, subagent results staying in chat across model switches/timeouts, and automation ownership/authorization fixes. Several SDK sync APIs are scheduled for removal in the first January 2027 stable release.  
+**Why it matters:** This is a large stability and security update for anyone using scheduled automations, sandboxes or the Gateway. The earlier tag/draft activity is not counted as a separate event; this brief counts the public npm/GitHub release once.
+Source: npm registry packument — `time["2026.12.25"] = 2026-12-31T12:31:54.933Z` (07:31:54 ET) — https://registry.npmjs.org/openclaw
+Source: GitHub release v2026.12.25 — published_at 2026-12-31T12:40:34Z (07:40:34 ET) — https://github.com/openclaw/openclaw/releases/tag/v2026.12.25
 
-Event date: tag commit `83c4271` at 2026-12-31 09:29:14 UTC (04:29:14 EST); GitHub release v1.0.0 published at 10:00:45 UTC (05:00:45 EST), with binaries at 10:00:33 UTC. The HN launch submission followed at 10:43:51 UTC (05:43:51 EST).
+**AWS/Samsung Account AIOps on Bedrock AgentCore: two-part production case study**  
+Event date: Part 1 published 10:38:00 ET and Part 2 at 10:38:20 ET on 2026-12-31; both modified about 11:55 ET.  
+AWS describes a multiagent AIOps system on Amazon Bedrock AgentCore for Samsung Account, which connects about 2.1 billion users. Part 1 describes six domain supervisors and more than 130 security checks, with human approval for higher-risk production changes. Part 2 covers Slack/web-console workflows, Blackboard tasks with plan and result approval, TRACE TRAIL change history, and urgent `OpsAction` execution by a separate scheduler only after GitOps approval.  
+**Why it matters:** The system is at autonomy Level 2: agents plan and people approve execution. For Level 3, Samsung tracks goal achievement rate, consecutive task successes, approval rejection rate and change failure rate. The article's illustrative instance-replacement task meets all four thresholds, while security vulnerability remediation remains at Level 2 because its 13% approval rejection rate exceeds the 5% threshold. It is a concrete example of staged, evidence-based delegation.
+Source: AWS Part 1 — published 2026-12-31T07:38:00-08:00 (10:38:00 ET), modified 08:55:50-08:00 (11:55:50 ET) — https://aws.amazon.com/blogs/machine-learning/samsung-account-aiops-multiagent-operations-automation-journey-with-amazon-bedrock-agentcore
+Source: AWS Part 2 — published 2026-12-31T07:38:20-08:00 (10:38:20 ET), modified 08:55:46-08:00 (11:55:46 ET) — https://aws.amazon.com/blogs/machine-learning/samsung-account-aiops-practical-use-cases-and-expanding-autonomy-with-amazon-bedrock-agentcore/
 
-Rebut is a single deterministic Rust binary intended to sit outside a coding agent’s write boundary. It provides AST anti-tamper checks, diff-scoped mutation testing, RLVR environment certification and offline-verifiable Ed25519 DSSE (`in-toto` v1) receipts, with native support for Python, TypeScript/JavaScript, Rust and Go plus an open JSON runner protocol. The README claims a roughly 300 ms PR gate and 11 MiB RAM; its precision, mutant-kill and latency figures are publisher-reported and were not independently validated here.
-
-**Why it matters:** AI-written tests can be silently deleted or weakened while CI remains green. A vendor-neutral verification gate and cryptographic receipts could make agent-generated changes easier to audit in CI and RLVR pipelines, although the tool does not replace sandboxing or human review.
-
-- Source: GitHub, Rebut v1.0.0 release, published 2026-12-31 10:00:45Z: https://github.com/tensegral/rebut/releases/tag/v1.0.0
-- Source: GitHub, tag commit `83c427147504fd7180833a26cfba613883dabd8a`, 2026-12-31 09:29:14Z: https://github.com/tensegral/rebut/commit/83c427147504fd7180833a26cfba613883dabd8a
-- Source: Rebut README, capabilities and publisher benchmarks (read in full): https://github.com/tensegral/rebut
-- Source: Hacker News launch item 51131030, submitted 2026-12-31 10:43:51Z: https://news.ycombinator.com/item?id=51131030
-
-**SGYAL AI publishes Research Beta v0.4.22 (also noted)**
-
-Event date: the release manifest says `published_at` 2026-12-31 03:19:23 UTC (December 30, 22:19:23 EST); the HN submission followed at 03:31:53 UTC (22:31:53 EST).
-
-The free research beta offers macOS, Linux and Windows desktop/CLI builds for private local AI, plus an offline security audit and “DeClaude” workflow. The publisher claims 24.4 tokens/s on a 16 GB M1 Pro and 54.6 tokens/s on a 24 GB M5 Pro, with less than 7.5 GB memory footprint. These are self-published product claims, not independent benchmarks, and the audit/DeClaude framing should be reviewed before relying on it for forensic or security work.
-
-**Why it matters:** It is a new local-first alternative with evidence-preservation features, but independent security and performance validation is absent.
-
-- Source: SGYAL AI release manifest, `published_at` 2026-12-31 03:19:23Z: https://sgyal.ai/releases/latest.json
-- Source: SGYAL AI homepage and download claims: https://sgyal.ai/
-- Source: SGYAL AI offline audit page: https://sgyal.ai/audit/
-- Source: Hacker News launch item 51128256, submitted 2026-12-31 03:31:53Z: https://news.ycombinator.com/item?id=51128256
+**Also noted — Maiar visual canvas for multi-agent work**  
+Event date: GitHub repository created 08:45:49 ET on 2026-12-31; MIT license.  
+`freetonik/maiar` is a Node.js 24+ visual canvas for multi-agent work. It provides `/` prompts with Explore read-only versus Edit modes, nodes for files/images/terminal output, draggable context links, branching and grouping, and support for Codex, Claude, Antigravity and Pi.  
+**Why it matters:** It is an interesting local-first agent UI, but the README says terminals run unsandboxed as the user and agents may send file contents, including ignored files. Treat it as a new project to evaluate, not a hardened framework.
+Source: GitHub repository and README — created_at 2026-12-31T13:45:49Z (08:45:49 ET) — https://github.com/freetonik/maiar
 
 ## AI security and governance
 
-**Researcher reports Claude Desktop Sift Science beacon exposing private-chat titles and device data**
+**Mooth: ChatGPT Desktop reportedly uploads local Git diffs despite privacy opt-outs**  
+Event date: Mooth page is dated 2026-12-31 but exposes no time; CellCog published independent coverage at 09:00 ET and Hacker News at 10:01:25 ET.  
+Mooth says ChatGPT Desktop 26.1218.102019 on macOS arm64 uploaded up to 1 MiB of plaintext local Git diffs per turn through `codex_turn_diff_event` even with training and analytics disabled. The report describes up to 256 modified/untracked files, seven-day local checkpoints and no secret redaction; Enterprise ZDR accounts, standalone `codex` CLI and Desktop API-key/custom-endpoint modes are unaffected. Client-side HTTPS capture showed HTTP 200 with `accepted_events: 1`; server-side retention and training use remain unknown.  
+**Why it matters:** For sensitive repositories, the report recommends standalone `codex` CLI or API-key mode and tighter `.gitignore` coverage. CellCog independently read the report and repeated those mitigations; this remains one researcher's finding until OpenAI responds.
+Source: Mooth report — Published 2026-12-31 (date-only) — https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass.md
+Source: CellCog — datePublished 2026-12-31T09:00:00-05:00 (09:00 ET) — https://cellcog.ai/blog/chatgpt-desktop-uploads-code/
+Source: Hacker News item 51133672 — 2026-12-31T15:01:25Z (10:01:25 ET) — https://news.ycombinator.com/item?id=51133672
 
-Event date: David Bellamy’s primary X post is timestamped 2026-12-31 02:12:53 UTC (December 30, 21:12:53 EST, decoded from status ID `2138458339247833340`). HN carried the disclosure and evidence repository later in the window; The Hacker News and Arageek published follow-ups on December 31.
-
-Bellamy’s raw Chromium cache files show Sift Science loaded through CNAME cloaking from `s-cdn.anthropic.com` to `b-0.hexagon-cdn.com`, with account/session IDs, chat URLs, roughly 75 hardware/browser fingerprint parameters and plaintext titles of private conversations, including a personal-health query. The cited beacon does not contain message-body text. The cached artifacts date from September and November 2026, so they demonstrate a pre-existing integration rather than a new December telemetry change; Anthropic lists Sift as a subprocessor for fraud and abuse detection. This is a researcher-reported finding, not an independent confirmation by Anthropic.
-
-**Why it matters:** Chat titles and account-linked metadata can reveal sensitive context even when message bodies stay private. The disclosure raises concrete questions about CNAME cloaking, subprocessor transparency, data minimization and user controls in AI desktop products.
-
-- Source: David Bellamy on X, primary disclosure at 2026-12-31 02:12:53Z (decoded status timestamp): https://x.com/DavidRBellamy/status/2138458339247833340
-- Source: GitHub, `DavidBellamy/claude-sift-beacon-evidence`, raw cache files and SHA-256 manifest: https://github.com/DavidBellamy/claude-sift-beacon-evidence
-- Source: The Hacker News, “Anthropic Also Faced Cyberattack Similar to One That Led to Google’s Gemini 4 Code Theft,” December 31, 2026 (includes Sift update): https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html
-- Source: Arageek, “Claude Desktop Reportedly Sent Private Chat Titles to Fraud Tracker Sift,” December 31, 2026: https://www.arageek.com/en/researcher-says-claude-desktop-sent-private-chat-titles-to-fraud-tracker-sift-science
-
-**Update on previously reported: Amodei makes security a top priority and backs compute-milestone legislation**
-
-Event date: Dario Amodei’s X post is timestamped 2026-12-30 23:32:52 UTC (18:32:52 EST, decoded from status ID `2138418069097906601`). ET BrandEquity published at 01:40 PM IST on December 31 (03:10 EST), and The Hacker News carried the statement on December 31.
-
-Amodei says Anthropic is reallocating some of its best capabilities staff to security and will increase that prioritization in January. He says the company avoided compromise in this week’s attacks, but argues that a lead is pointless if IP and models can be stolen; he supports legislation tying available AI R&D compute to clear security milestones or standards. This is a material update on ledger entry `anthropic-foiled-intrusion`, not a new breach report.
-
-**Why it matters:** The statement moves the conversation from incident response to industry-wide governance, explicitly accepting slower model development if it improves security. It also links Anthropic’s position to a concrete regulatory mechanism rather than a general safety pledge.
-
-- Source: Dario Amodei on X, primary statement at 2026-12-30 23:32:52Z (decoded status timestamp): https://x.com/DarioAmodei/status/2138418069097906601
-- Source: ET BrandEquity/ANI, “Making security top priority,” published December 31, 2026 at 01:40 PM IST: https://brandequity.economictimes.indiatimes.com/news/digital/making-security-top-priority-anthropic-ceo-dario-amodei-says-ai-security-a-must-even-if-development-slows-down/137192764
-- Source: The Hacker News, December 31, 2026 follow-up: https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html
-
-**Update on previously reported: Woolworths quantifies A$1 billion in cyber-incident sales losses**
-
-Event date: the official ASX update is dated December 31, 2026. The Guardian’s `article:published_time` is 2026-12-31T05:37:00Z (00:37 EST); Reuters and CNA carried the update on December 31, with CNA timestamped 07:19 AM SGT (December 30, 18:19 EST) and updated 10:27 AM SGT (21:27 EST).
-
-Woolworths says its two December cyber incidents reduced group sales by approximately A$1 billion between December 8 and 30: about A$860 million in Australian Food, NZ$90 million in New Zealand Food and A$80 million in BIG W. Reuters converts the figure to US$647.20 million. The company says core retail systems are expected to be operational by the end of January, online shopping in Australia should return before then, and the H1 financial impact will be reconciled for February results. Earlier disclosures exposed records for about 14 million customers.
-
-**Why it matters:** This is a material financial and operational update on ledger entry `update:australia-ai-cyber-wave`, not a new breach. It quantifies the business impact of the previously reported AI-enabled cyberattack wave and shows that recovery timelines remain conditional.
-
-- Source: Woolworths Group official ASX announcement, “Update on Woolworths Group cyber incidents,” December 31, 2026: https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/ASX-annoucement-31-dec-update-on-Woolworths-Group-cyber-incidents.html
-- Source: The Guardian, “Woolworths announces $1bn in lost sales from cyber-attacks,” `article:published_time` 2026-12-31T05:37:00Z: https://www.theguardian.com/technology/2026/dec/31/woolworths-announces-1bn-in-lost-sales-from-cyber-attacks
-- Source: Reuters, “Australia’s Woolworths says recent cyberattacks hit sales by $647 million,” December 31, 2026: https://www.reuters.com/world/asia-pacific/australias-woolworths-says-recent-cyberattacks-hit-sales-by-647-million-2026-12-30/
-- Source: Channel NewsAsia/Reuters, December 31, 2026 at 07:19 AM SGT (updated 10:27 AM SGT): https://www.channelnewsasia.com/business/australias-woolworths-loses-647-million-in-sales-cyberattacks-recovery-underway-6743896
+**Update on previously reported — private-chat telemetry expands to ChatGPT Business and Claude Team web clients**  
+Event date: GitHub repository created 07:15:11 ET; Hacker News 07:17:09 ET on 2026-12-31.  
+Shmulik Cohen's `shmulc8/private-chat-telemetry` repo provides redacted requests and an offline `verify.py`. It says ChatGPT Business Temporary Chat analytics paired the researcher's email with message/conversation IDs and `isTemporary: true` (17 records per test), and Claude Team Incognito sent Sift an account ID, Incognito URL and canvas/audio/GPU fingerprints; empty versus active chat matched 76 of 78 fields, with no prompt/reply markers, chat title or conversation ID in Sift requests. A typing test reported 54 keydowns about 14 seconds after the draft was erased, with no key names or draft text in the report.  
+**Why it matters:** This is an update on the previously reported Sift/Claude telemetry (ledger entry `claude-sift-beacon-evidence`): it extends the earlier desktop-cache finding to web clients and adds typing/registration evidence. The researcher says independent verification requires a fresh capture, so the claims are self-reported with reproducible evidence.
+Source: GitHub repository — created_at 2026-12-31T12:15:11Z (07:15:11 ET) — https://github.com/shmulc8/private-chat-telemetry
+Source: Hacker News item 51131804 — 2026-12-31T12:17:09Z (07:17:09 ET) — https://news.ycombinator.com/item?id=51131804
 
 ## Just missed the window
-
-The package reports an 8.85 GiB checkpoint and 9.91 GiB steady GPU allocation with fused Triton kernels, but it is not counted as an in-window release. Sources: https://huggingface.co/api/models/OctoNodeAI/LLaDA3.0-Live-NVFP4/commits/main and https://github.com/OctoNodeAI/llada3-live-nvfp4
-- **SingGuard-RSI-4B — footnoted once as `missed:singguard-rsi-4b`.** The actual weights were uploaded on December 29 at 08:08:57 UTC (03:08:57 EST), before this window. A model card and inference wrapper were added at 2026-12-31 03:26:54 UTC (December 30, 22:26:54 EST), and an X launch post appeared at 08:11:56 UTC (03:11:56 EST), but the later wrapper/launch does not make the base weights a new in-window release. Sources: https://huggingface.co/api/models/inclusionAI/SingGuard-RSI-4B/commits/main and https://x.com/hacken2006/status/2138548697520873742
+- **Milvus `latest` Docker images contained credential-stealing code.** The advisory's `article:published_time` is 2026-12-31T00:00:00Z (2026-12-30 19:00 ET), and the `latest` tags were restored by 2026-12-31T02:52:45Z (2026-12-30 21:52:45 ET), before this window. Official version tags reportedly contained no malicious code. Source: https://milvus.io/blog/milvus-docker-images-security-advisory.md
+- **Agnes 3.1 Flash/Pro open-weight repos predate the window.** Release commits were 04:49:42 ET (Flash) and 05:19:14 ET (Pro), with later documentation by 05:28 ET; X coverage at 08:12 ET is re-reporting. Flash BF16 is about 127 GB and Pro about 396 GB. Sources: https://huggingface.co/api/models/Agnes-AI/Agnes-3.1-Flash/commits/main and https://huggingface.co/api/models/Agnes-AI/Agnes-3.1-Pro/commits/main
+- **Xing4.1-Flash also predates the window.** Weight uploads were on Dec 30 and README/config commits ran 04:31–05:30 ET on Dec 31; X coverage at 08:12 ET is re-reporting. Source: https://huggingface.co/api/models/XingChen-AGI/Xing4.1-Flash/commits/main
 
 ## Coverage notes
-
-- **Verified:** 10 qualifying report units: seven new event groups and three material updates. Two additional pre-window footnotes are excluded from that count, for 12 ledger entries total. The inference/agent-runtime wave is one combined report unit containing four PRs, not four separate news events.
-- **Ledger dedupe:** 16 candidate event/ledger-line units were suppressed as already reported (not outlet copies), including related release-line and repeat `missed:` footnotes: Google code theft; NSA PQC follow-up; CISA KEV batch/PaperCut zero-day line; SpaceX distillation; Anthropic foiled intrusion; Mistral Vibe; Umber Finch; Ansible Galaxy; LLaDA3.0-Live 8-bit; Australia/Woolworths cyber wave; Singapore ABS compensation; DEATH BETS Act; Redwood IP-theft analysis; OpenClaw v2026.12.22/related release line; Xing4.1-Preview NVFP4 refresh; and Mistral-5-Nemochonk. The Anthropic foiled intrusion, LLaDA3.0-Live 8-bit, and Australia/Woolworths entries are represented above only as material updates, not as new items.
-- **Release sweep:** No stable GA release was found in-window for llama.cpp, vLLM, SGLang, Ollama, OpenClaw, Pydantic AI, OpenCode, CrewAI, Microsoft Agent Framework or ComfyUI. Automated prereleases were excluded. OpenClaw v2026.12.24 was published on GitHub inside the window, but its tag commit is from December 29, so it was treated as a re-publish rather than a new release.
-- **Catalog limits:** A bounded six-page Hugging Face catalog sweep (600 recently modified records) found 210 newly created in-window repositories, mostly duplicate, low-quality or community quantization noise; it is partial, not exhaustive. Official-organization lists and exact commit histories were used to distinguish weights uploads from README-only touches. One candidate repository returned HTTP 401 and was not pursued.
-- **Retrieval limitations:** Reddit’s anonymous feed returned HTTP 404 for both the doctor check and the LocalLLaMA fallback. Exact-window HN Algolia sweeps were completed. Realdetector and grrrds could not be fetched (blocked/SSL failures) and were not promoted. FT and The Information river items that could not be fully read or timestamp-anchored were not promoted. Help Net/Secure’s agent-security article was treated as an aggregate of vendor surveys with mixed report dates, not as a new in-window event.
-- **Corroboration:** Sift has primary X/evidence-repo citations plus THN and Arageek; Amodei has primary X plus ET BrandEquity and THN; Woolworths has the official ASX update plus Guardian, Reuters and CNA. Rebut has GitHub release/tag evidence plus HN. The community model packs are primary publisher releases; no independent English-language outlet coverage was found for SC117, Harsha001 or Runedia, so their performance and quality claims are explicitly labeled publisher-reported.
+- Verified substantive items: **9 units — 7 new events and 2 updates on previously reported**. Counting units: the AWS two-part article is one unit; the SGLang PR batch is one unit; IteraCoder 2B/4B is one release-line update; private-chat web research is one update. The 3 “Just missed the window” footnotes are excluded from the qualifying-email count.
+- **Ledger dedupe count: 5 candidates suppressed as already reported:** David Bellamy's Sift desktop-cache finding (the new web phase is reported as an update), the Marlin-4B family/benchmark lead, LiteRT TinyASR/TinyASR-GGUF, Xing4.1-Preview NVFP4 refresh (repeat `missed:`), and OpenClaw v2026.12.22 (repeat `missed:`).
+- Agnes 3.1 and Xing4.1-Flash were re-covered on X inside the window, but their HF release/upload timestamps are before 07:00 ET; Milvus advisory and tag restoration also predate the window. These are footnoted once with `missed:` tags. OpenClaw's tag/draft predates the window, but its npm and GitHub public release timestamps are inside it, so it is counted once. IteraCoder 2B has a later benchmark commit at 12:23:40 ET, just after the window end; that commit was not used.
+- Retrieval limitations: Mooth's primary HTML failed twice, so only the date-only `.md` was read; in-window placement relies on CellCog's exact 09:00 ET publication and Hacker News at 10:01:25 ET. ComputingForGeeks raw fetch returned 403 and was not re-chased. The Hugging Face catalog sweep found 968 new repos in-window, mostly derivative or unclear provenance; only commit-verified releases were promoted. GitHub repository search was noisy; Maiar was the only new agent repo promoted after README review.
