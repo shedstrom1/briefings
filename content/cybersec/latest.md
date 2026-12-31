@@ -38,10 +38,10 @@ The repository publishes `oneclick.py` and `exploit.py` for **CVE-2026-136270 / 
 **Why it matters:** CISA's KEV additions mark known exploitation, and the Trellix/PaperCut chains can turn exposed management or print infrastructure into an initial foothold. Patching does not itself remove an existing compromise. **Action:** prioritize the fixed versions and compromise assessment above; KEV due dates are in CISA's alert.
 
 **Sources:**
-- CISA alert, **2026-12-30**; KEV machine-readable release **2026-12-30T15:51:05Z**: https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-8-new-vulnerabilities-kev-catalog and https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-- Trellix advisory (original post Dec 14; last updated Dec 16; earlier phase): https://www.trellix.com/en-us/company/newsroom/press-releases/2026-12-14-trellix-advisory.html
-- Broadcom VMSA-2026-0038 (initial publication Dec 17; updated Dec 18; earlier phase): https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/24405
-- PaperCut bulletin (initial Dec 29; updated Dec 30; earlier phase): https://www.papercut.com/status/2026-12-30-security-incident/
+- CISA alert, **2026-12-30**; KEV machine-readable release **2026-12-30T15:51:05Z**: https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog and https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+- Trellix advisory (original post Dec 14; last updated Dec 16; earlier phase): https://www.trellix.com/trust/security-update-for-trellix-hx-appliances/
+- Broadcom VMSA-2026-0012 (initial publication Dec 17; updated Dec 18; earlier phase): https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937
+- PaperCut bulletin (initial Dec 29; updated Dec 30; earlier phase): https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/
 - CVE records for published scores: https://cveawg.mitre.org/api/cve/CVE-2026-13403 ; https://cveawg.mitre.org/api/cve/CVE-2026-107101 ; https://cveawg.mitre.org/api/cve/CVE-2026-107105 ; https://cveawg.mitre.org/api/cve/CVE-2026-149566 ; https://cveawg.mitre.org/api/cve/CVE-2026-94182 ; https://cveawg.mitre.org/api/cve/CVE-2026-160616 ; https://cveawg.mitre.org/api/cve/CVE-2026-160618 ; https://cveawg.mitre.org/api/cve/CVE-2026-160619
 
 ## Attacks and campaigns
@@ -55,7 +55,7 @@ Zoho says two employees were targeted through social engineering and one account
 **Severity:** Not specified by source. **Why it matters:** the notice identifies real invoice, renewal and contact data, creating a credible targeted payment-phishing and supplier-impersonation risk even without credential theft. **Action:** verify payment requests through known contacts, ignore suspicious communications, and use Zoho's breach-notification channel (`breach-notification@zohocorp.com`) or its published regional support numbers rather than links in the message.
 
 **Sources:**
-- Zoho primary notice, published **2026-12-30T23:05:33+0530**: https://www.zoho.com/security/response/2026-12-zoho-security-incident/
+- Zoho primary notice, published **2026-12-30T23:05:33+0530**: https://www.zoho.com/blog/general/security-notice.html
 - SecurityOnline second report, published **2026-12-31T00:33:15Z**: https://securityonline.info/zoho-data-breach/
 - Softoholic second report, updated **2026-12-30T20:58:28Z**: https://softoholic.com/zoho-security-incident/
 
@@ -68,7 +68,7 @@ Reuters reports that MAS and the Cyber Security Agency of Singapore identified a
 **Severity:** Not specified by source. **Why it matters:** this is a material root-cause update to the earlier incident, showing an authentication control failure rather than only a phishing lead. **Action:** Maybank says the platform remains suspended and the weaknesses are addressed; customers should use official channels and verify any payment or account-change requests independently.
 
 **Sources:**
-- Reuters, **2026-12-30**; Reuters Asia social posts at **2026-12-30T18:00:45Z (13:00:45 EST)** and **2026-12-30T20:40:14Z (15:40:14 EST)**: https://www.reuters.com/legal/government/maybank-singap/
+- Reuters, **2026-12-30**; Reuters Asia social posts at **2026-12-30T18:00:45Z (13:00:45 EST)** and **2026-12-30T20:40:14Z (15:40:14 EST)**: https://www.reuters.com/legal/government/maybank-singapore-cyberattack-caused-by-authentication-flaws-central-bank-says-2026-12-30/
 - 933theDrive syndication, published **2026-12-30T15:58:55Z (10:58:55 EST)**, modified **2026-12-30T17:28:21Z (12:28:21 EST)**: https://www.933thedrive.com/2026/12/30/maybank-singapore-cyberattack-caused-by-authentication-flaws-central-bank-says/
 
 ### **Reuters exclusive: Anthropic says it foiled intrusion attempts**
@@ -80,7 +80,7 @@ A source familiar with the matter told Reuters that Anthropic detected and foile
 **Severity:** Not specified by source. **Why it matters:** this is an attempted-intrusion disclosure, not a confirmed Anthropic breach and not the already reported Google incident. It underscores that AI labs are being targeted for model code and intellectual property. **Action:** none stated; monitor official disclosures.
 
 **Sources:**
-- Reuters, **2026-12-30**: https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai/
+- Reuters, **2026-12-30**: https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai-breach-2026-12-30/
 - GlobalBanking syndication, published **2026-12-30T18:36:33Z**: https://www.globalbankingandfinance.com/exclusive-anthropic-saw-unsuccessful-hacking-attempts-around/
 - Bloomberg Law second outlet: https://news.bloomberglaw.com/ip-law/anthropic-foiled-hacks-similar-to-google-ai-breach-reuters
 
