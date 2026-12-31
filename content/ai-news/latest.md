@@ -1,131 +1,155 @@
-# AI News Briefing — December 30, 2026, catch-up retry
+# AI News Briefing — December 31, 2026, 07:00 EST
 
-Window: December 30, 2026, 07:01 EST → December 30, 2026, 19:51 EST. The previous completed fire was 07:00 (its report ended at 07:01); the 12:00 execution failed as interrupted and the 17:00 fire had no run record. New items only; the underlying event date governs.
+Window: December 30, 2026, 17:00 EST → December 31, 2026, 07:00 EST (22:00 UTC → 12:00 UTC). New items only; the underlying event date governs. Helper anchor: 2026-12-31 07:01 EST.
 
 ## TL;DR
 
-- The New York Times reports that SpaceX engineers covertly used Anthropic models to train Grok for more than a year; Musk says access was restored after a “tainted data” dispute.
-- inclusionAI released LLaDA3.0-Air-Preview open weights in-window: a 125B-class vision-language MoE with self-speculative decoding, MIT weights, and a roughly 233 GiB snapshot.
-- Uni-Merge’s Embodied-9in1 checkpoint received official GGUF packages, while Uni-merge added InvSpec/PythaFold solvers and pre-merge audit tooling.
-- US agencies named specific cryptographic algorithms for accelerated post-quantum migration; CISA added eight KEV entries, four of them PaperCut flaws.
+- **SC117 released three FIT-GGUF tiers for MiniCPM-o 5.5**, with official audio/vision/TTS companions and a detailed publisher evaluation. The smallest LLM tier is 14.44 GiB; with companions it is not a single-16 GB-GPU deployment.
+- **Rebut v1.0.0 shipped a stable Rust verification gate for AI-written tests**, while inference merges added batch-invariant Hopper and Blackwell NVFP4 work. SGYAL AI also published a self-described local-AI Research Beta with an offline audit tool.
+- **A researcher reported a Claude Desktop Sift Science beacon sending plaintext private-chat titles, account IDs and device fingerprints.** The evidence files do not include message bodies; this remains a researcher-reported disclosure, not an independent Anthropic finding.
+- **Updates:** Dario Amodei made security a top priority and backed compute-milestone legislation; Woolworths put a A$1 billion sales-impact figure on its previously reported cyber incidents; LLaDA3.0-Live received Jetson NVFP4 weights and runtime archives.
 
 ## Models and local inference
 
-**inclusionAI releases LLaDA3.0-Air-Preview with open weights**
+**SC117 releases MiniCPM-o 5.5 FIT-GGUF v3.5 with three quantization tiers**
 
-Event date: the repository skeleton was created at 2026-12-30 08:16:34 UTC (03:16:34 EST), before this window. The qualifying release phase was the large-folder weights upload at 2026-12-30 13:37:20 UTC (08:37:20 EST), followed by model-card updates through 15:12:43 UTC (10:12:43 EST).
+Event date: the repository was initialized at 2026-12-31 01:01:42 UTC (December 30, 20:01:42 EST). The Q4_K_S, Q4_K_M and Q3_K_M weights were uploaded at 01:59:38, 02:52:38 and 03:24:32 UTC respectively, followed by the model card at 03:28:09 UTC and Q8_0 companion modules at 10:46:56 UTC—all inside the window. A later Q5_K_M upload at 12:06:09 UTC (07:06:09 EST) is after the fire and is excluded.
 
-LLaDA3.0-Air-Preview is a vision-language model built on Ling-3.2-Air (124B-A5.5B MoE), with block-diffusion drafting and a single autoregressive verification pass rather than a separate draft model. The card reports Self-Spec end-to-end speedups of 3.27× on general tasks, 2.44× on agentic tasks and 2.58× on vision-language tasks, plus benchmark scores including 93.33 on AIME 2026, 86.11 on GPQA Diamond and 73.03 on Terminal-Bench 2.1; these are publisher-supplied results, not independent evaluations. The weights are released under MIT with third-party notices, and the full snapshot is about 233 GiB.
+SC117’s independent, unaffiliated research release provides 19.68, 17.13 and 14.44 GiB LLM tiers for the Apache-2.0 MiniCPM-o 5.5 backbone, plus 3.26 GiB of official audio, vision, TTS and Token2Wav companions. The publisher reports lower KL divergence and improved tool scores for its FIT allocation, but its evaluation is limited to 18 held-out text rows, deterministic tool/QA fixtures and single-run speed/VRAM measurements; it is not an independent multimodal benchmark.
 
-**Why it matters:** This is a substantial open-weight vision-language release with a new decoding approach, but it is a multi-GPU data-center model rather than a consumer-GPU release.
+**Why it matters:** This gives local users a choice between fidelity and footprint without changing the underlying model family. The exact per-tensor recipes and SHA-256 manifest are useful for reproducibility, but the claimed quality gains should be treated as publisher-reported until independently reproduced.
 
-No quantized consumer-GPU package was included in the release card.
+**Local inference:** The evaluation used one 32 GiB GPU.
 
-- Source: Hugging Face, LLaDA3.0-Air-Preview model card, December 30, 2026: https://huggingface.co/inclusionAI/LLaDA3.0-Air-Preview
-- Source: Hugging Face commit history, initial commit 2026-12-30 08:16:34 UTC and weights upload 2026-12-30 13:37:20 UTC: https://huggingface.co/api/models/inclusionAI/LLaDA3.0-Air-Preview/commits/main
-- Source: inclusionAI project page, LLaDA3.0-Air-Preview: https://www.inclusion-ai.org/LLaDA3.0/
+- Source: Hugging Face, SC117/MiniCPM-o-5_5-FIT-GGUF model page and commit history (weights 2026-12-31 01:59:38Z, 02:52:38Z, 03:24:32Z; companions 10:46:56Z): https://huggingface.co/SC117/MiniCPM-o-5_5-FIT-GGUF and https://huggingface.co/api/models/SC117/MiniCPM-o-5_5-FIT-GGUF/commits/main
+- Source: SC117 README, publisher evaluation and limitations (read in full): https://huggingface.co/SC117/MiniCPM-o-5_5-FIT-GGUF/blob/main/README.md
+- Source: SC117 TECHNICAL.md, recipes and verification scope (read in full): https://huggingface.co/SC117/MiniCPM-o-5_5-FIT-GGUF/blob/main/TECHNICAL.md
 
-**Uni-Merge Embodied-9in1 adds official GGUF packages**
+**Harsha001 publishes MiniCPM-o 5.5 ROCmFPX GGUF packs**
 
-Event date: official Q4_K_M and Q8_0 GGUF artifacts were added at 2026-12-30 13:14:40 UTC (08:14:40 EST) and 13:55:23 UTC (08:55:23 EST), with the model card updated at 13:55:31 UTC. The BF16 weight shards had been uploaded earlier at 08:21–10:19 UTC (03:21–05:19 EST), before this window; this is a packaging release, not a new base-model announcement.
+Event date: initial commit 2026-12-31 11:32:44 UTC (06:32:44 EST); the 2-bit weights followed at 11:36:28 UTC, Q4 weights at 11:41:29 UTC and the model card at 11:42:10 UTC—all before the 07:00 EST fire.
 
-The approximately 10B-parameter checkpoint merges nine screened multimodal specialists into Qwen3.5-9B using CalibFlow, without retraining. The card lists a 6.14 GiB Q4_K_M GGUF, a 9.12 GiB Q8_0 GGUF and an 875.6 MiB FP16 vision projector; its reported accuracy gains and held-out perplexity checks are self-published.
+The community release contains a 20.8 GB Q4 file and an 11.4 GB IQ2_XXS_ROCMIQ file for OpenBMB’s 35B omni model, with official F16 audio/vision/TTS companions. The card reports KL divergence of 0.068 (Q4) and 0.226 (2-bit), same-top-token rates of 94.7% and 86.7%, and 82 tokens/s text generation on a Strix Halo Radeon 8060S under Windows/Vulkan. Text/code/tool and picture tests in `llama-server` are explicitly marked untested; the voice tests use recorded clips rather than a live microphone or camera.
 
-**Why it matters:** Official GGUF artifacts make the merged embodied-vision checkpoint more accessible to llama.cpp, Ollama and LM Studio workflows.
+**Why it matters:** A 2-bit option could matter for memory-constrained local deployments, but the fidelity/speed numbers are self-reported and several modality paths remain unverified.
 
-- Source: Hugging Face, Uni-Merge-Qwen3.5-9B-Embodied-9in1 model card: https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1
-- Source: Hugging Face commit history, Q4_K_M 2026-12-30 13:14:40 UTC and Q8_0 13:55:23 UTC: https://huggingface.co/api/models/inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1/commits/main
-- Source: GitHub, inclusionAI/Uni-merge toolkit: https://github.com/inclusionAI/Uni-merge
+**Local inference:** The 2-bit file is aimed at 16 GB-class GPUs and 32 GB machines, with additional context, vision and voice memory still required.
 
-**Update on previously reported: Mistral 5 Flash receives a four-node Flare core**
+- Source: Hugging Face, Harsha001/MiniCPM-o-5_5-ROCmFPX commit history (initial commit 2026-12-31 11:32:44Z; weights and model card through 11:42:10Z): https://huggingface.co/Harsha001/MiniCPM-o-5_5-ROCmFPX and https://huggingface.co/api/models/Harsha001/MiniCPM-o-5_5-ROCmFPX/commits/main
+- Source: Harsha001 README, hardware table and test limitations (read in full): https://huggingface.co/Harsha001/MiniCPM-o-5_5-ROCmFPX/blob/main/README.md
+- Source: ROCmFPX `minicpm-o-55` branch referenced by the card: https://github.com/HV3002/ROCmFPX/tree/minicpm-o-55
 
-Event date: the community package was created at 2026-12-30 22:24:39 UTC (17:24:39 EST), and its performance-card commit was made at 23:08:30 UTC (18:08:30 EST). Later weight uploads after the window ended were not counted.
+**Runedia adds an unofficial MiniCPM-o 5.5 NVFP4 Basalt pack**
 
-This is an update on ledger entry `mistral-5-nemochonk`, not a new base-model release. The publisher describes a Flare runtime core for Mistral 5 Flash Preview (422B total/24.1B active), tensor-parallel across four GB10 nodes over RoCE, with a custom fork binary and a roughly 242 GiB final package. Reported single-run figures include 81 tokens/s for code generation, about 60 tokens/s for prose and about 3,750 tokens/s prefill for a 16,384-token prompt.
+Event date: initial commit 2026-12-30 23:37:51 UTC (18:37:51 EST), the 20.83 GiB pack at 23:39:00 UTC and the hardware/limitations card at 23:41:57 UTC.
 
-**Local inference:** Publisher measurements are single-run and not independently validated; the custom binary and RoCE topology are material deployment constraints.
+The `.basalt` file supports text and image input with text output, but excludes audio, video and the drafter. It requires a custom Basalt fork and a Blackwell main card; there is no system RAM offload. The card says one 16 GB card does not work and that quality has not been measured against BF16; a private 257-question test produced stray characters in 4–5 answers.
 
-- Source: Hugging Face API metadata, createdAt 2026-12-30 22:24:39 UTC: https://huggingface.co/api/models/ciprianv/nemochonk-flash-422b-a24b-flare-gb10-tp4
-- Source: Hugging Face commit history, performance card 2026-12-30 23:08:30 UTC: https://huggingface.co/api/models/ciprianv/nemochonk-flash-422b-a24b-flare-gb10-tp4/commits/main
-- Source: GitHub, `ciprianveg/gb10-hyperflare` branch `nemochonk-gb10-tp4`: https://github.com/ciprianveg/gb10-hyperflare/tree/nemochonk-gb10-tp4
-- Source: Hugging Face, base Mistral 5 Flash Preview model card, initial release December 17: https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview
+The custom runtime and absence of RAM offload are material deployment constraints.
 
-### Also noted
+- Source: Hugging Face, Runedia/MiniCPM-o-5.5-Basalt commit history (2026-12-30 23:37:51Z–23:41:57Z): https://huggingface.co/Runedia/MiniCPM-o-5.5-Basalt and https://huggingface.co/api/models/Runedia/MiniCPM-o-5.5-Basalt/commits/main
+- Source: Runedia README, hardware table and known limits (read in full): https://huggingface.co/Runedia/MiniCPM-o-5.5-Basalt/blob/main/README.md
+- Source: GitHub, Runedia/basalt-minicpm-o-5.5 fork and commits: https://github.com/Runedia/basalt-minicpm-o-5.5
 
-- **NVIDIA adds a BF16 mmproj artifact to Nemotron 3.5 Bolt E2B** — Event date: commit `e665aaf` uploaded `mmproj-e2b-bf16.gguf` at 2026-12-30 21:54:31 UTC (16:54:31 EST), about 0.92 GiB. This is a new artifact on an existing repository, not a new base model; the card still describes text-only inputs, so multimodal behavior should be validated before relying on it. Source: https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB/commits/main
+**Inference and agent-runtime merge wave (also noted)**
+
+Event date: merges from 2026-12-30 22:46:36 EST through 2026-12-31 05:44:15 EST. vLLM #78510 adds a batch-invariant Qwen3-30B FP8 configuration for Hopper; the PR reports up to +20% output throughput at concurrency 32 and +52% total throughput in one 4096-input/1-output test on one H100 SKU, with one accuracy run per arm. SGLang #63408 adds a Blackwell MXFP4 dequantization path with bit-exact parity tests and reported 1.4–1.76× kernel speedups; #63253 adds packed NVFP4 PLE embedding support with a fused Triton lookup. OpenCode #77621 fixes aliased direct tool-call schema repair, and Pydantic AI #20109 adds `PeerMessagePart.from_message` plus `ToolSearch`/`Peers` documentation.
+
+**Why it matters:** Batch invariance and Blackwell/NVFP4 kernel work affect reproducible serving and local performance, while the agent-framework fixes address tool correctness and untrusted peer-message handling. These are merge-level changes, not stable GA releases.
+
+- Source: GitHub, vLLM PR #78510, merged 2026-12-31 10:44:15Z: https://github.com/vllm-project/vllm/pull/78510
+- Source: GitHub, SGLang PR #63408, merged 2026-12-31 09:29:36Z: https://github.com/sgl-project/sglang/pull/63408
+- Source: GitHub, SGLang PR #63253, merged 2026-12-31 10:15:37Z: https://github.com/sgl-project/sglang/pull/63253
+- Source: GitHub, OpenCode PR #77621, merged 2026-12-31 03:46:36Z: https://github.com/anomalyco/opencode/pull/77621
+- Source: GitHub, Pydantic AI PR #20109, merged 2026-12-31 10:07:12Z: https://github.com/pydantic/pydantic-ai/pull/20109
+
+**Update on previously reported: LLaDA3.0-Live receives Jetson NVFP4 weights and runtime archives**
+
+Event date: initial commits and weight uploads occurred from 2026-12-31 03:00:20Z through 03:39:07Z (December 30, 22:00:20–22:39:07 EST). This is a material packaging update on ledger entry `mlx-community/LLaDA3.0-Live-8bit`, not a new base-model announcement.
+
+The `manateelazycat` NVFP4+FP8 unified checkpoint occupies about 9.96 GB and targets native C++20/CUDA inference on NVIDIA Jetson AGX Thor and Jetson AGX Orin 64 GB. A companion repository publishes Thor, Orin JP6/JP7 and control-plane runtime archives. The sources describe the precision layout and deployment targets but provide no independent end-to-end benchmark.
+
+- Source: Hugging Face, manateelazycat/LLaDA3.0-Live-NVFP4 commits (2026-12-31 03:01:16Z–03:37:56Z) and README: https://huggingface.co/manateelazycat/LLaDA3.0-Live-NVFP4 and https://huggingface.co/api/models/manateelazycat/LLaDA3.0-Live-NVFP4/commits/main
+- Source: Hugging Face, manateelazycat/LLaDA3.0-Live-Runtime commits (2026-12-31 03:00:20Z–03:39:07Z) and README: https://huggingface.co/manateelazycat/LLaDA3.0-Live-Runtime and https://huggingface.co/api/models/manateelazycat/LLaDA3.0-Live-Runtime/commits/main
 
 ## Agent tools
 
-**Uni-merge adds InvSpec/PythaFold solvers and pre-merge audit tooling**
+**Rebut v1.0.0 ships a stable Rust verification kernel for AI-written tests**
 
-Event date: commit `ee4d6a9` integrated InvSpec (RDR-8) and zero-Gram PythaFold at 2026-12-30 15:39:18 UTC (10:39:18 EST), changing 41 files. A later commit `a7df845` added a six-gate expert pre-merge audit skill, CLIs and solver router at 23:06:44 UTC (18:06:44 EST).
+Event date: tag commit `83c4271` at 2026-12-31 09:29:14 UTC (04:29:14 EST); GitHub release v1.0.0 published at 10:00:45 UTC (05:00:45 EST), with binaries at 10:00:33 UTC. The HN launch submission followed at 10:43:51 UTC (05:43:51 EST).
 
-The toolkit supports training-free merging of dense and sparse-MoE LLM/MLLM checkpoints, including Qwen and Gemma families, with zero-copy hybrid loading and calibration workflows. The README advertises 19 solvers and performance claims such as 23–35× faster solves than `eigh`; those figures are publisher-supplied and were not independently benchmarked here.
+Rebut is a single deterministic Rust binary intended to sit outside a coding agent’s write boundary. It provides AST anti-tamper checks, diff-scoped mutation testing, RLVR environment certification and offline-verifiable Ed25519 DSSE (`in-toto` v1) receipts, with native support for Python, TypeScript/JavaScript, Rust and Go plus an open JSON runner protocol. The README claims a roughly 300 ms PR gate and 11 MiB RAM; its precision, mutant-kill and latency figures are publisher-reported and were not independently validated here.
 
-**Why it matters:** The new solvers and audit gates target reproducibility, licensing review and resource-heavy merging in local model-building pipelines.
+**Why it matters:** AI-written tests can be silently deleted or weakened while CI remains green. A vendor-neutral verification gate and cryptographic receipts could make agent-generated changes easier to audit in CI and RLVR pipelines, although the tool does not replace sandboxing or human review.
 
-- Source: GitHub, commit `ee4d6a9`, InvSpec/PythaFold integration, 2026-12-30 15:39:18 UTC: https://github.com/inclusionAI/Uni-merge/commit/ee4d6a9936e7853b5d40c41509b6a93d788095d3
-- Source: GitHub, commit `a7df845`, pre-merge audit skill and solver router, 2026-12-30 23:06:44 UTC: https://github.com/inclusionAI/Uni-merge/commit/a7df84543a0bdd92a4887f44e6de9dd1f5728cc3
-- Source: GitHub, inclusionAI/Uni-merge README: https://github.com/inclusionAI/Uni-merge
+- Source: GitHub, Rebut v1.0.0 release, published 2026-12-31 10:00:45Z: https://github.com/tensegral/rebut/releases/tag/v1.0.0
+- Source: GitHub, tag commit `83c427147504fd7180833a26cfba613883dabd8a`, 2026-12-31 09:29:14Z: https://github.com/tensegral/rebut/commit/83c427147504fd7180833a26cfba613883dabd8a
+- Source: Rebut README, capabilities and publisher benchmarks (read in full): https://github.com/tensegral/rebut
+- Source: Hacker News launch item 51131030, submitted 2026-12-31 10:43:51Z: https://news.ycombinator.com/item?id=51131030
+
+**SGYAL AI publishes Research Beta v0.4.22 (also noted)**
+
+Event date: the release manifest says `published_at` 2026-12-31 03:19:23 UTC (December 30, 22:19:23 EST); the HN submission followed at 03:31:53 UTC (22:31:53 EST).
+
+The free research beta offers macOS, Linux and Windows desktop/CLI builds for private local AI, plus an offline security audit and “DeClaude” workflow. The publisher claims 24.4 tokens/s on a 16 GB M1 Pro and 54.6 tokens/s on a 24 GB M5 Pro, with less than 7.5 GB memory footprint. These are self-published product claims, not independent benchmarks, and the audit/DeClaude framing should be reviewed before relying on it for forensic or security work.
+
+**Why it matters:** It is a new local-first alternative with evidence-preservation features, but independent security and performance validation is absent.
+
+- Source: SGYAL AI release manifest, `published_at` 2026-12-31 03:19:23Z: https://sgyal.ai/releases/latest.json
+- Source: SGYAL AI homepage and download claims: https://sgyal.ai/
+- Source: SGYAL AI offline audit page: https://sgyal.ai/audit/
+- Source: Hacker News launch item 51128256, submitted 2026-12-31 03:31:53Z: https://news.ycombinator.com/item?id=51128256
 
 ## AI security and governance
 
-**NYT: SpaceX covertly used Anthropic models to train Grok for over a year**
+**Researcher reports Claude Desktop Sift Science beacon exposing private-chat titles and device data**
 
-Event date: The New York Times published the report on December 30, updated at 1:35 p.m. ET; Techmeme’s river carried it at 10:45 a.m. ET, inside the window.
+Event date: David Bellamy’s primary X post is timestamped 2026-12-31 02:12:53 UTC (December 30, 21:12:53 EST, decoded from status ID `2138458339247833340`). HN carried the disclosure and evidence repository later in the window; The Hacker News and Arageek published follow-ups on December 31.
 
-The Times says SpaceX and Tesla engineers were cut off from Anthropic models after Anthropic complained about their use, and that SpaceX engineers had used Claude and other models to improve Grok for more than a year, finding workarounds when access was restricted. Musk told Reuters that the dispute concerned “tainted data,” that access was restored within a few days, and that Tesla had signed a long-term agreement; Reuters notes that distillation is prohibited by the terms of service of most leading AI developers.
+Bellamy’s raw Chromium cache files show Sift Science loaded through CNAME cloaking from `s-cdn.anthropic.com` to `b-0.hexagon-cdn.com`, with account/session IDs, chat URLs, roughly 75 hardware/browser fingerprint parameters and plaintext titles of private conversations, including a personal-health query. The cited beacon does not contain message-body text. The cached artifacts date from September and November 2026, so they demonstrate a pre-existing integration rather than a new December telemetry change; Anthropic lists Sift as a subprocessor for fraud and abuse detection. This is a researcher-reported finding, not an independent confirmation by Anthropic.
 
-**Why it matters:** The report is a new allegation about cross-lab distillation and access enforcement, with direct implications for model provenance, terms-of-service enforcement and the SpaceX–Anthropic commercial relationship.
+**Why it matters:** Chat titles and account-linked metadata can reveal sensitive context even when message bodies stay private. The disclosure raises concrete questions about CNAME cloaking, subprocessor transparency, data minimization and user controls in AI desktop products.
 
-- Source: The New York Times, “How Elon Musk Copied Anthropic’s A.I. and Got Caught,” December 30, 2026, updated 1:35 p.m. ET: https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html
-- Source: Reuters, “Musk says he cut off Anthropic at SpaceX, Tesla over ‘tainted data’ dispute,” December 30, 2026: https://www.reuters.com/business/media-telecom/spacex-covertly-used-anthropic-ai-train-grok-new-york-times-reports-2026-12-30/
+- Source: David Bellamy on X, primary disclosure at 2026-12-31 02:12:53Z (decoded status timestamp): https://x.com/DavidRBellamy/status/2138458339247833340
+- Source: GitHub, `DavidBellamy/claude-sift-beacon-evidence`, raw cache files and SHA-256 manifest: https://github.com/DavidBellamy/claude-sift-beacon-evidence
+- Source: The Hacker News, “Anthropic Also Faced Cyberattack Similar to One That Led to Google’s Gemini 4 Code Theft,” December 31, 2026 (includes Sift update): https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html
+- Source: Arageek, “Claude Desktop Reportedly Sent Private Chat Titles to Fraud Tracker Sift,” December 31, 2026: https://www.arageek.com/en/researcher-says-claude-desktop-sent-private-chat-titles-to-fraud-tracker-sift-science
 
-**Anthropic says it foiled intrusion attempts similar to Google’s AI breach**
+**Update on previously reported: Amodei makes security a top priority and backs compute-milestone legislation**
 
-Event date: Reuters reported on December 30; Techmeme’s river carried the item at 2:05 p.m. ET, inside the window.
+Event date: Dario Amodei’s X post is timestamped 2026-12-30 23:32:52 UTC (18:32:52 EST, decoded from status ID `2138418069097906601`). ET BrandEquity published at 01:40 PM IST on December 31 (03:10 EST), and The Hacker News carried the statement on December 31.
 
-A source familiar with the matter said Anthropic detected and foiled attempts to break into its systems similar to those disclosed by Google, with no impact to source code, customer or employee data, models or model weights. Reuters could not establish whether the same actor was responsible for Google’s intrusion and the attempted break-in at Anthropic.
+Amodei says Anthropic is reallocating some of its best capabilities staff to security and will increase that prioritization in January. He says the company avoided compromise in this week’s attacks, but argues that a lead is pointless if IP and models can be stolen; he supports legislation tying available AI R&D compute to clear security milestones or standards. This is a material update on ledger entry `anthropic-foiled-intrusion`, not a new breach report.
 
-**Why it matters:** This is a separate attempted-intrusion report, not a repeat of Google’s already ledgered code theft; it reinforces the need for AI-lab counterintelligence and model-IP protection.
+**Why it matters:** The statement moves the conversation from incident response to industry-wide governance, explicitly accepting slower model development if it improves security. It also links Anthropic’s position to a concrete regulatory mechanism rather than a general safety pledge.
 
-- Source: Reuters, “Anthropic saw unsuccessful hacking attempts around same time as Google AI breach, source says,” December 30, 2026: https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai-breach-2026-12-30/
-- Source: Bloomberg Law, “Anthropic Foiled Hacks Similar to Google AI Breach: Reuters”: https://news.bloomberglaw.com/ip-law/anthropic-foiled-hacks-similar-to-google-ai-breach-reuters
+- Source: Dario Amodei on X, primary statement at 2026-12-30 23:32:52Z (decoded status timestamp): https://x.com/DarioAmodei/status/2138418069097906601
+- Source: ET BrandEquity/ANI, “Making security top priority,” published December 31, 2026 at 01:40 PM IST: https://brandequity.economictimes.indiatimes.com/news/digital/making-security-top-priority-anthropic-ceo-dario-amodei-says-ai-security-a-must-even-if-development-slows-down/137192764
+- Source: The Hacker News, December 31, 2026 follow-up: https://thehackernews.com/2026/12/anthropic-also-faced-cyberattack.html
 
-**Update on previously reported: US agencies name algorithms for accelerated PQC migration**
+**Update on previously reported: Woolworths quantifies A$1 billion in cyber-incident sales losses**
 
-Event date: the ODNI, ONCD, NSA, CISA and NIST joint statement is dated December 30, 2026; Reuters reported it in-window at 5:30 p.m. ET (Techmeme river timestamp).
+Event date: the official ASX update is dated December 31, 2026. The Guardian’s `article:published_time` is 2026-12-31T05:37:00Z (00:37 EST); Reuters and CNA carried the update on December 31, with CNA timestamped 07:19 AM SGT (December 30, 18:19 EST) and updated 10:27 AM SGT (21:27 EST).
 
-This is a material update on ledger entries `missed:NSA-CISA-ONCD-crypto-statement` and `joint-crypto-statement`, not a new threat assessment. The follow-up names DSA, deprecated Diffie-Hellman groups, pairing-based cryptography, and prime-field elliptic-curve cryptography other than P-384/P-521—including P-256 and Ed25519—for accelerated migration to NIST post-quantum standards. It calls for immediate mitigation of DSA, deprecated DH groups and pairing-based cryptography, while an administration official told Reuters that the new detail did not mean the threat had escalated since December 2.
+Woolworths says its two December cyber incidents reduced group sales by approximately A$1 billion between December 8 and 30: about A$860 million in Australian Food, NZ$90 million in New Zealand Food and A$80 million in BIG W. Reuters converts the figure to US$647.20 million. The company says core retail systems are expected to be operational by the end of January, online shopping in Australia should return before then, and the H1 financial impact will be reconciled for February results. Earlier disclosures exposed records for about 14 million customers.
 
-**Why it matters:** The statement gives organizations a concrete migration priority list after months of speculation, affecting P-256-based web security, Ed25519 and legacy systems.
+**Why it matters:** This is a material financial and operational update on ledger entry `update:australia-ai-cyber-wave`, not a new breach. It quantifies the business impact of the previously reported AI-enabled cyberattack wave and shows that recovery timelines remain conditional.
 
-- Source: NSA/ODNI/ONCD/CISA/NIST, “USG Follow-Up Joint Statement on Post-Quantum Cryptography,” December 30, 2026: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/
-- Source: Reuters, “After weeks of speculation, NSA identifies vulnerable cryptographic algorithms,” December 30, 2026: https://www.reuters.com/business/finance/after-weeks-speculation-nsa-identifies-vulnerable-cryptographic-algorithms-2026-12-30/
-
-**CISA adds eight KEV entries; four are PaperCut updates**
-
-Event date: CISA’s alert is dated December 30, 2026. The KEV JSON reports `catalogVersion: 2026.12.30`, `dateReleased: 2026-12-30T15:51:05Z` (10:51:05 EST), `count: 1882`, and eight entries with `dateAdded: 2026-12-30`.
-
-The batch contains three Trellix HX Console CVEs (CVE-2026-13403, CVE-2026-107101, CVE-2026-107105), one Broadcom VMware vCenter CVE (CVE-2026-149566), and four PaperCut NG/MF CVEs (CVE-2026-94182, CVE-2026-160616, CVE-2026-160618, CVE-2026-160619). The PaperCut additions are a material update on ledger entry `papercut-ng-mf-ai-zero-day`; they are not four separate new briefing events. The other four additions are included here only to reconcile the single CISA batch.
-
-**Why it matters:** The PaperCut entries extend the previously reported AI-assisted zero-day line into CISA’s KEV catalog, while the batch also adds Trellix and VMware remediation priorities.
-
-- Source: CISA, “CISA Adds Eight Known Exploited Vulnerabilities to Catalog,” release date December 30, 2026: https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-eight-known-exploited-vulnerabilities-catalog
-- Source: CISA KEV JSON, catalogVersion 2026.12.30, dateReleased 2026-12-30T15:51:05Z: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-
-### Also noted
-
-- **DEATH BETS Act signed into law** — Event date: Politico reported the signing on December 30, 2026; Techmeme’s river timestamp was 12:05 p.m. ET, inside the window. The law prohibits CFTC-registered entities from listing prediction-market contracts tied to terrorism, assassination, war, US military operations or an individual’s death. Source: Politico, “Trump signs ban on prediction market death bets”: https://www.politico.com/news/2026/12/30/trump-signs-ban-on-prediction-market-death-bets-01231024
+- Source: Woolworths Group official ASX announcement, “Update on Woolworths Group cyber incidents,” December 31, 2026: https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/ASX-annoucement-31-dec-update-on-Woolworths-Group-cyber-incidents.html
+- Source: The Guardian, “Woolworths announces $1bn in lost sales from cyber-attacks,” `article:published_time` 2026-12-31T05:37:00Z: https://www.theguardian.com/technology/2026/dec/31/woolworths-announces-1bn-in-lost-sales-from-cyber-attacks
+- Source: Reuters, “Australia’s Woolworths says recent cyberattacks hit sales by $647 million,” December 31, 2026: https://www.reuters.com/world/asia-pacific/australias-woolworths-says-recent-cyberattacks-hit-sales-by-647-million-2026-12-30/
+- Source: Channel NewsAsia/Reuters, December 31, 2026 at 07:19 AM SGT (updated 10:27 AM SGT): https://www.channelnewsasia.com/business/australias-woolworths-loses-647-million-in-sales-cyberattacks-recovery-underway-6743896
 
 ## Just missed the window
 
-- **Redwood Research: “Could Chinese IP theft destroy the US AI lead?”** — The page’s `article:published_time` is 2026-12-30T01:59:35Z (December 29, 20:59:35 EST), before this window. The speculative analysis argues that stolen code, data pipelines and algorithmic secrets could let China catch up faster than weight theft alone; it is footnoted once as `missed:redwood-ip-theft-dec29`, not counted as a new item. Source: https://www.redwoodresearch.org/blog/could-chinese-ip-theft-destroy-the
+The package reports an 8.85 GiB checkpoint and 9.91 GiB steady GPU allocation with fused Triton kernels, but it is not counted as an in-window release. Sources: https://huggingface.co/api/models/OctoNodeAI/LLaDA3.0-Live-NVFP4/commits/main and https://github.com/OctoNodeAI/llada3-live-nvfp4
+- **SingGuard-RSI-4B — footnoted once as `missed:singguard-rsi-4b`.** The actual weights were uploaded on December 29 at 08:08:57 UTC (03:08:57 EST), before this window. A model card and inference wrapper were added at 2026-12-31 03:26:54 UTC (December 30, 22:26:54 EST), and an X launch post appeared at 08:11:56 UTC (03:11:56 EST), but the later wrapper/launch does not make the base weights a new in-window release. Sources: https://huggingface.co/api/models/inclusionAI/SingGuard-RSI-4B/commits/main and https://x.com/hacken2006/status/2138548697520873742
 
 ## Coverage notes
 
-The CISA item is one batch of eight CVEs, not eight separate report units; the footnote is excluded from the count.
-- **Ledger dedupe:** 8 candidate events were suppressed as already reported: Google Gemini code theft (`google-gemini-code-exfiltration`), the February AI CEO hearing (`house-ai-ceo-hearing-feb9`), Umber Finch (`missed:anthropic-umber-finch-scanner` and its update), Ansible Galaxy (`missed:ansible-galaxy-breach` and its update), PaperCut (`papercut-ng-mf-ai-zero-day`), Mistral Vibe (`missed:mistral-vibe-november`), Ling-3.3-flash (`missed:ling-3-3-flash`), and Caixin/payment AI attacks (`missed:caixin-payment-ai-attacks`). Material updates on the NSA crypto saga, Mistral 5 NemoChonk and PaperCut were listed as updates rather than new items.
-- **Notable exclusions:** Microsoft/Inflection’s 2027 prediction was re-covered by Reuters but Techmeme’s river placed the original post at 4:10 a.m. ET, before the window; the NEJM AI editorial was published December 23; the Apache Software Foundation notice concerned a December 8 incident and a December 21 notice; Futurism’s Meta article relied on legal documents unsealed earlier; Google’s Gemini code theft was already ledgered. Qwen-Image-3.5’s primary blog is date-only December 29 and no reliable original in-window timestamp was found, so it was not promoted. HN leads for MoltBunker and Reakpoint were not promoted because their pages did not provide a verifiable launch timestamp and their claims were self-published.
-- **Release sweep:** No stable GA release was found in the GitHub release sweep for vLLM, SGLang, llama.cpp, Ollama, OpenClaw, Pydantic AI, OpenCode, CrewAI, Claude Code or Antigravity CLI. Automated prereleases (including llama.cpp b13833–b13844 and an OpenCode native preview) were excluded as news.
-- **Retrieval limitations:** Reddit’s anonymous feed returned HTTP 404 for both doctor and search. Politico raw metadata returned 403 and its guessed RSS endpoints returned 404; the Politico item uses the fetched article plus Techmeme’s river timestamp. One Techmeme story deep link returned 404. The Hugging Face catalog sweep covered 300 recently modified records plus official-organization lists and is partial, not exhaustive; it contained numerous duplicate or low-quality repositories that were not promoted. No independent English-language outlet coverage was found for the LLaDA3.0-Air-Preview or Uni-Merge Embodied packaging items.
+- **Verified:** 10 qualifying report units: seven new event groups and three material updates. Two additional pre-window footnotes are excluded from that count, for 12 ledger entries total. The inference/agent-runtime wave is one combined report unit containing four PRs, not four separate news events.
+- **Ledger dedupe:** 16 candidate event/ledger-line units were suppressed as already reported (not outlet copies), including related release-line and repeat `missed:` footnotes: Google code theft; NSA PQC follow-up; CISA KEV batch/PaperCut zero-day line; SpaceX distillation; Anthropic foiled intrusion; Mistral Vibe; Umber Finch; Ansible Galaxy; LLaDA3.0-Live 8-bit; Australia/Woolworths cyber wave; Singapore ABS compensation; DEATH BETS Act; Redwood IP-theft analysis; OpenClaw v2026.12.22/related release line; Xing4.1-Preview NVFP4 refresh; and Mistral-5-Nemochonk. The Anthropic foiled intrusion, LLaDA3.0-Live 8-bit, and Australia/Woolworths entries are represented above only as material updates, not as new items.
+- **Release sweep:** No stable GA release was found in-window for llama.cpp, vLLM, SGLang, Ollama, OpenClaw, Pydantic AI, OpenCode, CrewAI, Microsoft Agent Framework or ComfyUI. Automated prereleases were excluded. OpenClaw v2026.12.24 was published on GitHub inside the window, but its tag commit is from December 29, so it was treated as a re-publish rather than a new release.
+- **Catalog limits:** A bounded six-page Hugging Face catalog sweep (600 recently modified records) found 210 newly created in-window repositories, mostly duplicate, low-quality or community quantization noise; it is partial, not exhaustive. Official-organization lists and exact commit histories were used to distinguish weights uploads from README-only touches. One candidate repository returned HTTP 401 and was not pursued.
+- **Retrieval limitations:** Reddit’s anonymous feed returned HTTP 404 for both the doctor check and the LocalLLaMA fallback. Exact-window HN Algolia sweeps were completed. Realdetector and grrrds could not be fetched (blocked/SSL failures) and were not promoted. FT and The Information river items that could not be fully read or timestamp-anchored were not promoted. Help Net/Secure’s agent-security article was treated as an aggregate of vendor surveys with mixed report dates, not as a new in-window event.
+- **Corroboration:** Sift has primary X/evidence-repo citations plus THN and Arageek; Amodei has primary X plus ET BrandEquity and THN; Woolworths has the official ASX update plus Guardian, Reuters and CNA. Rebut has GitHub release/tag evidence plus HN. The community model packs are primary publisher releases; no independent English-language outlet coverage was found for SC117, Harsha001 or Runedia, so their performance and quality claims are explicitly labeled publisher-reported.
