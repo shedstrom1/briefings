@@ -1,91 +1,118 @@
-# Cybersecurity News Briefing — 30 December 2026, 07:21 EST
+# Cybersecurity News Briefing — glib\*hit public root PoC; eight CVEs added to KEV (catch-up retry)
 
-**Window:** 2026-12-29 17:21 EST → 2026-12-30 07:21 EST (previous completed-fire ledger heading → helper `now_et`; new-items-only).  
-**TL;DR**
-- **Singapore Pools** disclosed that about **494,000 customers'** identity-verification data was accessed through its Customer Onboarding Module. The module was suspended; the company says betting accounts, passwords, balances and transactions were not compromised.
-- **Update on the previously reported NHG Health CRM breach:** NHG Health/Synapxe now says about **246,000** of the 1.1 million affected people also had Healthier SG screening, health-goal and vaccination information accessed. This is a material scope update, not a new breach.
-- **Redwood Research** published a new, explicitly speculative analysis arguing that theft of AI training intellectual property—not just model weights—could accelerate China's catch-up in months.
-- Five timestamped but **unverified** leak-site claims are listed separately below; they are not counted as confirmed breaches.
+**Window:** 2026-12-30 07:21 EST → 2026-12-30 19:51 EST (ET; new-items-only). This is the catch-up retry of the missed 17:20 edition; the window starts at the last completed-fire ledger boundary and ends at the helper's `now_et` reading.
+
+## TL;DR
+
+- **Public one-click `glib*hit` exploit released:** a new GitHub repository claims root on a calibrated Ubuntu 22.04 aarch64 build via CVE-2026-136270. This is a material update to an already reported glibc flaw, not a new CVE; the claim was not independently reproduced. **CVSS v3.1 7.8 High.**
+- **CISA added eight vulnerabilities to its Known Exploited Vulnerabilities catalog** at 10:51 EST: three Trellix HX flaws (including a CVSS v4.0 10.0 Critical chain), one Broadcom vCenter command-injection flaw, and four PaperCut flaws. The PaperCut subset is an update to the earlier PaperCut event.
+- **Zoho confirmed a customer-record breach** after social engineering of two employees. The notice says contact, billing, contract, subscription and sales/support records may have been copied; app data, credentials, payment-card numbers and bank-account numbers were not affected.
+- **Italy reported a sharp rise in confirmed-impact cyber incidents:** 1,422 from October 1 through December 28, versus 137 in the comparable 2025 period.
+- **Singapore's Maybank incident has a new root-cause update:** MAS/CSA reportedly identified authentication and second-factor weaknesses. Separately, Reuters reported that Anthropic detected and foiled intrusion attempts without evidence that models, weights or customer data were stolen.
 
 ## Vulnerabilities and patches
 
-**No new in-window CVE or urgent patch was verified.**
+### **Public one-click `glib*hit` root PoC targets specific Ubuntu 22.04 builds**
 
-CISA's 29 December alert for four KEV additions—CVE-2026-161211, CVE-2026-52728, CVE-2020-15175 and CVE-2026-149358—was already in the job ledger and is suppressed as a repeat. BunkerBuster, the ASUS touchpad-driver notice and the Roblox allegation were pre-window disclosures or re-covers, not counted as new events.
+**Event date:** 2026-12-30. GitHub repository `0xSalik/glibchit` was created at **17:32:45 UTC (12:32:45 EST)**; its initial commit was **17:37:50 UTC (12:37:50 EST)** and the repository was updated at **19:40:05 UTC (14:40:05 EST)**, all inside the window.
+
+The repository publishes `oneclick.py` and `exploit.py` for **CVE-2026-136270 / GLIBC-SA-2026-0033**. Its README claims a working local-root exploit on a calibrated Ubuntu 22.04 LTS **aarch64** system with glibc `2.35-0ubuntu3.15` and util-linux `2.37.2`, including a reported root result after 1,985 attempts in 7.18 seconds. That is the author's claim, not an independent validation; the repository specifically requires a German translation catalog and names the affected package versions, so it should not be generalized to every Linux installation.
+
+**Severity:** CVE record **CVSS v3.1 7.8 High**. **Why it matters:** a public one-click local-privilege-escalation path lowers the barrier on unpatched systems, but this is an exploit release on a previously disclosed CVE—not evidence of new active exploitation. **Action:** install the glibc fix containing commit `360590d3`; for Ubuntu 22.04, the repository states `2.35-0ubuntu3.19` or later is fixed (`3.20` is also mentioned as available). Do not run untrusted PoC code in production or downgrade glibc to reproduce it; use an authorized, isolated lab if testing is necessary.
+
+**Sources:**
+- GitHub repository and README, created **2026-12-30T17:32:45Z**: https://github.com/0xSalik/glibchit and repository metadata: https://api.github.com/repos/0xSalik/glibchit
+- Initial commit metadata, **2026-12-30T17:37:50Z**: https://api.github.com/repos/0xSalik/glibchit/commits?per_page=10
+- Hacker News submission, **2026-12-30T21:56:54Z (16:56:54 EST)**, “Working PoC for Glib\*Hit”: https://news.ycombinator.com/item?id=51125024
+- Original CVE record, published **2026-12-08T17:48:26Z**, CVSS v3.1 7.8 High: https://cveawg.mitre.org/api/cve/CVE-2026-136270
+- Original Wakefield research background (updated Dec 29; earlier phase): https://wakefield.co/research/glibc-local-privilege-escalation
+
+### **CISA added eight actively exploited flaws to KEV; patching and compromise checks are urgent**
+
+**Event date:** 2026-12-30. CISA's KEV JSON reports `catalogVersion: 2026.12.30`, `dateReleased: 2026-12-30T15:51:05Z (10:51:05 EST)`, and `count: 1882`.
+
+- **Trellix HX Console — CVE-2026-13403, CVE-2026-107101, CVE-2026-107105.** Published ratings are **CVSS v4.0 10.0 Critical, 9.2 Critical and 9.2 Critical**, respectively. Trellix describes a chained SSRF and authentication-bypass path capable of enabling unauthenticated arbitrary command execution/file upload on affected HX deployments. The earlier vendor disclosures and hotfixes predate this window; the new event is the Dec 30 KEV addition. Trellix says to install the latest Security Content (`999.108`/`999.208`, or the model-specific later variant), restrict WebUI/SSH and internet exposure, hunt the published IOCs, and rotate PKI keys/redeploy agents where compromise is suspected.
+- **Broadcom VMware vCenter — CVE-2026-149566.** Published rating **CVSS v3.1 7.2 High**; Broadcom labels the advisory **Important**. It is an authenticated sendmail command-injection flaw. Fixed versions are **9.1.2.0100, 9.0.2.0400 and 8.0 U3n**; Broadcom gives no workaround. The earlier advisory was published Dec 17–18; only the KEV addition is new here.
+- **PaperCut NG/MF — CVE-2026-94182, CVE-2026-160616, CVE-2026-160618, CVE-2026-160619.** Published ratings are **CVSS v4.0 9.3 Critical, 7.1 High, 5.9 Medium and 9.2 Critical**, respectively. This is an **update on the previously reported PaperCut urgent-patch event**, not a new breach. PaperCut says to upgrade to **26.0.8 or 25.0.15**, keep internet access blocked until upgraded, and check the published IOCs.
+
+**Why it matters:** CISA's KEV additions mark known exploitation, and the Trellix/PaperCut chains can turn exposed management or print infrastructure into an initial foothold. Patching does not itself remove an existing compromise. **Action:** prioritize the fixed versions and compromise assessment above; KEV due dates are in CISA's alert.
+
+**Sources:**
+- CISA alert, **2026-12-30**; KEV machine-readable release **2026-12-30T15:51:05Z**: https://www.cisa.gov/news-events/alerts/2026/12/30/cisa-adds-8-new-vulnerabilities-kev-catalog and https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+- Trellix advisory (original post Dec 14; last updated Dec 16; earlier phase): https://www.trellix.com/en-us/company/newsroom/press-releases/2026-12-14-trellix-advisory.html
+- Broadcom VMSA-2026-0038 (initial publication Dec 17; updated Dec 18; earlier phase): https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/24405
+- PaperCut bulletin (initial Dec 29; updated Dec 30; earlier phase): https://www.papercut.com/status/2026-12-30-security-incident/
+- CVE records for published scores: https://cveawg.mitre.org/api/cve/CVE-2026-13403 ; https://cveawg.mitre.org/api/cve/CVE-2026-107101 ; https://cveawg.mitre.org/api/cve/CVE-2026-107105 ; https://cveawg.mitre.org/api/cve/CVE-2026-149566 ; https://cveawg.mitre.org/api/cve/CVE-2026-94182 ; https://cveawg.mitre.org/api/cve/CVE-2026-160616 ; https://cveawg.mitre.org/api/cve/CVE-2026-160618 ; https://cveawg.mitre.org/api/cve/CVE-2026-160619
 
 ## Attacks and campaigns
 
-### **Singapore Pools discloses access to about 494,000 customers' identity data**
+### **Zoho confirms customer records were copied through employee social engineering**
 
-**Event date:** detected 26 December; publicly disclosed 29 December. CNA published at 20:08 SGT (07:08 EST); The Business Times at 18:47 SGT (05:47 EST).
+**Event date:** 2026-12-30. Zoho's security notice was published at **23:05:33 +0530 (10:05:33 EST)**.
 
-Singapore Pools said an unauthorized party accessed the Customer Onboarding Module used to verify identities when customers open or reactivate accounts at branches or through online video verification. The accessed information included names, identification numbers, residential addresses, dates of birth and nationalities, plus about 500 supporting documents. Customers verified through Singpass were not affected, and the module was suspended while investigators continue.
+Zoho says two employees were targeted through social engineering and one account copied customer records. The exposed records can include names, job titles, email addresses, phone numbers, company and mailing addresses, subscription/renewal, invoice, payment and contract details, and sales/support interactions. Zoho says app data, payment-card numbers, bank-account numbers and user credentials were not affected. A second outlet published the same disclosure at **2026-12-31T00:33:15Z (19:33:15 EST)**, still inside the window.
 
-**Why it matters:** identity-verification records can enable targeted impersonation and phishing even when financial accounts remain intact. The company says there is no evidence of unauthorized betting or financial transactions and that its betting systems continue to operate normally.
+**Severity:** Not specified by source. **Why it matters:** the notice identifies real invoice, renewal and contact data, creating a credible targeted payment-phishing and supplier-impersonation risk even without credential theft. **Action:** verify payment requests through known contacts, ignore suspicious communications, and use Zoho's breach-notification channel (`breach-notification@zohocorp.com`) or its published regional support numbers rather than links in the message.
 
-**Action:** Singapore Pools will email affected customers on 30 December and says customers who receive no notification need take no action. It will not notify customers by phone or SMS or seek personal details during notification; concerns should go through official customer-service channels.
+**Sources:**
+- Zoho primary notice, published **2026-12-30T23:05:33+0530**: https://www.zoho.com/security/response/2026-12-zoho-security-incident/
+- SecurityOnline second report, published **2026-12-31T00:33:15Z**: https://securityonline.info/zoho-data-breach/
+- Softoholic second report, updated **2026-12-30T20:58:28Z**: https://softoholic.com/zoho-security-incident/
 
-**Severity:** Not specified by source.
+### **Update on previously reported Maybank Singapore incident: authentication weaknesses identified**
 
-Source: Channel NewsAsia, “About 494,000 Singapore Pools users’ data compromised in cybersecurity incident,” 29 Dec 2026 20:08 SGT (07:08 EST; updated 30 Dec 09:17 SGT), https://www.channelnewsasia.com/singapore/singapore-pools-cybersecurity-data-leak-6741356  
-Source: The Business Times, “Singapore Pools, Endowus among latest to be hit by cyberattacks,” 29 Dec 2026 18:47 SGT (05:47 EST), https://www.businesstimes.com.sg/singapore/singapore-pools-endowus-among-latest-be-hit-cyberattacks
+**Ledger reference:** `maybank-singapore-unauthorized-transfers` (Dec 28 edition). **Event date:** 2026-12-30.
 
-### **Update on previously reported: NHG Health CRM breach adds Healthier SG data scope**
+Reuters reports that MAS and the Cyber Security Agency of Singapore identified a weakness in Maybank's consumer internet-banking authentication process and another weakness that could bypass second-factor authentication. The earlier incident affected about **1,160 customers** and **138 unauthorized transfers totaling S$227,000**; Maybank2u remains suspended while the bank says both vulnerabilities have been addressed. MAS/CSA checks at other major lenders reportedly found no similar vulnerabilities.
 
-**Ledger reference:** `nhg-health-crm-breach` (24 December edition).  
-**Event date:** original intrusion detected 22 December with access dating to August–September; material update announced 30 December at 17:00 SGT (04:00 EST).
+**Severity:** Not specified by source. **Why it matters:** this is a material root-cause update to the earlier incident, showing an authentication control failure rather than only a phishing lead. **Action:** Maybank says the platform remains suspended and the weaknesses are addressed; customers should use official channels and verify any payment or account-change requests independently.
 
-NHG Health and Synapxe said about **246,000** of the approximately 1.1 million people affected by the CRM incident also had Healthier SG information accessed. The newly identified data includes blood-pressure, blood-glucose and cholesterol readings, health goals and exercise or weight-management plans, and vaccination information. This supplements the previously reported names, contact details, NRIC numbers, ages and administrative chronic-condition codes; clinical medical records, credit-card details and banking information were held separately and were not accessed.
+**Sources:**
+- Reuters, **2026-12-30**; Reuters Asia social posts at **2026-12-30T18:00:45Z (13:00:45 EST)** and **2026-12-30T20:40:14Z (15:40:14 EST)**: https://www.reuters.com/legal/government/maybank-singap/
+- 933theDrive syndication, published **2026-12-30T15:58:55Z (10:58:55 EST)**, modified **2026-12-30T17:28:21Z (12:28:21 EST)**: https://www.933thedrive.com/2026/12/30/maybank-singapore-cyberattack-caused-by-authentication-flaws-central-bank-says/
 
-**Why it matters:** the update expands the affected dataset beyond administrative CRM fields into preventive-care screening and vaccination records, increasing the potential for identity fraud and highly targeted phishing. Further investigation linked the unauthorized access to overseas IP addresses misusing a legitimate session key associated with a vendor service. This is an update to the earlier ledgered event, not a separately counted breach.
+### **Reuters exclusive: Anthropic says it foiled intrusion attempts**
 
-**Action:** NHG Health is contacting the 246,000 affected individuals. The published contact for questions or concerns is `crmfeedback@nhghealth.com.sg`; recipients should verify unexpected communications through official channels.
+**Event date:** 2026-12-30. A syndicated copy was published at **2026-12-30T18:36:33Z (13:36:33 EST)**, and the HN submission appeared at **19:32:25Z (14:32:25 EST)**.
 
-**Severity:** Not specified by source.
+A source familiar with the matter told Reuters that Anthropic detected and foiled attempts to break into its systems, similar to the code theft Google described around December 24–25. Reuters says there was no indication that anything was stolen and no reported impact to Anthropic's source code, customer or employee data, models or weights; Reuters could not establish that the same actor was involved. Anthropic had not commented publicly when the report was published.
 
-Source: The Business Times, “NHG Health data breach: 246,000 individuals also had Healthier SG information accessed,” published 24 Dec 2026 16:13 SGT; updated 30 Dec 2026 17:00 SGT (04:00 EST), https://www.businesstimes.com.sg/companies-markets/nhg-health-data-breach-246000-individuals-also-had-healthier-sg-information-accessed  
-Source: The Straits Times, “About 246,000 individuals had Healthier SG info leaked from NHG Health’s system,” 30 Dec 2026 17:00 SGT (04:00 EST; updated 18:46 SGT), https://www.straitstimes.com/singapore/health/about-246000-individuals-had-healthier-sg-info-leaked-from-nhg-healths-system?ref=latest-headlines  
-Source: Channel NewsAsia, “Personal data of about 1.1 million people accessed in NHG Health cyber breach,” 24 Dec 2026 15:59 SGT (updated 25 Dec 14:46 SGT), https://www.channelnewsasia.com/singapore/nhg-cybersecurity-incident-personal-data-synpaxe-6735791
+**Severity:** Not specified by source. **Why it matters:** this is an attempted-intrusion disclosure, not a confirmed Anthropic breach and not the already reported Google incident. It underscores that AI labs are being targeted for model code and intellectual property. **Action:** none stated; monitor official disclosures.
 
-### **Also noted — timestamped but unverified leak-site claims**
-
-These are criminal-group claims indexed by Ransomware.live, **not independently verified breaches**. Each victim page carries an explicit `Discovered … UTC · first seen on leak site` timestamp inside the window.
-
-- **N0n — Blue Cross and Blue Shield of Illinois:** first seen 2026-12-30 03:25 UTC (29 Dec 22:25 EST). The claim describes member and claim records, including names, dates of birth, addresses, clinical/claim details and portal credentials; operator claims are unverified.  
-  Source: https://www.ransomware.live/id/Qmx1ZSBDcm9zcyBhbmQgQmx1ZSBTaGllbGQgb2YgSWxsaW5vaXNATjBu
-- **N0n — Blue Cross and Blue Shield of Texas:** first seen 2026-12-30 00:25 UTC (29 Dec 19:25 EST). The claim describes member/contact records, claims and portal credentials; operator claims are unverified.  
-  Source: https://www.ransomware.live/id/Qmx1ZSBDcm9zcyBhbmQgQmx1ZSBTaGllbGQgb2YgVGV4YXNATjBu
-- **Red John (emerging group) — AstraZeneca:** first seen 2026-12-30 09:59 UTC (04:59 EST); the group claims 4.2 MB and enumerates field-force, meeting, doctor, CRM, leadership and legal/compliance records. Emerging-group caution applies.  
-  Source: https://www.ransomware.live/id/QXN0cmFaZW5lY2FAUmVkIEpvaG4
-- **Red John (emerging group) — Takeda:** first seen 2026-12-30 09:59 UTC (04:59 EST); the group claims 12.0 MB and enumerates doctor, personnel, CRM, leadership and legal/compliance records. Emerging-group caution applies.  
-  Source: https://www.ransomware.live/id/VGFrZWRhQFJlZCBKb2hu
-- **Red John (emerging group) — Sanofi:** first seen 2026-12-30 09:58 UTC (04:58 EST); the group claims 24.7 MB and enumerates employee, HR, CRM, leadership, legal/compliance and hospital/pharmacy-outlet records. Emerging-group caution applies.  
-  Source: https://www.ransomware.live/id/U2Fub2ZpQFJlZCBKb2hu
-
-**Why it matters:** these claims warrant monitoring and official verification, but should not be presented to readers as confirmed compromises.  
-**Action:** affected organizations should verify any claim through official incident-response and law-enforcement channels; no source-provided remediation action is available.  
-**Severity:** Not specified by source.
+**Sources:**
+- Reuters, **2026-12-30**: https://www.reuters.com/business/media-telecom/anthropic-saw-unsuccessful-hacking-attempts-around-same-time-google-ai/
+- GlobalBanking syndication, published **2026-12-30T18:36:33Z**: https://www.globalbankingandfinance.com/exclusive-anthropic-saw-unsuccessful-hacking-attempts-around/
+- Bloomberg Law second outlet: https://news.bloomberglaw.com/ip-law/anthropic-foiled-hacks-similar-to-google-ai-breach-reuters
 
 ## Defensive tools and advisories
 
-### **Redwood Research: AI training-IP theft could accelerate China's catch-up**
+### **Italy reports 1,422 confirmed-impact cyber incidents in under three months**
 
-**Event date:** published 2026-12-30T01:59:35.191Z (29 December 2026, 20:59:35 EST).
+**Event date:** 2026-12-30. Euronext's copy was published at **2026-12-30T15:37:55Z (10:37:55 EST)**; Bloomberg's report is timestamped **2026-12-30 at 3:26 PM UTC (10:26 EST)**.
 
-James Lucassen and Buck Shlegeris's new 33-minute report argues that securing model weights alone does not protect the broader training pipeline. It analyzes code, data pipelines and research insights (“algorithmic secrets”), estimating that full network access to a US developer could let a Chinese project catch up in a few months, while verbal-only leaks could leave a smaller but persistent lag. Combining IP from multiple developers (“splicing”) is estimated to add 1–3 months of progress. The authors repeatedly label the analysis speculative and uncertain; it is not evidence of a new theft or a confirmed campaign.
+Italian authorities reported **1,422 confirmed-impact cyber incidents from October 1 through December 28**, compared with **137** in the comparable 2025 period. They also reported more than **2,500 data-breach notifications since the start of November**, exceeding all of 2025, and **101 incidents between December 23–28**, versus six in the same period a year earlier. Banks, insurers, energy firms, telecom providers and IT service providers were among the targets; the government convened intelligence and cybersecurity chiefs.
 
-**Why it matters:** the report frames intellectual-property exfiltration as a distinct cyber and national-security risk beyond model-weight theft, with direct implications for AI-lab security and export controls.  
-**Action:** none stated by the source; the estimates should be treated as scenario analysis rather than measured attack results.  
-**Severity:** Not specified by source.
+**Severity:** Not specified by source. **Why it matters:** the figures show a national-scale surge and highlight third-party IT-provider concentration and AI-assisted attacks. The reporting does not support an instruction for citizens to withdraw cash. **Action:** the government called for vigilance and coordination; no specific public remediation instruction was stated.
 
-Source: Redwood Research, “Could Chinese IP theft destroy the US AI lead?”, published 2026-12-30T01:59:35.191Z (29 Dec 2026 20:59:35 EST), https://www.redwoodresearch.org/blog/could-chinese-ip-theft-destroy-the
+**Sources:**
+- Reuters, **2026-12-30**: https://www.reuters.com/legal/litigation/italy-reports-surge-cyberattacks-banks-energy-it-firms-2026-12-30/
+- Euronext copy, published **2026-12-30T15:37:55Z**: https://live.euronext.com/en/financial-news/italy-reports-surge-cyberattacks-banks-energy-and-it-firms
+- Bloomberg, **2026-12-30 at 3:26 PM UTC**: https://www.bloomberg.com/news/articles/2026-12-30/italy-warns-of-tenfold-surge-in-cyberattacks-ahead-of-election
 
-**No new defensive-tool release or CISA advisory was verified in this window.**
+### **Also noted — unverified leak-site claims (not confirmed breaches)**
+
+These are criminal-group claims indexed by Ransomware.live. Each linked victim page carries an explicit **“Discovered … UTC · first seen on leak site”** timestamp inside the window. The claims are operator-attributed and unverified; possible-duplicate and emerging-group cautions are preserved. This is a selected batch, not an exhaustive leak-site roundup, and is excluded from the confirmed-item count.
+
+- **Qilin — National Beverage:** discovered **2026-12-30 18:22 UTC (13:22 EST)**; Ransomware.live flags a possible duplicate. https://www.ransomware.live/id/TmF0aW9uYWwgQmV2ZXJhZ2VAcWlsaW4
+- **Rhysida — Waller County Sheriff Office:** discovered **2026-12-30 15:03 UTC (10:03 EST)**; the group claims extensive law-enforcement data. https://www.ransomware.live/id/V2FsbGVyIENvdW50eSBTaGVyaWZmIE9mZmljZUByaHlzaWRh
+- **Rhysida — US Conec:** discovered **2026-12-30 20:39 UTC (15:39 EST)**; the group claims **4.3 TB** including employee, customer and financial material. https://www.ransomware.live/id/VVMgQ29uZWNAcmh5c2lkYQ
+- **Payload — Dieckhoff Textilsysteme:** discovered **2026-12-30 22:52 UTC (17:52 EST)**; the group claims **50 GB**. https://www.ransomware.live/id/RGllY2tob2ZmIFRleHRpbHN5c3RlbWVAcGF5bG9hZA
+- **CuckLeaks — Openly and Sotheby's:** both discovered **2026-12-30 22:31 UTC (17:31 EST)**; Ransomware.live warns that CuckLeaks is an emerging group and the claims require caution. https://www.ransomware.live/id/T3Blbmx5QEN1Y2tMZWFrcw and https://www.ransomware.live/id/U290aGVieSdzQEN1Y2tMZWFrcw
 
 ## Coverage notes
 
-- **Verified in-window items:** 3 total — 2 new disclosures/research items (Singapore Pools and Redwood Research) and 1 material update to a previously ledgered breach (NHG Health). Separately, 5 timestamped but unverified leak-site claims are listed above and are not counted as confirmed breaches.
-- **Ledger dedupe count:** 5 event-level candidates suppressed as already reported: the CISA four-CVE KEV batch, ByteDance UI-TARS, Google Gemini code theft, Coinbase corporate-cash bug, and the long-running FinCEN BSA incident. Counting the four CISA CVEs individually gives **8 ledger items**.
-- **Other exclusions:** 17 additional candidates were excluded as pre-window re-covers or non-discrete roundups, including Ansible Galaxy, BunkerBuster, RPG Stealer, P7, Spanish Tax Agency, ASUS touchpad, Roblox, Apache ASF, Oscar Health, ezTaxReturn, Wyoming, Endowus, IHH, PhishEye, and three Help Net Security roundups. No “Just missed the window” footnote was carried.
-- **Discovery breadth:** 25+ candidates were assessed across 12+ outlets/indexes, including BleepingComputer, The Hacker News, SecurityWeek, Help Net Security, CISA, Techmeme, HN Algolia, CNA, The Business Times, The Straits Times, Bloomberg, TechPowerUp and Ransomware.live. Leading stories were read in full; secondary full articles were used where primary fetches failed.
-- **Coverage limitations:** Reddit's anonymous search/list routes returned HTTP 404 and 429, including the fallback listing. NHG's primary site returned HTTP 429 and the Synapxe hostname failed DNS resolution. The Singapore Pools primary statement URL was located in search but direct fetch was blocked; CNA and Business Times full text were used. A filtered CISA KEV page fetch returned captcha/500; the advisories index and ledger were used for the negative check.
+- **Verified count:** 6 event-level entries: 4 new disclosures/advisories (the CISA KEV batch, Zoho, Anthropic and Italy) and 2 material updates (the public glib\*hit PoC and Maybank). The CISA batch contains 8 CVEs; its four PaperCut CVEs are labeled as an update to the earlier PaperCut event and are not double-counted as new. The 5 unverified leak-site claims above are separate and are not counted as confirmed breaches.
+- **Ledger dedupe count:** 9 event-level candidates were suppressed as already reported: the PaperCut patch thread, Coinbase corporate-cash thread, Google Gemini code theft, Citrix CEM breach, Blackboard LMS incident, 1Password breach thread, ARTEX analysis, original glibc CVE-2026-136270 research, and the earlier PQC guidance thread. Where a new in-window phase qualified, it was listed only as an update (PaperCut and glibc).
+- **Other exclusions:** 17 candidates were excluded as pre-window re-covers, follow-ups, undated pages, or unverified social claims; these are tracked separately and are not added to the ledger-dedupe count. Notable examples include the Dec 21 Saxo/Xchanging notice, the Dec 29 Unit 42 SynkLoader report, the 07:00 EST PQC statement, the Dec 29 Jamf/iVerify/Group-IB advisories, and follow-ups on the weekend European bank incidents.
+- **KEV reconciliation:** catalog `2026.12.23` count **1,867** + 3 Dec 28 additions + 4 Dec 29 additions + 8 Dec 30 additions = **1,882**. The earlier additions were already ledgered and were not re-reported.
+- **Discovery and limitations:** candidates came from CISA, GitHub, BleepingComputer, The Hacker News, SecurityWeek, Help Net Security, Techmeme, Hacker News, Reuters, Bloomberg, Euronext, GlobalBanking, SecurityOnline, Softoholic, AsiaOne, WindowsForum and Ransomware.live. Reddit's search and fallback JSON endpoints returned HTTP 404 in this run; HN results were manually gated on exact `created_at` timestamps. Reuters raw metadata requests were blocked, so syndicated copies with explicit UTC timestamps were used for timing. No new defensive-tool release was promoted because the available ScoreSec page had no usable publication timestamp.
