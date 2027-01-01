@@ -1,108 +1,73 @@
-# AI Hardware & Local Models Brief — 2027-01-01 12:45 EST
+# AI Hardware & Local Models Brief — January 1, 2027 (17:45 ET)
 
-Window: 2027-01-01 07:45 → 2027-01-01 12:45 EST (previous fire → now). New-items-only; previously reported events are suppressed via the ledger.
+Window: 2027-01-01 12:45 EST → 2027-01-01 17:45 EST (previous fire → now). New-items-only; ledger-deduped against reported.md.
 
-- **llama.cpp MoE prefill kernel** landed for Q4_K/Q5_K experts, with measured gains up to +25.6% on RTX 3090 and +8.4% on DGX Spark.
-- **vLLM ROCm int4 W4A16 fast path** cut GLM-4.7-Flash TTFT to ~148–150 ms on Radeon AI PRO R9700.
-- **SGLang MAGI-2** gained NVLink EP2/EP4/EP8 direct exchange plus Blackwell refiner fast paths, with several kernel speedups above 5×.
-- **Unsloth** improved 12 GB local inference for Inkling 2 Mini and Qwen4-35B-A3B on RTX 40/50 and RTX 30 cards.
-- **New local quants**: River-1 EXLR8, Agnes 3.1 Pro NVFP4, Nemotron decision LoRA, Burg-Mantis GGUF, and Qwen3.5-2B EXL3 tiers.
-
-## AI hardware and silicon
-
-No new primary hardware announcement was verified in this window. The hardware-relevant news below is inference performance on existing GPUs: RTX 3090/4090/5090, DGX Spark GB10, Radeon AI PRO R9700, and 12 GB RTX 30/40/50 cards.
+## TL;DR
+- SGLang made Muse Glimmer 1.5's SM120 defaults FA4/CUTLASS FP4/Humming W4A16, with author-reported GSM8K throughput rising from ~742–742 tok/s to ~1,713–1,687 tok/s on one RTX 5090.
+- llama.cpp merged aligned 32-bit MXFP4 loads for CUDA MMVQ/MMq paths, targeting Blackwell-class 4-bit expert work.
+- Unsloth shipped two distinct Qwen4-35B-A3B local-inference paths for 12 GB RTX cards: one for 64 GB+ RAM prompt throughput and one for fast-CPU generation.
+- TensorRT-LLM merged a Qwen MTP row-picking change, with only a small author-reported median gain.
+- A local-agent load balancer surfaced on HN for Mac/Windows agent work.
 
 ## Inference software and benchmarks
 
-### **llama.cpp CUDA MoE MMQ kernel for Q4_K/Q5_K experts**
-Event date: 2027-01-01 11:05 ET (merged 16:05:27Z).
-A new CUDA `MUL_MAT_ID` kernel loads expert weights directly into registers, overlaps next-K loads with current MMAs, and fuses gate/up with GLU. On Qwen3.6-35B-A3B Q4_K_S, prompt throughput rose from 3,485 to 4,377 tok/s at ubatch 256 on RTX 3090 (+25.6%) and from 17,546 to 18,584 tok/s at ubatch 4096 on RTX 5090 (+5.9%); on DGX Spark, Qwen4-35B-A3B Q4_K_M rose from 2,804 to 3,042 tok/s at ubatch 2048 (+8.5%). Perplexity stayed within noise (6.894 → 6.897).
-Why it matters: MoE prefill is often weight-load bound; this kernel targets exactly that bottleneck without changing GGUF layout.
-Local inference: discrete Ampere/Blackwell and DGX Spark; Q4_K/Q5_K experts, ≥512 values/row; tested on RTX 3090/4090/5090 and DGX Spark.
-Source: GitHub ggml-org/llama.cpp PR #36297 — merged 2027-01-01T16:05:27Z — https://github.com/ggml-org/llama.cpp/pull/36297
+### SGLang: Muse Glimmer 1.5 SM120 defaults now FA4, CUTLASS FP4, and Humming W4A16
+**Event date:** 2027-01-01 (merged 20:20:08Z / 15:20 EST)
+SGLang PR #61997 changed the default backend selection for Muse Glimmer 1.5 on SM120 GPUs. The change limits automatic FA4 and Humming selection to exact SM120, preserves DGX Spark's previous Marlin setting, and handles quantization sidecars for local paths and Hub IDs. In the author's GSM8K evaluation on one RTX 5090 with real DFlash acceptance, output throughput rose from 742 to 1,713 tok/s on the full set and from 703 to 1,687 tok/s on the 200-question subset, while correctness changed by −0.23 ± 0.27 percentage points on the full set.
+**Why it matters:** This is a default-path change for a 30B local model on RTX 50-series hardware, not a one-off benchmark tweak. It also keeps explicit backend choices taking precedence.
+**Local inference:** RTX 5090 (SM120) class; DGX Spark explicitly keeps the previous automatic Marlin setting.
+Source: SGLang PR #61997, merged Jan 1, 2027 (20:20Z) — https://github.com/sgl-project/sglang/pull/61997
 
-### **vLLM ROCm int4 W4A16 group-aligned fast path**
-Event date: 2027-01-01 09:46 ET (merged 14:46:18Z).
-vLLM added a group-aligned int4 W4A16 path in `fused_moe_kernel_gptq_awq` for ROCm gfx12x/gfx1100. On Radeon AI PRO R9700 (gfx1201), kernel time fell from 1,439 µs to 637 µs at M=32 (2.26×) and from 4,655 µs to 2,604 µs at M=2048 (1.80×). Serving QuantTrio/GLM-4.7-Flash-AWQ cut median TTFT from 204–211 ms to 148–150 ms and raised concurrency-32 output from 240–249 to 331–348 tok/s.
-Why it matters: int4 MoE serving on AMD ROCm was paying repeated per-element dequantization; factoring scale/zero-point out of the K-loop is a real local-inference gain.
-Local inference: Radeon AI PRO R9700 32GB and Radeon PRO W7900 class; GLM-4.7-Flash AWQ.
-Source: GitHub vllm-project/vllm PR #74496 — merged 2027-01-01T14:46:18Z — https://github.com/vllm-project/vllm/pull/74496
+### llama.cpp: aligned 32-bit MXFP4 loads for CUDA MMVQ and MMQ
+**Event date:** 2027-01-01 (merged 19:41:07Z / 14:41 EST)
+PR #36172 replaced byte-by-byte MXFP4 loading with a shared aligned 32-bit load helper for CUDA MMVQ and MMQ paths. The change moves NVIDIA CUDA MXFP4 MMVQ to vdr=4, matching NVFP4/IQ4_XS handling, and simplifies W4A8 and Blackwell W4A4 tile loading. The author verified correctness on RTX PRO 5000 72GB Blackwell (sm_120a) and A10 (sm_86).
+**Why it matters:** MXFP4 expert loading is a common bottleneck for local MoE inference; aligned loads reduce redundant scale work without changing the quant format.
+**Local inference:** NVIDIA CUDA GPUs, including RTX PRO 5000 Blackwell and A10-class cards; AMD/HIP MXFP4 stayed at vdr=2.
+Source: llama.cpp PR #36172, merged Jan 1, 2027 (19:41Z) — https://github.com/ggml-org/llama.cpp/pull/36172
 
-### **SGLang MAGI-2 NVLink direct expert exchange and Blackwell refiner paths**
-Event date: 2027-01-01 11:16 ET (merged 16:16:33Z).
-Four MAGI-2 optimizations landed: NVLink direct EP2/EP4/EP8 exchange generalized from SM90-only, per-stream MoE workspace reuse, asymmetric Cache-DiT split-KV, and Blackwell refiner/TurboVAE fast paths. On 4×GB300, NVLink EP4 gather+scatter+MLP fell from 5.018 ms to 2.512 ms (2.00×); FA4 asymmetric split-KV fell from 0.945 ms to 0.175 ms (5.40×); refiner `qk_norm_rope` fell from 2.259 ms to 0.138 ms (16.37×). End-to-end 10s fp8 Cache-DiT latency fell from 132.66s to 130.86s, and 5s speech from 43.46s to 40.65s.
-Why it matters: MAGI-2 is a large diffusion/video model; direct NVLink expert exchange plus Blackwell JIT unlocks change multi-GPU diffusion serving.
-Local inference: 4×GB300 / Hopper and Blackwell SM90/SM100/SM103/SM120; multi-GPU, not single-card.
-Source: GitHub sgl-project/sglang PR #63622 — merged 2027-01-01T16:16:33Z — https://github.com/sgl-project/sglang/pull/63622
+### Unsloth: Qwen4 prompt groups for 12 GB RTX 40 cards with 64 GB+ RAM
+**Event date:** 2027-01-01 (merged 18:17:53Z / 13:17 EST)
+PR #29573 extends a Qwen4-35B-A3B UD-Q4_K_XL Studio launch for Linux systems with 64 GB or more RAM. On an RTX 4070 Ti 12 GB with PCIe 3.0 x16, prompt throughput rose from 1,751 to 2,759 tok/s at 16K tokens and from 1,959 to 2,936 tok/s at 32K tokens, with writing essentially unchanged. At least 477 MiB of graphics memory stayed free in the tested configuration.
+**Why it matters:** This is a RAM-tier-specific launch path, not a universal speedup claim; the 64 GB+ condition is central to the result.
+**Local inference:** One 12 GB RTX 40 card, PCIe 3.0 x16 or faster, Linux x86-64, 64 GB+ RAM.
+Source: Unsloth PR #29573, merged Jan 1, 2027 (18:17Z) — https://github.com/unslothai/unsloth/pull/29573
 
-### **SGLang MAGI-2 paged FA4 refiner attention on B300**
-Event date: 2027-01-01 11:42 ET (merged 16:42:24Z).
-The Preview refiner now uses paged FA4 for BF16 inference on SM103 with 16-token pages. In a 4×B300 1080p test, refiner attention fell from 67.71 ms/call (FlexAttention) to 21.09 ms/call; pipeline time fell from 52.82s to 39.73s, with 55.47 dB PSNR vs FlexAttention on the test clip.
-Why it matters: diffusion attention was a bottleneck; paged FA4 is a drop-in refiner path with no new flag.
-Local inference: 4×B300 (SM103) diffusion serving; not a single-GPU local model.
-Source: GitHub sgl-project/sglang PR #63853 — merged 2027-01-01T16:42:24Z — https://github.com/sgl-project/sglang/pull/63853
+### Unsloth: Qwen4 generation path restored for fast CPUs on 12 GB RTX 30 cards
+**Event date:** 2027-01-01 (merged 20:51:23Z / 15:51 EST)
+PR #29589 restores the processor path for fast CPUs when running Qwen4-35B-A3B UD-Q4_K_XL on a 12 GB RTX 3080 Ti with 32 GB RAM. Generation in a code chat rose from 86.4 to 109.5 tok/s, while prompt reading fell from 2,613 to 1,927 tok/s at 32K tokens. The change applies only to systems with at least 12 real cores with AVX-512 VNNI and hyper-threading.
+**Why it matters:** The trade-off is explicit: generation improves, prefill gets slower. It is a CPU-class-specific tuning decision rather than a blanket performance claim.
+**Local inference:** RTX 3080 Ti 12 GB, Ryzen 9 7900X-class fast CPU, 32 GB RAM.
+Source: Unsloth PR #29589, merged Jan 1, 2027 (20:51Z) — https://github.com/unslothai/unsloth/pull/29589
 
-### **Unsloth Inkling 2 Mini expert-cache launch on 12 GB RTX 40/50**
-Event date: 2027-01-01 12:41 ET (merged 17:41:13Z).
-Studio now reserves context memory at start and lends unused space to the expert cache, raising on-card experts from 6.0 GB to 8.1–8.3 GB. On RTX 5070, Inkling 2 Mini UD-Q3_K_XL writing rose 1.09–1.19× and prompt reading 1.11–1.20×; on RTX 4070 (PCIe 3), writing rose 1.13–1.19× and prompts 1.14–1.20×. Context stayed ~155,000 tokens.
-Why it matters: 12 GB cards are the common local-inference tier; more expert cache directly raises decode/prefill without disk offload.
-Local inference: 12 GB RTX 4070/5070 class, native Linux, UD-Q3_K_XL, PCIe 3 x16 or PCIe 4 x8.
-Source: GitHub unslothai/unsloth PR #29561 — merged 2027-01-01T17:41:13Z — https://github.com/unslothai/unsloth/pull/29561
+### Unsloth: native Windows vision training about 1.3x faster after CPU helper threads rest
+**Event date:** 2027-01-01 (merged 21:57:53Z / 16:57 EST)
+PR #29604 reduced OpenMP helper-thread spin-waiting from 200 ms to 1 ms while Unsloth prepares batches on native Windows. On an RTX 5090 with Qwen3 VL 2B in 4-bit LoRA training, median step time fell from 260 ms to 192 ms, and busy CPU cores fell from 18–19 to 1.2–1.7.
+**Why it matters:** The gain is training-side, not inference-side, and the author measured picture batches only; long text batches were unchanged.
+**Local inference:** Native Windows, NVIDIA GPU, RTX 5090 tested; picture-batch training via Trainer.train().
+Source: Unsloth PR #29604, merged Jan 1, 2027 (21:57Z) — https://github.com/unslothai/unsloth/pull/29604
 
-### **Unsloth Qwen4-35B-A3B fix for 12 GB RTX 30 PCIe 3.0**
-Event date: 2027-01-01 12:20 ET (merged 17:20:39Z).
-Studio stopped CPU-computing missing experts when the model file is mapped on 12 GB RTX 30 cards behind PCIe 3.0/4.0 x8. On RTX 3080 Ti 250W, Qwen4-35B-A3B UD-Q4_K_XL prompt throughput rose from 1,315 tok/s (8K) to 2,078 tok/s (1.58×) and from 1,390 tok/s (64K) to 2,402 tok/s (1.73×); writing rose from 79.8 to 97.7 tok/s for short texts.
-Why it matters: this removes a slow mapped-file/CPU-miss combination introduced in v0.1.945-beta.
-Local inference: RTX 3060/3080/3080 Ti/A2000 12 GB, 27 GiB+ free RAM, native Linux.
-Source: GitHub unslothai/unsloth PR #29559 — merged 2027-01-01T17:20:39Z — https://github.com/unslothai/unsloth/pull/29559
+### TensorRT-LLM: Qwen MTP row-picking merged, small author-reported gain
+**Event date:** 2027-01-01 (merged 18:27:36Z / 13:27 EST)
+PR #24957 enables compact row selection at step 0 for Qwen3-Next and Qwen3.5 MTP-Eagle by default, limited to BF16, TP=1, PP=1, CP=1, and no attention DP. The author reported +0.754% median videos/s across three paired runs, with an earlier comparison showing −0.06% and a TP2 MoE draft loop about 3.7% slower in diagnostics.
+**Why it matters:** The effect is marginal and guard-limited; this is a stability/API change more than a headline speedup.
+**Local inference:** NVIDIA TensorRT-LLM, BF16 TP1/PP1/CP1 Qwen MTP paths.
+Source: TensorRT-LLM PR #24957, merged Jan 1, 2027 (18:27Z) — https://github.com/NVIDIA/TensorRT-LLM/pull/24957
 
-## Model releases
+## Community / local tooling
 
-### **River-1 EXLR8-Discovery**
-Event date: 2027-01-01 10:32 ET (created 15:32:43Z).
-A new quantized MoE package for River-1 Base with EXLR8 format, adapter bank, and research tags (arXiv 2611.26157). The repo ships 254 landing shards plus per-layer expert banks and a `river_reader` package; storage used is ~126.6 GB.
-Why it matters: EXLR8 is a distinct expert-bank layout, not a plain GGUF; it may matter for large MoE local serving if the reader path is supported.
-Local inference: large multi-GPU / host-RAM class (126.6 GB used storage); not a 16 GB single-card model.
-Source: Hugging Face jeweled/River-1-EXLR8-Discovery — created 2027-01-01T15:32:43Z — https://huggingface.co/jeweled/River-1-EXLR8-Discovery
-
-### **Agnes 3.1 Pro NVFP4 (update on previously reported Agnes 3.1 Pro)**
-Event date: 2027-01-01 11:01 ET (created 16:01:19Z).
-A new NVFP4 quantized package for Agnes-3.1-Pro (Qwen4Exp MoE, vision, SGLang/DGX Spark/Blackwell tags). Storage used is ~87.4 GB across 139 safetensors shards.
-Why it matters: NVFP4 is the Blackwell-friendly quant tier for a large Qwen4Exp model; this is a new quant, not the base release reported Dec 31.
-Local inference: Blackwell/DGX Spark multi-GPU class; ~87.4 GB storage, not a 16 GB card.
-Source: Hugging Face sojufx/Agnes-3.1-Pro-NVFP4 — created 2027-01-01T16:01:19Z — https://huggingface.co/sojufx/Agnes-3.1-Pro-NVFP4
-
-## Community spins and quantizations
-
-### **Nemotron 3.5 Decision 8B PayDispute LoRA**
-Event date: 2027-01-01 11:31 ET (created 16:31:51Z).
-A QLoRA fine-tune of NVIDIA Nemotron 3.5 Decision 8B BF16 for payment/chargeback decisions, with PayDispute-Decision-1.0 dataset and structured-output tags. The adapter is ~358 MB.
-Why it matters: decision-model LoRAs are cheap to test locally; this one targets fintech dispute classification.
-Local inference: 8B base + ~358 MB adapter; fits 16 GB VRAM class with Q4/Q5 base.
-Source: Hugging Face quartzap1/Nemotron-3.5-Decision-8B-PayDispute-LoRA — created 2027-01-01T16:31:51Z — https://huggingface.co/quartzap1/Nemotron-3.5-Decision-8B-PayDispute-LoRA
-
-### **Burg-Mantis 4B GGUF**
-Event date: 2027-01-01 12:24 ET (created 17:24:47Z).
-A new GGUF of Burg-Mantis 4B Omni VLM (Mirage-based), Q4_K_M file 2.28 GB, 8,192 context, MIT license, with vision encoder and Ollama Modelfile.
-Why it matters: small VLM GGUFs are easy local tests; 2.28 GB fits most consumer GPUs.
-Local inference: 4B Q4_K_M, ~2.3 GB file; fits 8–16 GB VRAM.
-Source: Hugging Face ObscuroStudio/Burg-Mantis-4B-GGUF — created 2027-01-01T17:24:47Z — https://huggingface.co/ObscuroStudio/Burg-Mantis-4B-GGUF
-
-### **Qwen3.5-2B Uncensored EXL3 tiers (8.0/7.0/6.0/5.0 bpw)**
-Event date: 2027-01-01 11:54 ET (8.0bpw created 16:54:27Z; 7.0/6.0/5.0bpw created 16:49–16:52Z).
-Xylolabs published a 4-tier EXL3 ladder of Qwen3.5-2B (Apache-2.0 base, gated uncensored). The 8.0bpw package has ~3.35 GB used storage and includes accuracy-by-size and KL plots.
-Why it matters: EXL3 tiers let users trade bits for speed on small models; the 5–8 bpw range is useful for 8–16 GB cards.
-Local inference: EXL3/ExLlamaV3, 2B model; fits 8 GB VRAM class at lower bpw.
-Source: Hugging Face Xylolabs/Qwen3.5-2B-Uncensored-EXL3-8.0bpw — created 2027-01-01T16:54:27Z — https://huggingface.co/Xylolabs/Qwen3.5-2B-Uncensored-EXL3-8.0bpw
+### HN: aheno load balancer for local AI agents
+**Event date:** 2027-01-01 (HN story 20:51:59Z / 15:51 EST)
+The HN submission describes a load balancer/scheduler for local agents so multiple Claude Code/Codex-style jobs take turns rather than overheating a Mac. The GitHub README says Mac support is complete, Windows is experimental, and the tool uses less than 1% of one core while running in the background on Mac. The author notes numbers came from one 8 GB MacBook Air and that speed is not promised.
+**Why it matters:** This is a local multi-agent scheduling tool, not a model release; it addresses contention when several local agents run heavy builds/tests concurrently.
+**Local inference:** Mac primarily; Windows experimental. No GPU/VRAM requirement stated.
+Source: HN story 51152014, Jan 1, 2027 (20:51Z) — https://news.ycombinator.com/item?id=51152014; GitHub repo — https://github.com/farilyaz/ahenobarbus
 
 ## Also noted
-
-- **llama.cpp HIP/CUDA get_rows one-thread-per-value** — merged 2027-01-01T16:13:21Z for rows up to 32 values; minor kernel change. Source: https://github.com/ggml-org/llama.cpp/pull/36253
+- vLLM PR #78717 upgraded FlashInfer to 0.7.8.post1 (merged 17:58Z / 12:58 EST). Source: https://github.com/vllm-project/vllm/pull/78717
+- Ollama PR #21209 preserved chat logprobs across split thinking tags (merged 21:07Z / 16:07 EST). Source: https://github.com/ollama/ollama/pull/21209
 
 ## Coverage notes
-
-- Verified: 12 report units (11 main + 1 also-noted).
-- Ledger dedupe: 1 explicit suppression (Agnes 3.1 Pro base was already reported Dec 31; only the new NVFP4 quant is listed as an update). Other Unsloth PRs from the 07:45 fire were not re-listed.
-- HF catalog sweep was partial (lastModified pagination, expand timestamps); many minor repos were screened but not all were read in full.
-- No new primary hardware/silicon announcement was verified in-window; hardware coverage is inference performance on existing GPUs.
-- No missed-window footnotes this run.
+- Verified items: 8 (6 main + 2 also-noted).
+- Ledger dedupe: 1 candidate suppressed as already reported (MAGI-2 lastModified 14:36Z, pre-window and already in ledger).
+- r/LocalLLaMA returned HTTP 404; HF trending was used only as a lead screen, with individual API timestamps checked for candidates.
+- No hardware/silicon news verified in this 5-hour window; the verified set is inference software and local tooling.
