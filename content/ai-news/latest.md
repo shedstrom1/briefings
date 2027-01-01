@@ -1,62 +1,58 @@
-# AI News Briefing — New York RAISE Act Takes Effect
+# AI News Briefing — January 1, 2027 (12:00 ET fire)
 
-Window: 2026-12-31 17:00 EST → 2027-01-01 07:00 EST
+Window: 2027-01-01 07:00 EST → 2027-01-01 12:00 EST (previous fire → now, 5 hours).
 
-- **New York's RAISE Act takes effect Jan 1**: frontier developers must report critical safety incidents within 72 hours and publish transparency reports; six large developers (Anthropic, Google, Meta, Microsoft, OpenAI, SpaceX) already registered, per Reuters/Hochul statement.
-- **Anthropic audit pledge**: CTO Rahul Patil says Anthropic will audit data collection and vendor relationships after two privacy incidents, publish privacy principles, and cut unnecessary data collection.
-- **Datadog partner-network breach resolved**: leaked employee credentials exposed a partner API key, organization settings and user contact info; Datadog says issue remediated, other customers unaffected.
-- **Local inference engines keep shipping**: llama.cpp b13877–b13880, vLLM and SGLang main-branch commits, and five Ollama commits landed in-window (OpenCL/Adreno, KV-offload, SM120/SM110, MAGI-2 diffusion).
-
-## AI security and governance
-
-**New York RAISE Act takes effect — 72-hour critical-incident reporting**
-Event date: Jan 1, 2027 (Reuters published ~06:30 EST, Jan 1)
-
-Governor Kathy Hochul said frontier AI developers operating in New York must report critical safety incidents to a state agency within 72 hours and publish transparency reports when they release new or substantially different models. A critical incident is narrowly defined — theft/tampering with model weights causing death or injury, loss of control causing death or injury, harm from a catastrophic risk (death/serious injury of >50 people or >$1B damage), or a model deceiving its developer to evade controls. Developers above $500M annual revenue must publish safety frameworks and file quarterly catastrophic-risk assessments. Reuters lists Anthropic, Alphabet/Google, Meta, Microsoft, OpenAI and SpaceX as already registered. First-violation penalties reach $1M, later violations $3M.
-
-Why it matters: This is the first US state regime forcing timely, public incident reporting from frontier labs, shifting from voluntary safety pledges to enforceable deadlines. CASRAI's Dec 31 analysis found the public list must include developer names, while incident reports and quarterly risk summaries stay exempt from public-records law — transparency on who filed, opacity on what happened.
-
-Source: Reuters, "New York's AI safety law takes effect, requiring developers to report critical incidents within 72 hours", Jan 1, 2027 (published ~06:30 EST), https://www.reuters.com/legal/litigation/new-yorks-ai-safety-law-takes-effect-requiring-developers-report-critical-2027-01-01/
-Source: CASRAI, "New York says four of 'big six' AI firms have registered under its safety law", Dec 31, 2026, https://casrai.org/news/new-york-raise-act-four-of-six-ai-firms-registered-list-names-january-2027/
-
-**Anthropic pledges data/vender audit after two privacy incidents**
-Event date: Jan 1, 2027 (Reuters published ~02:45 EST, Jan 1; Patil post Thursday Dec 31)
-
-CTO Rahul Patil posted that Anthropic found mistakes reviewing user-privacy practices and anti-fraud systems, apologized for handling and delays in informing users, and will audit data collection practices and vendor relationships, publish privacy principles, eliminate unnecessary data collection and add staffing/infrastructure. Reuters frames it against Google's Gemini code theft and Mistral's separate incident this week.
-
-Why it matters: A public audit commitment is a stronger signal than a vague apology — if Anthropic publishes vendor-review findings, it sets a template other labs may copy. The unspecified nature of the two incidents limits assessment until principles/findings appear.
-
-Source: Reuters, "Anthropic to audit data practices, vendor ties after privacy incidents", Jan 1, 2027 (published ~02:45 EST), https://www.reuters.com/business/anthropic-audit-data-practices-vendor-ties-after-privacy-incidents-2027-01-01/
-
-**Datadog resolves partner-network breach from leaked employee credentials**
-Event date: Dec 31, 2026 (Reuters published ~18:45 EST, Dec 31; updated ~22:45 EST)
-
-Datadog said an employee's leaked credentials led an unauthorized party to use a stored application key to access a partner's API keys, organization settings and user contact information via the Datadog Partner Network. The company said the issue was identified and remediated and other systems/customers remain unaffected; The Information first reported it from a partner security notice.
-
-Why it matters: A single leaked credential reaching partner API keys shows why least-privilege, short-lived keys and partner-network segmentation matter — especially as AI agents multiply stored keys across vendors. No customer impact is claimed, but the partner exposure is the risk.
-
-Source: Reuters, "Cybersecurity firm Datadog says partner network issue resolved after leaked employee credentials", Dec 31, 2026 (published ~18:45 EST), https://www.reuters.com/technology/hackers-breached-datadog-system-accessed-partner-data-information-reports-2026-12-31/
+## TL;DR
+- **44 AI laws took effect across 13 states on January 1** — Colorado's replacement ADMT law and Chatbot Safety Act, plus Illinois's frontier-developer disclosure regime, joined New York's RAISE Act reported at the 07:00 fire.
+- **llama.cpp shipped four builds in-window** (b13882–b13885, published 09:06–09:56 ET), with CUDA MoE and Flash Attention fixes; SGLang merged 12 PRs and vLLM 2 PRs in the same window.
+- **Two new local/open-weight releases landed on Hugging Face** in the window: a 12.8M-parameter prompt-injection detector (11:58 ET) and ONNX-quantized TinyASR packs down to ~48–49 MB int4 (11:54 ET).
 
 ## Models and local inference
 
-**Local inference engine wave: llama.cpp, vLLM, SGLang, Ollama**
-Event date: Jan 1, 2027 (commits/releases 00:12–11:56 UTC, Jan 1 = 19:12–06:56 EST)
+**llama.cpp b13882–b13885 — four builds in-window**
+Event date: 2027-01-01 (published 14:06–14:56 UTC / 09:06–09:56 EST). No b13881 release existed; the four prerelease tags were published in sequence. In-window merged PRs included CUDA MoE kernels for Q4_K/Q5_K experts, Q8_1 tile scales in FP32, Vulkan split-k matmul on Intel Xe2, and a WebGPU Flash Attention f16-overflow fix. This is the routine local-inference cadence, not a feature release.
+*Why it matters:* MoE kernel and Flash Attention fixes affect decode speed and stability on consumer GPUs, including Blackwell-class hardware.
+*Local inference:* Directly relevant — llama.cpp is the primary CPU/consumer-GPU engine; these builds are the ones local users pull.
+Source: GitHub releases, published_at 2027-01-01T14:06:00Z–14:56:25Z — https://github.com/ggml-org/llama.cpp/releases
 
-llama.cpp shipped b13877 (02:49 UTC), b13879 (03:09 UTC) and b13880 (04:15 UTC), including OpenCL Adreno q4_0 GEMM parent-buffer fix (#36357), per-topology graph arenas (#31156), UTF-8 kernel embedding (#36367) and GQA-2 flash-attention decode speedup (#36408). vLLM landed at least 10 main-branch commits in-window — KV-offload batching/backpressure fixes (#79362, #78797, #78591, #78508), SM110/Thor gating (#76913) and MRV2 CUDA-graph shape matching (#78041). SGLang landed at least 10 — MAGI-2 diffusion FP8 Ulysses fixes (#55917), Inkling-2 MXFP8 KV cache (#63369), SM120 CuTe-DSL BF16 GEMM (#63734) and Qwen3.5 fused Q/K norm kernel (#47779). Ollama added five commits including agent tool-result retention (#21166) and macOS Move-to-Applications upgrade fix (#21183). Pydantic AI had no in-window commits.
+**SGLang 12 merges + vLLM 2 merges — inference engine wave**
+Event date: 2027-01-01 (merged 12:00–17:00 UTC / 07:00–12:00 EST). SGLang merges included MAGI-2 diffusion refiner attention on B300, NVLink EP2/4/8 MoE workspace reuse, Step3-VL/Kimi-K2.5 prefix fixes, and gpt-oss FA4 attention on SM120. vLLM merged GC refreeze for clean shutdown and a ROCm int4 W4A16 fused-MoE fast path. Ollama had no new release in-window (latest v0.40.26 was Dec 24).
+*Why it matters:* Diffusion and MoE serving performance is where most of the in-window work landed; no model release, only engine improvements.
+Source: GitHub merged-PR search, 2027-01-01T12:00:00Z–17:00:00Z — https://github.com/search?q=repo%3Asgl-project%2Fsglang+is%3Apr+is%3Amerged+merged%3A2027-01-01T12%3A00%3A00Z..2027-01-01T17%3A00%3A00Z&type=pullrequests and https://github.com/search?q=repo%3Avllm-project%2Fvllm+is%3Apr+is%3Amerged+merged%3A2027-01-01T12%3A00%3A00Z..2027-01-01T17%3A00%3A00Z&type=pullrequests
 
-Local inference: Sources support practical local-inference relevance — llama.cpp OpenCL/Adreno and vLLM SM110/Thor gating, SGLang SM120/Inkling-2 MXFP8 paths. No new frontier open-weight release was verified in-window (Grok 5 / River-1-Base disclosures predate the window; see footnotes).
+**litetune/tinyasr-onnx — ONNX TinyASR packs, int4 down to ~48–49 MB**
+Event date: 2027-01-01 (createdAt 16:54:51 UTC / 11:54 EST). Converts Telegram's TinyASR (Apache-2.0) into ONNX Runtime packs for CPU and WebGPU, in fp32/fp16/int8/int4. The en-ru-uk int4 CPU pack is 49 MB and the Korean int4 pack 48 MB; clips up to 30 seconds at 16 kHz, no WER clearly higher than the original in the author's tests.
+*Why it matters:* Speech transcription that runs entirely on-device at phone-sized weights, useful for offline voice tools.
+*Local inference:* CPU and WebGPU variants — no server needed.
+Source: Hugging Face API createdAt 2027-01-01T16:54:51.000Z — https://huggingface.co/litetune/tinyasr-onnx
 
-Source: GitHub, ggml-org/llama.cpp releases b13877/b13879/b13880, Jan 1, 2027, https://github.com/ggml-org/llama.cpp/releases
-Source: GitHub, vllm-project/vllm commits since 2026-12-31T22:00Z, Jan 1, 2027, https://github.com/vllm-project/vllm/commits
-Source: GitHub, sgl-project/sglang commits since 2026-12-31T22:00Z, Jan 1, 2027, https://github.com/sgl-project/sglang/commits
-Source: GitHub, ollama/ollama commits since 2026-12-31T22:00Z, Jan 1, 2027, https://github.com/ollama/ollama/commits
+## Agent tools
+
+**shivavinodkumar/injection-detector — beta prompt-injection classifier**
+Event date: 2027-01-01 (createdAt 16:58:22 UTC / 11:58 EST). A 12.8M-parameter BERT-based model (Apache 2.0) that flags hidden commands in emails, web pages and documents. On a held-out Agent Injection Twins test (3,000 pairs): 89.5% catch rate on English attacks with 0.4% false flags, but only 56.4% on other languages and 30.5% on BIPIA-style ordinary-looking requests. A ~9 MB browser build runs locally.
+*Why it matters:* A small, local first-line filter for agent inputs — explicitly a beta, not a sole protection.
+Source: Hugging Face API createdAt 2027-01-01T16:58:22.000Z — https://huggingface.co/shivavinodkumar/injection-detector
+
+## AI security and governance
+
+**Colorado ADMT + Chatbot Safety Act take effect January 1**
+Event date: 2027-01-01 (effective date). SB 26-189 repeals and reenacts Colorado's automated decision-making technology law: developers/deployers of ADMT used in consequential decisions must provide technical documentation and adverse-decision notice/correction rights, with final AG rules filed Dec 9, 2026. HB 26-1263 (Chatbot Safety Act, signed July 1, 2026) requires conversational-AI operators to disclose AI identity, estimate user age, protect teen users, and run suicide/self-harm response protocols.
+*Why it matters:* Colorado is the first state to replace its 2024 ADMT regime with enforceable rules on both decision systems and chatbots.
+Source: Colorado Attorney General — https://coag.gov/ai/ (law effective January 1, 2027; final rules filed Dec 9, 2026)
+
+**Illinois Artificial Intelligence Safety Measures Act takes effect January 1**
+Event date: 2027-01-01 (effective date). Beginning January 1, large frontier developers operating in Illinois must have a current disclosure statement on file with IEMA-OHS (430 ILCS 185/18), renewed annually or on ownership transfer or material change. Registered entities receive reporting instructions; the agency is building intake mechanisms.
+*Why it matters:* A second frontier-developer regime alongside New York's RAISE Act, focused on disclosure rather than incident reporting in this first phase.
+Source: IEMA-OHS — https://iemaohs.illinois.gov/hs/ai-safety-measures-act.html (law goes into effect January 1, 2027)
+
+## Also noted
+- The 44-law wave was catalogued as 44 laws across 13 states (California 24, New York 4, Colorado 3), with Illinois SB 315 and New York RAISE both imposing 72-hour critical-safety-incident reporting for >10^26-FLOP frontier models. (AIFOD, Dec 31, 2026; AI Laws by State, accessed Jan 1, 2027 — https://af.net/realtime/44-ai-laws-take-effect-across-13-us-states-on-january-1/)
 
 ## Just missed the window
-
-- **Grok 5 beta** — Musk X post 01:01 UTC Dec 31 (20:01 EST Dec 30) preceded the window; SpaceXSI page dated Dec 31. https://spacexsi.com/news/grok-5
-- **River-1-Base** — HF "Initial release" commit 12:30 UTC Dec 31 (07:30 EST), pre-window; license-only commits followed in-window. https://river.ai/river-1-base
-- **Virginia cyber emergency** — Reuters published ~15:50 EST Dec 31, pre-window. https://www.reuters.com/legal/government/virginia-governor-declares-state-emergency-response-escalating-cyber-threats-2026-12-31/
+- **Nvidia to buy AI21 Labs for $3B** — Reuters reported Dec 30, 2025; HN surfaced it 07:23 ET today, after the original disclosure. Not counted.
 
 ## Coverage notes
-
-Verified: 4 items (NY RAISE Act, Anthropic audit, Datadog breach, local-inference engine wave). Ledger dedupe: 2 candidates suppressed as already reported / pre-window — Agnes 3.1 Flash/Pro (ledger missed:agnes-3-1, Dec 31 12:23 fire) and Xing4.1-Flash (ledger missed:xing4-1-flash). Grok 5 / River-1-Base were not previously footnoted, so footnoted once here. Dead ends: CASRAI Dec 31 analyses were date-only with no time anchor for the 14-hour window; NSA joint-statement coverage was Dec 30 and already in the Dec 30 19:51 ledger. No new frontier open-weight release was verified in-window.
+- Verified items: 6 (4 lead/also-noted units + 2 HF releases; counting unit = one entry per event).
+- Ledger dedupe: candidates suppressed as already reported = 0 new suppressions this fire; the Nvidia AI21 story was already footnoted in prior coverage patterns and is listed once here as missed. No ledger entries were re-listed.
+- Dead ends: Amazon Ergo (Dec 1), SkyCUA (end of December), Meta Stem Fission (Dec 26), Videoo rollout (Dec 31) — all pre-window originals. Hugging Face's newest-50 list was dominated by obscure community repos created 16:48–17:03 UTC; only two were substantive enough to verify and cite.
+- Indexes used: GitHub releases/merged-PR search, Hugging Face API (createdAt), HN Algolia, multi-angle web search (5+ outlets).
