@@ -1,172 +1,108 @@
-# AI Hardware & Local Models Brief — January 1, 2027
+# AI Hardware & Local Models Brief — 2027-01-01 12:45 EST
 
-Window: December 31, 2026 17:45 EST → January 1, 2027 07:45 EST (14-hour window; previous fire 17:45 → this fire 07:45).
+Window: 2027-01-01 07:45 → 2027-01-01 12:45 EST (previous fire → now). New-items-only; previously reported events are suppressed via the ledger.
 
-- **Unsloth Studio launch tuning landed for small-card local inference**: NemoChonk-Nano-95B on 10–12 GB NVIDIA cards gained up to 2.8× decode and 3.7–4.2× prompt-read speed; Qwen4-35B-A3B on a 12 GB card in a 32 GB PC gained a 65,536-token Auto context (from 32,768), and Muse Glimmer gained longer context on 24 GB RTX 40 cards and ~1.2× decode on an RTX 5090.
-- **Blackwell diffusion work merged in SGLang**: SM120 CuTe-DSL persistent BF16 GEMM/Linear+GELU paths for Wan models, and direct Hugging Face loading for MAGI-2 Base checkpoints and companion codecs.
-- **Hardware gates widened**: vLLM admitted NVIDIA Thor (sm_110) into SM100-family builds and runtime gates; llama.cpp increased Vulkan matmul split-k on Intel Xe2; TensorRT-LLM added Mistral 5 Flash checkpoint plumbing.
-- **New local packs**: ThaiLLM-30B fine-tune, Muse Glimmer 1.5 30B oQ2h trellis pack (13.30 GiB, Apple Silicon/oMLX only), and Z-Image Base GGUF conversion for stable-diffusion.cpp.
+- **llama.cpp MoE prefill kernel** landed for Q4_K/Q5_K experts, with measured gains up to +25.6% on RTX 3090 and +8.4% on DGX Spark.
+- **vLLM ROCm int4 W4A16 fast path** cut GLM-4.7-Flash TTFT to ~148–150 ms on Radeon AI PRO R9700.
+- **SGLang MAGI-2** gained NVLink EP2/EP4/EP8 direct exchange plus Blackwell refiner fast paths, with several kernel speedups above 5×.
+- **Unsloth** improved 12 GB local inference for Inkling 2 Mini and Qwen4-35B-A3B on RTX 40/50 and RTX 30 cards.
+- **New local quants**: River-1 EXLR8, Agnes 3.1 Pro NVFP4, Nemotron decision LoRA, Burg-Mantis GGUF, and Qwen3.5-2B EXL3 tiers.
 
 ## AI hardware and silicon
 
-### NVIDIA Thor (sm_110) admitted to vLLM SM100-family gates
-**Event date:** January 1, 2027 (merged 03:11 EST / 08:11 UTC).
-
-vLLM merged support admitting sm_110 (Thor) into SM100-family build and runtime gates, porting prior sm_110 admission onto current main. The change adds CUDA 13.0 arch keys for DeepGEMM/FlashMLA, fixes a non-portable cluster-16 gate in cooperative_topk.cu (sm_110 caps clusters below 16 CTAs), and adds sm_101a (Thor's pre-CUDA-13 name) to CUDA 12.9 builds. Live validation was reported on an NVIDIA DGX Thor with CUDA 13.2: health/model endpoints returned 200 and needle retrieval at 4K/16K succeeded.
-
-**Why it matters:** Thor-class devices become first-class vLLM targets rather than requiring aliasing or falling back to generic paths, which matters for local/small-cluster Blackwell-adjacent hardware.
-
-**Local inference:** DGX Thor / SM110-class NVIDIA hardware; requires FlashMLA sm110a runtime admission. No VRAM figure was stated in the PR.
-
-Source: vLLM PR #76913, merged Jan 1, 2027 08:11 UTC — https://github.com/vllm-project/vllm/pull/76913
-
-### llama.cpp: more Vulkan matmul split-k on Intel Xe2
-**Event date:** January 1, 2027 (merged 07:27 EST / 12:27 UTC).
-
-llama.cpp merged a Vulkan matmul split-k heuristic change for Intel devices with coopmat, scaling by subgroup count as flash attention already does. On an Arc Pro B70 (Xe2), Qwen4-35B-A3B Q4_K_M pp512 rose from 3,283 to 3,440 tok/s; Qwen3.8-27B Q4_K_M was within noise (1,139→1,143 tok/s). Individual MUL_MAT operations improved substantially on Xe2 in several bf16/q6_K shapes, while Arc A770 (Xe1) showed no measurable pp512 change.
-
-**Why it matters:** Integrated/Intel discrete GPUs get better matmul occupancy for shapes with few output tiles, even when headline model throughput gains are modest.
-
-**Local inference:** Intel Arc Pro B70 and Arc A770-class Vulkan hardware; Qwen4/Qwen3.8 Q4_K_M tested. No price stated.
-
-Source: llama.cpp PR #36411, merged Jan 1, 2027 12:27 UTC — https://github.com/ggml-org/llama.cpp/pull/36411
-
-## Model releases
-
-### KordAI ThaiLLM-30B fine-tune
-**Event date:** January 1, 2027 (repo created 07:34 EST / 12:34 UTC).
-
-KordAI published a fine-tuned ThaiLLM-30B based on ThaiLLM/ThaiLLM-30B, described as a 31B-parameter BF16 qwen3_moe model trained with Unsloth and Hugging Face TRL. The card does not state benchmark scores or quantization tiers.
-
-**Why it matters:** A new MoE fine-tune in the Qwen3-MoE family enters the local-model ecosystem, but the lack of evaluation/quant data limits immediate local adoption.
-
-**Local inference:** BF16 safetensors, ~31B parameters — datacenter-class GPU memory for full BF16; quantization would be needed for 16–24 GB cards. No quant pack was linked on the fetched page.
-
-Source: Hugging Face, created Jan 1, 2027 12:34 UTC — https://huggingface.co/KordAI/ThaiLLM-30B
-
-## Community spins and quantizations
-
-### Muse Glimmer 1.5 30B oQ2h trellis pack (Apple Silicon)
-**Event date:** December 31, 2026 (repo created 20:59 EST / Jan 1, 2027 01:59 UTC).
-
-pier0u published Muse-Glimmer-1.5-30B-oQ2h, a pure-trellis oQh level-2 quantization of Meta's Muse-Glimmer-1.5-30B. The pack is 13.30 GiB in 4 shards, measured at 2.838 bpw, with vision tower/adapter/projection kept in bfloat16. Author-reported decode at 16k low was 26.2 tok/s across three reps, with held-out KL 0.0379 and top-1 92.6%. It requires oMLX v0.8.10.dev2 or later and is Metal-only.
-
-**Why it matters:** This is the family's lowest-quality vision-working rung and fastest measured decode in the family, making it a speed-first Apple Silicon option rather than a quality-first one.
-
-**Local inference:** Apple Silicon only via oMLX; 13.30 GiB pack, Metal trellis kernels. No NVIDIA/CUDA support claimed.
-
-Source: Hugging Face, created Jan 1, 2027 01:59 UTC — https://huggingface.co/pier0u/Muse-Glimmer-1.5-30B-oQ2h
-
-### Z-Image Base GGUF for stable-diffusion.cpp
-**Event date:** January 1, 2027 (repo created 07:38 EST / 12:38 UTC).
-
-kascade published an unofficial GGUF conversion of Tongyi-MAI Z-Image Base (6.15B single-stream DiT). Diffusion weights are offered as Q8_0 (6.54 GB) and Q4_K (3.47 GB), with Qwen3-4B text encoder GGUFs at Q8_0 (4.27 GB) and Q4_K (2.26 GB), plus a 0.34 GB VAE. The card states that fp16-only devices need `--diffusion-fa --linear-scale 0.001953125 --attn-scale 0.001953125` to avoid white-image overflow; on Intel Arc B370 iGPU/Vulkan, Q8_0 ran 512×512 in about 113 s total.
-
-**Why it matters:** A local image model gains a ggml/stable-diffusion.cpp path, including integrated-GPU use, provided the overflow-avoidance flags are used.
-
-**Local inference:** stable-diffusion.cpp on Vulkan/CUDA/Metal/CPU; Q4_K diffusion + Q4_K encoder total about 5.73 GB before VAE. Intel Arc iGPU tested with 32 GB RAM.
-
-Source: Hugging Face, created Jan 1, 2027 12:38 UTC — https://huggingface.co/kascade/z-image-base-gguf
+No new primary hardware announcement was verified in this window. The hardware-relevant news below is inference performance on existing GPUs: RTX 3090/4090/5090, DGX Spark GB10, Radeon AI PRO R9700, and 12 GB RTX 30/40/50 cards.
 
 ## Inference software and benchmarks
 
-### Unsloth Studio: NemoChonk on 10–12 GB NVIDIA cards
-**Event date:** January 1, 2027 (merged 06:02 EST / 11:02 UTC).
+### **llama.cpp CUDA MoE MMQ kernel for Q4_K/Q5_K experts**
+Event date: 2027-01-01 11:05 ET (merged 16:05:27Z).
+A new CUDA `MUL_MAT_ID` kernel loads expert weights directly into registers, overlaps next-K loads with current MMAs, and fuses gate/up with GLU. On Qwen3.6-35B-A3B Q4_K_S, prompt throughput rose from 3,485 to 4,377 tok/s at ubatch 256 on RTX 3090 (+25.6%) and from 17,546 to 18,584 tok/s at ubatch 4096 on RTX 5090 (+5.9%); on DGX Spark, Qwen4-35B-A3B Q4_K_M rose from 2,804 to 3,042 tok/s at ubatch 2048 (+8.5%). Perplexity stayed within noise (6.894 → 6.897).
+Why it matters: MoE prefill is often weight-load bound; this kernel targets exactly that bottleneck without changing GGUF layout.
+Local inference: discrete Ampere/Blackwell and DGX Spark; Q4_K/Q5_K experts, ≥512 values/row; tested on RTX 3090/4090/5090 and DGX Spark.
+Source: GitHub ggml-org/llama.cpp PR #36297 — merged 2027-01-01T16:05:27Z — https://github.com/ggml-org/llama.cpp/pull/36297
 
-Unsloth merged a launch change that replaces the MTP drafter with an expert cache on 10 GB and lower-free-memory 12 GB NVIDIA cards under Linux. On a 10 GB-class test (RTX 3090 held at 9,872 MiB free, 64 GB RAM PC), NemoChonk-Nano-95B UD-IQ2_XXS decode rose from 35.0/28.7 to 95.9/95.6 tok/s and prompt reads from 465/474 to 1,721 tok/s at 8K. The PR reports gains up to 2.8× decode and 3.7–4.2× prompt-read speed at the same context.
+### **vLLM ROCm int4 W4A16 group-aligned fast path**
+Event date: 2027-01-01 09:46 ET (merged 14:46:18Z).
+vLLM added a group-aligned int4 W4A16 path in `fused_moe_kernel_gptq_awq` for ROCm gfx12x/gfx1100. On Radeon AI PRO R9700 (gfx1201), kernel time fell from 1,439 µs to 637 µs at M=32 (2.26×) and from 4,655 µs to 2,604 µs at M=2048 (1.80×). Serving QuantTrio/GLM-4.7-Flash-AWQ cut median TTFT from 204–211 ms to 148–150 ms and raised concurrency-32 output from 240–249 to 331–348 tok/s.
+Why it matters: int4 MoE serving on AMD ROCm was paying repeated per-element dequantization; factoring scale/zero-point out of the K-loop is a real local-inference gain.
+Local inference: Radeon AI PRO R9700 32GB and Radeon PRO W7900 class; GLM-4.7-Flash AWQ.
+Source: GitHub vllm-project/vllm PR #74496 — merged 2027-01-01T14:46:18Z — https://github.com/vllm-project/vllm/pull/74496
 
-**Why it matters:** Small-card local inference was bottlenecked by experts falling back to CPU when the drafter took VRAM; this launch restores expert-cache residency without changing context or chats.
+### **SGLang MAGI-2 NVLink direct expert exchange and Blackwell refiner paths**
+Event date: 2027-01-01 11:16 ET (merged 16:16:33Z).
+Four MAGI-2 optimizations landed: NVLink direct EP2/EP4/EP8 exchange generalized from SM90-only, per-stream MoE workspace reuse, asymmetric Cache-DiT split-KV, and Blackwell refiner/TurboVAE fast paths. On 4×GB300, NVLink EP4 gather+scatter+MLP fell from 5.018 ms to 2.512 ms (2.00×); FA4 asymmetric split-KV fell from 0.945 ms to 0.175 ms (5.40×); refiner `qk_norm_rope` fell from 2.259 ms to 0.138 ms (16.37×). End-to-end 10s fp8 Cache-DiT latency fell from 132.66s to 130.86s, and 5s speech from 43.46s to 40.65s.
+Why it matters: MAGI-2 is a large diffusion/video model; direct NVLink expert exchange plus Blackwell JIT unlocks change multi-GPU diffusion serving.
+Local inference: 4×GB300 / Hopper and Blackwell SM90/SM100/SM103/SM120; multi-GPU, not single-card.
+Source: GitHub sgl-project/sglang PR #63622 — merged 2027-01-01T16:16:33Z — https://github.com/sgl-project/sglang/pull/63622
 
-**Local inference:** 10–12 GB NVIDIA cards under Linux, ~52,000 MiB+ free RAM; UD-IQ2_XXS. Real RTX 3080 was not tested.
+### **SGLang MAGI-2 paged FA4 refiner attention on B300**
+Event date: 2027-01-01 11:42 ET (merged 16:42:24Z).
+The Preview refiner now uses paged FA4 for BF16 inference on SM103 with 16-token pages. In a 4×B300 1080p test, refiner attention fell from 67.71 ms/call (FlexAttention) to 21.09 ms/call; pipeline time fell from 52.82s to 39.73s, with 55.47 dB PSNR vs FlexAttention on the test clip.
+Why it matters: diffusion attention was a bottleneck; paged FA4 is a drop-in refiner path with no new flag.
+Local inference: 4×B300 (SM103) diffusion serving; not a single-GPU local model.
+Source: GitHub sgl-project/sglang PR #63853 — merged 2027-01-01T16:42:24Z — https://github.com/sgl-project/sglang/pull/63853
 
-Source: Unsloth PR #29442, merged Jan 1, 2027 11:02 UTC — https://github.com/unslothai/unsloth/pull/29442
+### **Unsloth Inkling 2 Mini expert-cache launch on 12 GB RTX 40/50**
+Event date: 2027-01-01 12:41 ET (merged 17:41:13Z).
+Studio now reserves context memory at start and lends unused space to the expert cache, raising on-card experts from 6.0 GB to 8.1–8.3 GB. On RTX 5070, Inkling 2 Mini UD-Q3_K_XL writing rose 1.09–1.19× and prompt reading 1.11–1.20×; on RTX 4070 (PCIe 3), writing rose 1.13–1.19× and prompts 1.14–1.20×. Context stayed ~155,000 tokens.
+Why it matters: 12 GB cards are the common local-inference tier; more expert cache directly raises decode/prefill without disk offload.
+Local inference: 12 GB RTX 4070/5070 class, native Linux, UD-Q3_K_XL, PCIe 3 x16 or PCIe 4 x8.
+Source: GitHub unslothai/unsloth PR #29561 — merged 2027-01-01T17:41:13Z — https://github.com/unslothai/unsloth/pull/29561
 
-### Unsloth Studio: Qwen4 65,536-token context on 12 GB / 32 GB
-**Event date:** January 1, 2027 (merged 06:04 EST / 11:04 UTC).
+### **Unsloth Qwen4-35B-A3B fix for 12 GB RTX 30 PCIe 3.0**
+Event date: 2027-01-01 12:20 ET (merged 17:20:39Z).
+Studio stopped CPU-computing missing experts when the model file is mapped on 12 GB RTX 30 cards behind PCIe 3.0/4.0 x8. On RTX 3080 Ti 250W, Qwen4-35B-A3B UD-Q4_K_XL prompt throughput rose from 1,315 tok/s (8K) to 2,078 tok/s (1.58×) and from 1,390 tok/s (64K) to 2,402 tok/s (1.73×); writing rose from 79.8 to 97.7 tok/s for short texts.
+Why it matters: this removes a slow mapped-file/CPU-miss combination introduced in v0.1.945-beta.
+Local inference: RTX 3060/3080/3080 Ti/A2000 12 GB, 27 GiB+ free RAM, native Linux.
+Source: GitHub unslothai/unsloth PR #29559 — merged 2027-01-01T17:20:39Z — https://github.com/unslothai/unsloth/pull/29559
 
-Unsloth merged a Linux launch change giving Qwen4-35B-A3B UD-Q4_K_XL a 65,536-token Auto context instead of 32,768 when 10,241–11,519 MiB of a 12 GB card are free in a 32 GB PC. On an RTX 3060 PCIe 3 x16 test, prompt reads were about 1.55–1.58× faster at 8K–31K; decode was 1.04–1.06× for short/8K/16K chats and 0.985× after a 31K prompt.
+## Model releases
 
-**Why it matters:** A practical context upgrade for desktop/shared-GPU 12 GB setups, with a small decode penalty at very long prompts.
+### **River-1 EXLR8-Discovery**
+Event date: 2027-01-01 10:32 ET (created 15:32:43Z).
+A new quantized MoE package for River-1 Base with EXLR8 format, adapter bank, and research tags (arXiv 2611.26157). The repo ships 254 landing shards plus per-layer expert banks and a `river_reader` package; storage used is ~126.6 GB.
+Why it matters: EXLR8 is a distinct expert-bank layout, not a plain GGUF; it may matter for large MoE local serving if the reader path is supported.
+Local inference: large multi-GPU / host-RAM class (126.6 GB used storage); not a 16 GB single-card model.
+Source: Hugging Face jeweled/River-1-EXLR8-Discovery — created 2027-01-01T15:32:43Z — https://huggingface.co/jeweled/River-1-EXLR8-Discovery
 
-**Local inference:** 12 GB NVIDIA card, 32 GB RAM PC, Linux, UD-Q4_K_XL, one chat. RTX 40/50 12 GB cards with this little free memory were not measured.
+### **Agnes 3.1 Pro NVFP4 (update on previously reported Agnes 3.1 Pro)**
+Event date: 2027-01-01 11:01 ET (created 16:01:19Z).
+A new NVFP4 quantized package for Agnes-3.1-Pro (Qwen4Exp MoE, vision, SGLang/DGX Spark/Blackwell tags). Storage used is ~87.4 GB across 139 safetensors shards.
+Why it matters: NVFP4 is the Blackwell-friendly quant tier for a large Qwen4Exp model; this is a new quant, not the base release reported Dec 31.
+Local inference: Blackwell/DGX Spark multi-GPU class; ~87.4 GB storage, not a 16 GB card.
+Source: Hugging Face sojufx/Agnes-3.1-Pro-NVFP4 — created 2027-01-01T16:01:19Z — https://huggingface.co/sojufx/Agnes-3.1-Pro-NVFP4
 
-Source: Unsloth PR #29455, merged Jan 1, 2027 11:04 UTC — https://github.com/unslothai/unsloth/pull/29455
+## Community spins and quantizations
 
-### Unsloth Studio: Muse Glimmer longer context on 24 GB RTX 40
-**Event date:** January 1, 2027 (merged 06:00 EST / 11:00 UTC).
+### **Nemotron 3.5 Decision 8B PayDispute LoRA**
+Event date: 2027-01-01 11:31 ET (created 16:31:51Z).
+A QLoRA fine-tune of NVIDIA Nemotron 3.5 Decision 8B BF16 for payment/chargeback decisions, with PayDispute-Decision-1.0 dataset and structured-output tags. The adapter is ~358 MB.
+Why it matters: decision-model LoRAs are cheap to test locally; this one targets fintech dispute classification.
+Local inference: 8B base + ~358 MB adapter; fits 16 GB VRAM class with Q4/Q5 base.
+Source: Hugging Face quartzap1/Nemotron-3.5-Decision-8B-PayDispute-LoRA — created 2027-01-01T16:31:51Z — https://huggingface.co/quartzap1/Nemotron-3.5-Decision-8B-PayDispute-LoRA
 
-Unsloth merged a launch change raising Muse Glimmer 1.5 30B UD-Q4_K_XL context on RTX 4090/RTX 4500 Ada under Linux from 193,792 to 334,592 tokens at 23,400 MiB free, and from 231,936 to 378,624 at 24,000 MiB free. Measured decode and prompt reads were essentially unchanged (0.997–1.001× single-chat writing; 1.01× at 8K/32K reads), with first-word latency for pictures rising by about 0.1–0.2 s.
+### **Burg-Mantis 4B GGUF**
+Event date: 2027-01-01 12:24 ET (created 17:24:47Z).
+A new GGUF of Burg-Mantis 4B Omni VLM (Mirage-based), Q4_K_M file 2.28 GB, 8,192 context, MIT license, with vision encoder and Ollama Modelfile.
+Why it matters: small VLM GGUFs are easy local tests; 2.28 GB fits most consumer GPUs.
+Local inference: 4B Q4_K_M, ~2.3 GB file; fits 8–16 GB VRAM.
+Source: Hugging Face ObscuroStudio/Burg-Mantis-4B-GGUF — created 2027-01-01T17:24:47Z — https://huggingface.co/ObscuroStudio/Burg-Mantis-4B-GGUF
 
-**Why it matters:** Long-context local use on 24 GB cards gets much more headroom without a measured speed cost, at a small vision-latency price.
-
-**Local inference:** RTX 4090 / RTX 4500 Ada, Linux, UD-Q4_K_XL, ≥23,400 MiB free VRAM. Windows/WSL2 unchanged.
-
-Source: Unsloth PR #29445, merged Jan 1, 2027 11:00 UTC — https://github.com/unslothai/unsloth/pull/29445
-
-### Unsloth Studio: Muse Glimmer ~1.2× decode on RTX 5090 with DFlash tree
-**Event date:** January 1, 2027 (merged 07:31 EST / 12:31 UTC).
-
-Unsloth merged a Linux RTX 5090 launch change using a DFlash tree drafter (`LLAMA_SPEC_TREE_N=32`) and Q4U layout. On a real RTX 5090, Muse-Glimmer-1.5-30B UD-Q4_K_XL decode rose from 174.7 to 195.2 tok/s for a short temp-0 question and from 144.4 to 178.2 tok/s after 16K tokens; prompt reads were unchanged. KL divergence against no-drafter was reported as 0.00023 with the tree versus 0.00026 before.
-
-**Why it matters:** Speculative decoding gains extend to the RTX 5090 launch path for Muse Glimmer without changing context, chats, or memory.
-
-**Local inference:** Native Linux, one RTX 5090, UD-Q4_K_XL with Q4_K_M DFlash drafter. Other cards/Windows/WSL2 unchanged.
-
-Source: Unsloth PR #29443, merged Jan 1, 2027 12:31 UTC — https://github.com/unslothai/unsloth/pull/29443
-
-### Unsloth Studio: Qwen4 1.07× on whole-model RTX A6000
-**Event date:** January 1, 2027 (merged 06:35 EST / 11:35 UTC).
-
-Unsloth merged kernel switches for Qwen4-35B-A3B UD-Q4_K_XL fitting whole on a 48 GB RTX A6000. Decode rose from 140 to 150 tok/s for a short chat and from 135 to 146 tok/s after a 16K prompt; prompt reads were unchanged at 8K/32K/58K. Context, drafter, and all other settings stayed the same.
-
-**Why it matters:** A small but measured decode gain for a whole-model 48 GB professional-card setup, without changing launch parameters.
-
-**Local inference:** RTX A6000 (48 GB, PCIe 4.0 x16), Linux, UD-Q4_K_XL, 784,384-token context. A40 was not measured; RTX 6000 Ada unchanged.
-
-Source: Unsloth PR #29453, merged Jan 1, 2027 11:35 UTC — https://github.com/unslothai/unsloth/pull/29453
-
-### SGLang: SM120 CuTe-DSL BF16 GEMM/Linear+GELU for Wan
-**Event date:** January 1, 2027 (merged 03:22 EST / 08:22 UTC).
-
-SGLang merged hardware-gated SM120 (188 SM) CuTe-DSL persistent BF16 GEMM and fused Linear+GELU dispatch for WanTransformer3DModel, covering Wan2.1-T2V-1.3B, Wan2.2-5B, and Wan2.1/2.2-14B. On an RTX PRO 6000 Blackwell, end-to-end Wan2.1-T2V-1.3B generation improved by 2.62% at 832×480 49 frames and 1.67% at 81 frames; a fused QKV block test improved by 9.33% with cosine similarity 0.9999932 against a pure FP32 oracle.
-
-**Why it matters:** Blackwell diffusion serving gets a narrower but verified GEMM path for Wan models, with automatic fallback for LoRA, quantized weights, TP>1, hooks, autograd, torch.compile, and unwarmed CUDA graphs.
-
-**Local inference:** SM120 Blackwell, RTX PRO 6000 tested; BF16. No single-card VRAM figure was stated.
-
-Source: SGLang PR #63734, merged Jan 1, 2027 08:22 UTC — https://github.com/sgl-project/sglang/pull/63734
-
-### SGLang: MAGI-2 direct Hugging Face loading
-**Event date:** January 1, 2027 (merged 06:44 EST / 11:44 UTC).
-
-SGLang merged direct Hugging Face loading for MAGI-2 Base (`sand-ai/MAGI-2`, `RadixArk/MAGI-2-INT4`, `mesmertech/MAGI-2-NVFP4`), removing the need to hand-assemble a local directory with six manual downloads. It resolves companion components from explicit `--component-paths.*`, local directories, or official companion repos, and fixes `--component-paths.dense` handling.
-
-**Why it matters:** MAGI-2 local serving becomes much less fragile to set up, especially for INT4/NVFP4 variants.
-
-**Local inference:** GPU serving via SGLang; INT4/NVFP4 variants target lower-memory hardware, but no specific card/VRAM benchmark was stated in the PR.
-
-Source: SGLang PR #63736, merged Jan 1, 2027 11:44 UTC — https://github.com/sgl-project/sglang/pull/63736
-
-### TensorRT-LLM: Mistral 5 Flash checkpoint plumbing
-**Event date:** December 31, 2026 (merged 20:38 EST / Jan 1, 2027 01:38 UTC).
-
-TensorRT-LLM merged prerequisite plumbing for Mistral 5 Flash (`mistral_5_flash` / `mistralai/NemoChonk-Flash-422B-A24B-Preview`), including config registration, Mistral-native params.json loading, MXFP4 routed-expert quant handling, multimodal input dispatch, and reasoning/tool parsers. This is explicitly split ahead of a follow-up Modeling V2 implementation PR (#24972), so full model serving support is not yet complete in this merge.
-
-**Why it matters:** A large MoE multimodal model gets the loader/config foundation needed for TensorRT-LLM serving, but users should not treat this merge alone as complete support.
-
-**Local inference:** NVIDIA TensorRT-LLM serving; 422B-A24B model class requires datacenter/cluster GPU memory. No VRAM benchmark was stated.
-
-Source: TensorRT-LLM PR #24966, merged Jan 1, 2027 01:38 UTC — https://github.com/NVIDIA/TensorRT-LLM/pull/24966
+### **Qwen3.5-2B Uncensored EXL3 tiers (8.0/7.0/6.0/5.0 bpw)**
+Event date: 2027-01-01 11:54 ET (8.0bpw created 16:54:27Z; 7.0/6.0/5.0bpw created 16:49–16:52Z).
+Xylolabs published a 4-tier EXL3 ladder of Qwen3.5-2B (Apache-2.0 base, gated uncensored). The 8.0bpw package has ~3.35 GB used storage and includes accuracy-by-size and KL plots.
+Why it matters: EXL3 tiers let users trade bits for speed on small models; the 5–8 bpw range is useful for 8–16 GB cards.
+Local inference: EXL3/ExLlamaV3, 2B model; fits 8 GB VRAM class at lower bpw.
+Source: Hugging Face Xylolabs/Qwen3.5-2B-Uncensored-EXL3-8.0bpw — created 2027-01-01T16:54:27Z — https://huggingface.co/Xylolabs/Qwen3.5-2B-Uncensored-EXL3-8.0bpw
 
 ## Also noted
 
-- **Unsloth PR #29465** (merged 06:24 EST / 11:24 UTC) fixed `load_in_fp8` for 16-bit DeepSeek-V4.1 and Hy-V4. Source: https://github.com/unslothai/unsloth/pull/29465
-- **Unsloth PR #29444** (merged 05:44 EST / 10:44 UTC) restored loading/training for MoE models exported in block FP8 on Transformers 5. Source: https://github.com/unslothai/unsloth/pull/29444
+- **llama.cpp HIP/CUDA get_rows one-thread-per-value** — merged 2027-01-01T16:13:21Z for rows up to 32 values; minor kernel change. Source: https://github.com/ggml-org/llama.cpp/pull/36253
 
 ## Coverage notes
 
-- Verified items: 11 (9 main + 2 also-noted).
-- Sources used: GitHub PR pages (Unsloth, SGLang, vLLM, TensorRT-LLM, llama.cpp) and Hugging Face model pages.
-- Ledger dedupe: 1 explicit suppression — no re-listing of previously reported Dec 31 items (e.g. Agnes 3.1 Flash, Muse Glimmer EXL3, NemoChonk context work) even where related PRs appeared in the same search window.
-- Dead ends / limitations: broad web searches returned mostly stale or generic results; HF lastModified screening was partial and some repos updated after the fire time were excluded. No Just missed the window footnotes this run.
-- No hardware-price or vendor-announcement items were verified inside the window; the verified set is dominated by inference-engine merges and local model packs.
+- Verified: 12 report units (11 main + 1 also-noted).
+- Ledger dedupe: 1 explicit suppression (Agnes 3.1 Pro base was already reported Dec 31; only the new NVFP4 quant is listed as an update). Other Unsloth PRs from the 07:45 fire were not re-listed.
+- HF catalog sweep was partial (lastModified pagination, expand timestamps); many minor repos were screened but not all were read in full.
+- No new primary hardware/silicon announcement was verified in-window; hardware coverage is inference performance on existing GPUs.
+- No missed-window footnotes this run.
