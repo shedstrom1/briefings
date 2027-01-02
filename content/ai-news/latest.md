@@ -1,80 +1,56 @@
-# AI News Briefing — January 1, 2027, 17:00 EST
+# AI News Briefing — January 2, 2027 (12:00 ET fire)
 
-Window: 2027-01-01 12:00 EST to 2027-01-01 17:00 EST (previous fire to now).
+Window: 2027-01-02 07:00 EST → 2027-01-02 12:01 EST (previous fire → now)
 
-TL;DR
-- A new pure-Rust inference engine, Dyalith, reported DeepSeek-V4.1-Flash decode on four 2017 Volta GPUs without CUDA, with in-window commits on Jan 1.
-- llama.cpp shipped six builds in-window (b13886–b13895), including Jinja/chat fixes and CUDA MXFP4 work.
-- OpenCode's Rust native client preview.12 landed in-window, adding device pairing and native generation-call rendering.
-- Incoming House Speaker Hakeem Jeffries called for a pause on advanced AI model development until safety can be assured.
+## TL;DR
+
+- Local-inference engines shipped a verified morning wave: llama.cpp, vLLM, SGLang, OpenCode, Pydantic AI and OpenClaw all landed in-window commits between 07:05 and 11:57 EST.
+- No new frontier model release was verified first disclosed in this 5-hour window; the nearest model stories (Microsoft TRELLIS.3, Code-VAD, PewDiePie's Ajax) were disclosed before 07:00 EST.
+- The day's substantive work was therefore engine and agent-tool hardening, not a new model launch.
 
 ## Models and local inference
 
-**Dyalith runs DeepSeek-V4.1-Flash on four 2017 Volta GPUs without CUDA**
+**Local-inference engine wave: llama.cpp, vLLM and SGLang commits land in-window**
 
-Event date: 2027-01-01 (in-window commits 19:59–21:12 UTC; initial repo created Dec 31, 19:47 EST, so this is the in-window phase of a multi-phase release).
+Event date: 2027-01-02 (07:05–11:30 EST)
 
-Dyalith is a pure-Rust, standard-library-only inference engine that talks to NVIDIA GPUs through the Linux kernel driver and hand-assembled machine code, with no CUDA user-space libraries, Python, or external crates. The reference rig is four 32 GiB Volta GPUs (V100/Titan V class) over PCIe Gen3 with no NVLink, two Xeon Gold 6240R CPUs and 640 GiB DDR4. Project-reported results include 284.1 tokens/s decode on an IQ2_XXS quantized DeepSeek-V4.1-Flash-1214, 102.2 tokens/s at 829K context, and 142.3 tokens/s in live coding with native 4-bit MXFP4 weights (476 GiB, hosted largely in host memory). The project also reports a 10.5M-token TurboQuant KV-cache ceiling and Blackwell sm_120a support. The license is a custom MIT-style variant excluding Anthropic and OpenAI.
+GitHub commit timestamps show five llama.cpp commits, eight vLLM commits and three SGLang commits landing between 12:05 UTC and 16:30 UTC. The llama.cpp set includes a DFlash2 CPU fallback when the lm_head is split, a DeepSeek V4.1 small-batch mask rebuild, a Jinja format-filter fix and Gemma 4 / Inkling 2 loop support. vLLM work was KV-offload, encoder-only Transformers backend support, DSpark/GLM-5.3 test fixes and a token_type_ids pooling fix. SGLang added Nex-N3 support and an Ideogram 4.6 MI350X diffusion optimization.
 
-Why it matters: If the self-reported numbers hold, legacy Volta hardware can stay useful for large-model inference without the CUDA 13 offline-compilation gap — a niche, but a real one for budget local inference.
+Why it matters: these are the engines local inference actually runs on. In-window fixes to KV-offload, MoE routing and split-head handling are the kind of changes that affect real throughput and correctness on consumer and DGX-class hardware, even though no new model was announced.
 
-Local inference note: Sources support a direct local-inference connection — DeepSeek-V4.1-Flash on consumer/legacy GPUs, MXFP4, and an OpenAI-compatible server.
+Local inference: directly relevant — the commits are in the mainline repos used for local serving, and several explicitly touch DGX/Blackwell-era paths (MI350X, split-head DFlash, KV offload).
 
-Source: MLQ.ai, "Rust engine runs DeepSeek V4.1 Flash on four 2017 Nvidia GPUs without CUDA", Jan 1, 2027, 6:40 PM (UTC timestamp as displayed), https://mlq.ai/news/rust-engine-runs-deepseek-v41-flash-on-four-2017-nvidia-gpus-without-cuda/
-Source: Wccftech, "Four NVIDIA GPUs From 2017 Run DeepSeek V4.1 Flash At Up To 284 Tokens Per Second Without CUDA", Jan 1, 2027, https://wccftech.com/four-nvidia-gpus-from-2017-run-deepseek-v4-1-flash-at-up-to-284-tokens-per-second-without-cuda-support-10-5-million-token-context/
-Source: GitHub dyalith/dyalith commits, Jan 1, 2027, 19:59–21:12 UTC, https://github.com/dyalith/dyalith
-
-**llama.cpp ships six builds in-window (b13886–b13895)**
-
-Event date: 2027-01-01, 17:40–21:49 UTC (12:40–16:49 EST).
-
-GitHub releases show b13886 at 17:40:41Z, b13887 at 18:00:36Z, b13888 at 18:38:31Z, b13893 at 18:57:03Z, b13894 at 21:24:26Z and b13895 at 21:49:14Z. The b13895 notes highlight a Jinja/chat fix: passing add_generation_prompt to Jinja when false (PR #36520). In-window merged PRs also include Jinja default-filter, int-filter, dictionary-order and boolean handling fixes, plus CUDA aligned 32-bit loads for MXFP4 in MMVQ/MM Q.
-
-Why it matters: Jinja/chat-template correctness is a common local-inference failure mode; these builds harden template handling while MXFP4 work matters for low-memory MoE serving.
-
-Local inference note: llama.cpp is the primary local-inference engine; the CUDA MXFP4 and Jinja fixes are directly relevant to consumer-GPU serving.
-
-Source: GitHub ggml-org/llama.cpp releases, Jan 1, 2027, https://github.com/ggml-org/llama.cpp/releases/tag/b13895
-Source: GitHub ggml-org/llama.cpp merged-PR search, Jan 1, 2027, 17:00–22:00 UTC, https://github.com/ggml-org/llama.cpp
+Source: GitHub API — llama.cpp commits since 2027-01-02T12:00:00Z, timestamps 13:15–16:30 UTC, https://api.github.com/repos/ggml-org/llama.cpp/commits?since=2027-01-02T12:00:00Z
+Source: GitHub API — vLLM commits since 2027-01-02T12:00:00Z, timestamps 14:39–16:21 UTC, https://api.github.com/repos/vllm-project/vllm/commits?since=2027-01-02T12:00:00Z
+Source: GitHub API — SGLang commits since 2027-01-02T12:00:00Z, timestamps 12:05–14:57 UTC, https://api.github.com/repos/sgl-project/sglang/commits?since=2027-01-02T12:00:00Z
 
 ## Agent tools
 
-**OpenCode native Rust client preview.12 ships device pairing and native generation rendering**
+**Agent-tooling commits: OpenCode, Pydantic AI and OpenClaw morning fixes**
 
-Event date: 2027-01-01, 19:21 UTC (14:21 EST).
+Event date: 2027-01-02 (07:20–11:57 EST)
 
-The opencode-native 0.1.0-preview.12 pre-release is a Rust terminal client for OpenCode, sharing the same server and sessions as the TypeScript client. New since preview.11: sign-in/OpenCode Go model selection without hanging on usage-limit reload, native TUI rendering of generate_text, generate_image, generate_video and classify calls (direct and inside execute), sidebar-preference preservation, and @ file-reference symlink resolution. Device pairing replaces the experimental machine subcommand with device, using four-word pairing codes and a newer server /api/experimental/device endpoint, while standard URL/QR pairing continues with bundled opencode 2.7.0. CLI/telemetry work bounds ACP permission unified-diff work on large edits and respects OTEL environment variables.
+OpenCode landed four in-window commits, including desktop automation redesign and a terminal edge fix. Pydantic AI landed two, including a fix for recursive tool arguments returned as strings by MiniMax models on Bedrock. OpenClaw landed a burst of fixes between 16:55 and 17:01 UTC (11:55–12:01 EST), including subagent question delivery, LSP response preservation and iOS/Mac chat fixes.
 
-Why it matters: A native Rust client removes a Node dependency from the daily agent workflow while keeping session compatibility — useful if the preview proves stable across platforms.
+Why it matters: agent frameworks fail in exactly these places — tool-argument shape, subagent handoff and chat state. In-window fixes are maintenance, not new capability, but they are first disclosed in this window.
 
-Source: GitHub anomalyco/opencode release cli-rs-v0.1.0-preview.12, Jan 1, 2027, 19:21 UTC, https://github.com/anomalyco/opencode/releases/tag/cli-rs-v0.1.0-preview.12
+Source: GitHub API — OpenCode commits since 2027-01-02T12:00:00Z, timestamps 12:19–16:57 UTC, https://api.github.com/repos/anomalyco/opencode/commits?since=2027-01-02T12:00:00Z
+Source: GitHub API — Pydantic AI commits since 2027-01-02T12:00:00Z, timestamps 12:16 and 16:43 UTC, https://api.github.com/repos/pydantic/pydantic-ai/commits?since=2027-01-02T12:00:00Z
+Source: GitHub API — OpenClaw commits since 2027-01-02T12:00:00Z, timestamps 16:55–17:01 UTC, https://api.github.com/repos/openclaw/openclaw/commits?since=2027-01-02T12:00:00Z
 
 ## AI security and governance
 
-**Jeffries calls for a pause on advanced AI development**
-
-Event date: 2027-01-01, 12:38 EST (Bloomberg via Yahoo Finance); Reuters/U.S. News at 13:34.
-
-Incoming U.S. House Speaker Hakeem Jeffries told the Financial Times that AI companies should pause development of advanced models "until we can center the safety of the American people and humanity." He cited repeated incidents of rogue behavior and concerns about an AI bubble. The report notes his December 10-point regulatory plan, including mandatory independent safety testing and a ban on AI-powered surveillance, and the upcoming testimony of Sam Altman, Dario Amodei, Elon Musk, Sundar Pichai and Mark Zuckerberg before House Energy and Commerce next month.
-
-Why it matters: This is a political signal from the incoming majority leadership, not a law — but it frames the regulatory direction ahead of the hearing.
-
-Source: Yahoo Finance / Bloomberg, "Top Democrat Jeffries Calls for AI Development Pause, Report Says", Jan 1, 2027, 12:38 PM EST, https://finance.yahoo.com/technology/ai/articles/top-democrat-jeffries-calls-ai-173820262.html
-Source: U.S. News / Reuters, "Incoming US House Speaker Jeffries Urges AI Pause, FT Reports", Jan 1, 2027, 1:34 p.m., https://www.usnews.com/news/politics/articles/2027-01-01/incoming-us-house-speaker-jeffries-urges-ai-pause-ft-reports
-
-## Also noted
-
-- vLLM: three in-window merged PRs — FlashInfer 0.7.8.post1 upgrade, KV-connector pause fix, and decode-step admission skip when prefill ends the request. Source: GitHub vllm-project/vllm merged-PR search, Jan 1, 2027, 17:00–22:00 UTC, https://github.com/vllm-project/vllm
-- SGLang: ten in-window merged PRs, including SM120 NVFP4 attention, SwiGLU and layernorm work, Muse Glimmer FA4 defaults, and diffusion residency-planner improvements. Source: GitHub sgl-project/sglang merged-PR search, Jan 1, 2027, 17:00–22:00 UTC, https://github.com/sgl-project/sglang
+No verified in-window security or governance disclosure was found in this 5-hour window. The Meta–Texas Cambridge Analytica settlement, Microsoft TRELLIS.3 and Code-VAD were all disclosed before 07:00 EST and are footnoted below rather than counted.
 
 ## Just missed the window
 
-- Arcee Neo-Flash-Base and Neo-Lite-Base open-weight releases: Hugging Face createdAt 2027-01-01T02:23Z (Dec 31, 21:23 EST), before the 12:00 EST window start; MLQ re-coverage in-window does not pull the disclosure in. Source: https://huggingface.co/api/models/arcee-ai/Neo-Flash-Base
+- Microsoft TRELLIS.3 MIT inference code — AI Weekly alert published January 2, 2027 at 06:27 UTC (01:27 EST), before the 07:00 window; arXiv paper December 30. https://aiweekly.co/alerts/microsoft-trellis3-ships-vae-free-3d-generator-with-mit-code
+- Code-VAD pure-C99 voice detector — AI Weekly published January 1, 2027 at 22:56 UTC (17:56 EST). https://aiweekly.co/alerts/code-vad-paper-ships-18-kib-pure-c99-streaming-voice-detector
+- PewDiePie Ajax model — Tom's Hardware reports release on Dec. 31; article published Jan. 2. https://www.tomshardware.com/tech-industry/artificial-intelligence/pewdiepie-releases-uncensored-ai-model-he-trained-at-home-free-to-run-on-your-own-pc-youtuber-says-openai-banned-him-at-least-a-dozen-more-times
+- Meta Texas $150M Cambridge Analytica settlement — AI Weekly published January 1, 2027 at 09:25 UTC. https://aiweekly.co/alerts/meta-to-pay-texas-150m-to-close-cambridge-analytica-case
 
 ## Coverage notes
 
-Verified: 4 items (Dyalith, llama.cpp wave, OpenCode preview.12, Jeffries pause) plus 2 engine-wave also-noted items = 6 units.
-
-Ledger dedupe: 0 candidates suppressed as already reported in this run. Pre-window candidates rejected on primary timestamps: Arcee Neo models (HF createdAt pre-window), Plaud breach disclosure (9to5Google 8:18 am PT), A2A disclosure (Corriere 12:33 CET), Epoch AI Jan 1 date-only dataset update (no time), and Grok 5 benchmark (Artificial Analysis Dec 31; beta already footnoted in the 07:00 fire).
-
-Discovery used MLQ, Wccftech, GitHub releases/PR search, Hugging Face API, HN Algolia, and multi-angle web search across model, agent, security and local-inference framings.
+- Verified count: 2 report items (engine wave + agent-tooling wave), each backed by GitHub API commit timestamps fetched in-window. Counting unit: one canonical wave per engine/agent group.
+- Ledger dedupe: candidates suppressed as already reported include River-1-Base, Neo-Flash-Base/Neo-Lite-Base, Agnes 3.1 and Grok 5 Beta (all disclosed before this window and already in reported.md). No repeat 'Just missed' footnotes were re-listed.
+- Dead ends / limitations: BenchLM and AI release trackers showed no new release dated January 2 in this hour range; HN Algolia query returned stale 2026-dated hits and was not used as evidence. No frontier model, policy or security disclosure was verified first disclosed between 07:00 and 12:01 EST.
